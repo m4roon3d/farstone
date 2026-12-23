@@ -4,7 +4,7 @@ usage: python3 tools/index.py OUT_DIR extract.osm.pbf [more.osm.pbf ...] [places
 
 Writes, as plain JSON that the site serves as files:
   cells/Y_X.json   everything named in one quarter-degree square, plus signals, cameras and speed breakers
-  more/Y_X.json    businesses from Overture that OpenStreetMap lacks, in twentieth-degree squares
+  more/Y_X.json    businesses from Overture that OpenStreetMap lacks, in twentieth-degree squares, or wY_X.json for a quiet quarter-degree one
   names/abc.json   towns, villages, areas and landmarks anywhere, by the first three letters of each word
   index.json       which cells and name files exist, and when the data was made
 """
@@ -141,11 +141,19 @@ class Sink:
                 if street: e['s'] = ' '.join(street.split())[:70]
                 if cui: e['c'] = cui
                 cells[c].append((name, k, round((lat - c[0] * FINE) * 1e5), round((lon - c[1] * FINE) * 1e5), round(WEIGHT.get(k, 16) * (.55 + conf * .45)), e)); n += 1
-        self.fine = collections.defaultdict(list)
-        for (y, x), rows in cells.items():
-            rows.sort(key=lambda r: -r[4]); kinds = sorted({r[1] for r in rows}); ki = {k: i for i, k in enumerate(kinds)}; self.fine[y].append(x)
-            (out / 'more' / f'{y}_{x}.json').write_text(json.dumps({'k': kinds, 'n': [r[0] for r in rows], 't': [ki[r[1]] for r in rows], 'a': [r[2] for r in rows], 'o': [r[3] for r in rows], 'w': [r[4] for r in rows], 'x': {i: r[5] for i, r in enumerate(rows) if r[5]}}, ensure_ascii=False, separators=(',', ':')))
-        self.n += n; print(f'{n:,} businesses added in {len(cells):,} squares, {dup:,} already known', flush=True)
+        # busy areas are cut into small squares; a quiet quarter-degree square stays one file
+        self.fine, self.wide = collections.defaultdict(list), []; big = collections.defaultdict(list)
+        for (y, x) in cells: big[(math.floor((y + .5) * FINE / STEP), math.floor((x + .5) * FINE / STEP))].append((y, x))
+        def save(name, step, y, x, rows):
+            rows.sort(key=lambda r: -r[4]); kinds = sorted({r[1] for r in rows}); ki = {k: i for i, k in enumerate(kinds)}
+            (out / 'more' / f'{name}.json').write_text(json.dumps({'s': step, 'k': kinds, 'n': [r[0] for r in rows], 't': [ki[r[1]] for r in rows], 'a': [r[2] for r in rows], 'o': [r[3] for r in rows], 'w': [r[4] for r in rows], 'x': {i: r[5] for i, r in enumerate(rows) if r[5]}}, ensure_ascii=False, separators=(',', ':')))
+        for (Y, X), small in big.items():
+            if sum(len(cells[c]) for c in small) > 3000:
+                for y, x in small: self.fine[y].append(x); save(f'{y}_{x}', FINE, y, x, cells[(y, x)])
+            else:
+                rows = [(r[0], r[1], r[2] + round((y * FINE - Y * STEP) * 1e5), r[3] + round((x * FINE - X * STEP) * 1e5), r[4], r[5]) for y, x in small for r in cells[(y, x)]]
+                self.wide.append(f'{Y}_{X}'); save(f'w{Y}_{X}', STEP, Y, X, rows)
+        self.n += n; print(f'{n:,} businesses added in {len(self.wide) + sum(map(len, self.fine.values())):,} files, {dup:,} already known', flush=True)
     def write(self, out):
         (out / 'cells').mkdir(parents=True, exist_ok=True); (out / 'names').mkdir(exist_ok=True); j = lambda p, o: p.write_text(json.dumps(o, ensure_ascii=False, separators=(',', ':')))
         towns = collections.defaultdict(list)
@@ -165,7 +173,7 @@ class Sink:
             j(out / 'cells' / f'{y}_{x}.json', {'k': kinds, 'n': [r[0] for r in rows], 't': [ki[r[1]] for r in rows], 'a': [r[2] for r in rows], 'o': [r[3] for r in rows], 'w': [r[4] for r in rows], 'i': [r[5] for r in rows], 'x': {i: r[6] for i, r in enumerate(rows) if r[6]}, 'h': {k: [v for p in sorted(s) for v in p] for k, s in c['h'].items()}})
         for word, rows in self.names.items():
             rows.sort(key=lambda r: -r[4]); j(out / 'names' / f'{word}.json', [[r[0], r[1], r[2], r[3], r[4], r[5], '' if r[1] in ('city', 'state') else near(r[2], r[3], r[0]), r[6]] for r in rows[:6000]])
-        j(out / 'index.json', {'made': time.strftime('%Y-%m-%d'), 'places': self.n, 'cells': sorted(f'{y}_{x}' for y, x in self.cells), 'names': sorted(self.names), 'more': {y: sorted(x) for y, x in getattr(self, 'fine', {}).items()}})
+        j(out / 'index.json', {'made': time.strftime('%Y-%m-%d'), 'places': self.n, 'cells': sorted(f'{y}_{x}' for y, x in self.cells), 'names': sorted(self.names), 'more': {y: sorted(x) for y, x in getattr(self, 'fine', {}).items()}, 'wide': sorted(getattr(self, 'wide', []))})
 
 def main():
     out = pathlib.Path(sys.argv[1]); sink = Sink()
