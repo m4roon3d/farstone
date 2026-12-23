@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['tools/index.py', 'src/search.js', 'tests/search.mjs', '.github/workflows/index.yml']
+    paths: ['tools/index.py', 'tools/places.py', 'src/search.js', 'tests/search.mjs', '.github/workflows/index.yml']
   pull_request:
-    paths: ['tools/index.py', 'src/search.js', 'tests/search.mjs', '.github/workflows/index.yml']
+    paths: ['tools/index.py', 'tools/places.py', 'src/search.js', 'tests/search.mjs', '.github/workflows/index.yml']
 permissions:
   contents: write
 concurrency:
@@ -19,19 +19,21 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -q && sudo apt-get install -yq osmium-tool && pip install -q osmium==4.*
+      - run: sudo apt-get update -q && sudo apt-get install -yq osmium-tool && pip install -q osmium==4.* duckdb
       - name: Download and thin the map extracts
         run: |
           mkdir -p x
           zones="northern southern eastern western central north-eastern"
-          for z in $zones; do curl -fsSIL --retry 4 -o /dev/null -w "$z %{http_code}\n" "https://download.geofabrik.de/asia/india/$z-zone/$z-zone-latest.osm.pbf"; done
+          for z in $zones; do curl -fsSIL --retry 8 --retry-delay 20 --retry-all-errors -o /dev/null -w "$z %{http_code}\n" "https://download.geofabrik.de/asia/india/$z-zone/$z-zone-latest.osm.pbf"; done
           [ "${{ github.event_name }}" = pull_request ] && zones=southern
           for z in $zones; do
-            curl -fsSL --retry 4 -o big.pbf "https://download.geofabrik.de/asia/india/$z-zone/$z-zone-latest.osm.pbf"
+            curl -fsSL --retry 8 --retry-delay 20 --retry-all-errors -o big.pbf "https://download.geofabrik.de/asia/india/$z-zone/$z-zone-latest.osm.pbf"
             osmium tags-filter -o "x/$z.osm.pbf" big.pbf nwr/name nwr/name:en nwr/amenity=fuel,atm,toilets,charging_station,parking,pharmacy,police,hospital,bank n/highway=traffic_signals,speed_camera n/traffic_calming n/barrier=toll_booth
             rm big.pbf; ls -la x
           done
-      - run: python3 tools/index.py index x/*.osm.pbf && tar czf index.tar.gz index && ls -la index.tar.gz
+      - name: Download business listings
+        run: python3 tools/places.py places.parquet && ls -la places.parquet
+      - run: python3 tools/index.py index x/*.osm.pbf places.parquet && tar czf index.tar.gz index && ls -la index.tar.gz
       - run: node tests/search.mjs index && du -sh index
       - uses: actions/upload-artifact@v4
         with:

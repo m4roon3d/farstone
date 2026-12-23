@@ -1,16 +1,17 @@
 """Builds farstone's own search index from OpenStreetMap extracts.
 
-usage: python3 tools/index.py OUT_DIR extract.osm.pbf [more.osm.pbf ...]
+usage: python3 tools/index.py OUT_DIR extract.osm.pbf [more.osm.pbf ...] [places.parquet]
 
 Writes, as plain JSON that the site serves as files:
   cells/Y_X.json   everything named in one quarter-degree square, plus signals, cameras and speed breakers
+  more/Y_X.json    businesses from Overture that OpenStreetMap lacks, in twentieth-degree squares, or wY_X.json for a quiet quarter-degree one
   names/abc.json   towns, villages, areas and landmarks anywhere, by the first three letters of each word
   index.json       which cells and name files exist, and when the data was made
 """
 import collections, json, math, pathlib, re, sys, time, unicodedata
 import osmium
 
-STEP = 0.25
+STEP, FINE = 0.25, 0.05
 KEYS = ('amenity', 'shop', 'tourism', 'leisure', 'railway', 'healthcare', 'office', 'historic', 'aeroway', 'public_transport', 'craft', 'natural', 'man_made', 'landuse')
 SKIP = {'stop_position', 'stop_area', 'subway_entrance', 'train_station_entrance', 'entrance', 'bench', 'waste_basket', 'bicycle_parking', 'parking_space', 'parking_entrance', 'yes', 'no', 'vacant', 'rail', 'platform', 'stop', 'switch', 'signal', 'level_crossing',
         'crossing', 'tree', 'residential', 'taxiway', 'runway', 'apron', 'street_lamp', 'surveillance', 'farmland', 'grass', 'water', 'wood', 'scrub', 'wetland', 'coastline', 'construction', 'abandoned', 'disused', 'proposed'}
@@ -19,6 +20,20 @@ ROADS = {'motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential',
 PLACES = {'city': 100, 'town': 80, 'suburb': 60, 'village': 45, 'quarter': 45, 'neighbourhood': 40, 'locality': 25, 'hamlet': 25, 'island': 50, 'state': 95, 'district': 70}
 WEIGHT = {'peak': 40, 'hill': 40, 'castle': 44, 'fort': 44, 'waterfall': 44, 'beach': 44, 'viewpoint': 38, 'monument': 40, 'zoo': 45, 'theme_park': 45, 'dam': 40, 'aerodrome': 70, 'station': 55, 'university': 45, 'hospital': 42, 'mall': 45, 'attraction': 45, 'museum': 45, 'college': 32, 'park': 32, 'stadium': 42, 'bus_station': 48, 'hotel': 28, 'place_of_worship': 24, 'road': 18, 'bus_stop': 10, 'atm': 8, 'parking': 6, 'toilets': 6}
 HAZARD = {'traffic_signals': 's', 'speed_camera': 'c'}
+
+KIND = {'coffee_shop': 'cafe', 'tea_room': 'cafe', 'fast_food_restaurant': 'fast_food', 'food_truck_stand': 'fast_food', 'food_court': 'food_court', 'food_stand': 'fast_food', 'ice_cream_shop': 'ice_cream', 'dessert_shop': 'ice_cream',
+        'bank_or_credit_union': 'bank', 'credit_union': 'bank', 'gas_station': 'fuel', 'ev_charging_station': 'charging_station', 'drugstore': 'pharmacy', 'grocery_store': 'grocery', 'supermarket': 'supermarket', 'convenience_store': 'convenience',
+        'resort': 'hotel', 'lodging': 'guest_house', 'bed_and_breakfast': 'guest_house', 'motel': 'hotel', 'doctors_office': 'clinic', 'historic_site': 'attraction', 'tourist_attraction': 'attraction', 'art_gallery': 'gallery', 'train_station': 'station',
+        'pub': 'bar', 'lounge': 'bar', 'shopping_mall': 'mall', 'college_university': 'college', 'movie_theater': 'cinema', 'theatre_venue': 'theatre', 'police_station': 'police', 'public_toilet': 'toilets', 'public_restroom': 'toilets', 'library': 'library'}
+def overture_kind(kind, basic):
+    """Overture's category in farstone's words, plus a cuisine for restaurants."""
+    if kind in KIND: return KIND[kind], ''
+    if kind == 'restaurant' or kind.endswith('_restaurant'): return 'restaurant', kind[:-11] if kind != 'restaurant' else ''
+    if kind.endswith('place_of_worship'): return 'place_of_worship', ''
+    if kind.endswith('_clinic') or basic == 'outpatient_care_facility': return 'clinic', ''
+    if basic == 'pharmacy_and_drug_store': return 'pharmacy', ''
+    if basic in ('restaurant', 'casual_eatery') and kind not in ('bakery', 'cafe'): return 'restaurant', ''
+    return kind, ''
 
 def fold(s):
     s = unicodedata.normalize('NFKD', s.lower())
@@ -99,6 +114,46 @@ class Sink:
         self.cells[c]['r'].append((name, kind, round((lat - c[0] * STEP) * 1e5), round((lon - c[1] * STEP) * 1e5), w, typ + str(oid), extra)); self.n += 1
         if kind in PLACES or w >= 60 or (w >= 38 and kind not in ('road', 'building')):
             for word in {x[:3] for x in fold(name + ' ' + also).split() if len(x) >= 3}: self.names[word].append((name, kind, round(lat, 5), round(lon, 5), w, typ + str(oid), also))
+    def more(self, file, out):
+        import duckdb
+        grid = collections.defaultdict(list); G = lambda la, lo: (int(la * 450), int(lo * 450)); cells = collections.defaultdict(list); n = dup = 0
+        for (y, x), c in self.cells.items():
+            for r in c['r']:
+                if r[1] not in ('road', 'bus_stop') and r[1] not in PLACES: la, lo = y * STEP + r[2] / 1e5, x * STEP + r[3] / 1e5; grid[G(la, lo)].append(fold(r[0]))
+        def known(f, la, lo):
+            a, b = G(la, lo); w = set(f.split())
+            for i in (-1, 0, 1):
+                for j in (-1, 0, 1):
+                    for o in grid.get((a + i, b + j), ()):
+                        if o == f or (min(len(o), len(f)) >= max(6, .55 * max(len(o), len(f))) and (o in f or f in o)): return True
+                        v = set(o.split())
+                        if len(w) > 1 and len(v) > 1 and len(w & v) / len(w | v) >= .6: return True
+            return False
+        (out / 'more').mkdir(parents=True, exist_ok=True); cur = duckdb.connect().execute(f"SELECT name, basic, kind, conf::DOUBLE, lat::DOUBLE, lon::DOUBLE, phone, web, street FROM read_parquet('{file}')")
+        while rows := cur.fetchmany(50000):
+            for name, basic, kind, conf, lat, lon, phone, web, street in rows:
+                name = ' '.join(name.split())[:80]; f = fold(name) or name.lower()
+                if len(name) < 2: continue
+                if known(f, lat, lon): dup += 1; continue
+                grid[G(lat, lon)].append(f); k, cui = overture_kind(kind, basic); c = (math.floor(lat / FINE), math.floor(lon / FINE)); e = {}
+                if phone: e['p'] = phone
+                if web and len(web) < 90: e['w'] = web
+                if street: e['s'] = ' '.join(street.split())[:70]
+                if cui: e['c'] = cui
+                cells[c].append((name, k, round((lat - c[0] * FINE) * 1e5), round((lon - c[1] * FINE) * 1e5), round(WEIGHT.get(k, 16) * (.55 + conf * .45)), e)); n += 1
+        # busy areas are cut into small squares; a quiet quarter-degree square stays one file
+        self.fine, self.wide = collections.defaultdict(list), []; big = collections.defaultdict(list)
+        for (y, x) in cells: big[(math.floor((y + .5) * FINE / STEP), math.floor((x + .5) * FINE / STEP))].append((y, x))
+        def save(name, step, y, x, rows):
+            rows.sort(key=lambda r: -r[4]); kinds = sorted({r[1] for r in rows}); ki = {k: i for i, k in enumerate(kinds)}
+            (out / 'more' / f'{name}.json').write_text(json.dumps({'s': step, 'k': kinds, 'n': [r[0] for r in rows], 't': [ki[r[1]] for r in rows], 'a': [r[2] for r in rows], 'o': [r[3] for r in rows], 'w': [r[4] for r in rows], 'x': {i: r[5] for i, r in enumerate(rows) if r[5]}}, ensure_ascii=False, separators=(',', ':')))
+        for (Y, X), small in big.items():
+            if sum(len(cells[c]) for c in small) > 3000:
+                for y, x in small: self.fine[y].append(x); save(f'{y}_{x}', FINE, y, x, cells[(y, x)])
+            else:
+                rows = [(r[0], r[1], r[2] + round((y * FINE - Y * STEP) * 1e5), r[3] + round((x * FINE - X * STEP) * 1e5), r[4], r[5]) for y, x in small for r in cells[(y, x)]]
+                self.wide.append(f'{Y}_{X}'); save(f'w{Y}_{X}', STEP, Y, X, rows)
+        self.n += n; print(f'{n:,} businesses added in {len(self.wide) + sum(map(len, self.fine.values())):,} files, {dup:,} already known', flush=True)
     def write(self, out):
         (out / 'cells').mkdir(parents=True, exist_ok=True); (out / 'names').mkdir(exist_ok=True); j = lambda p, o: p.write_text(json.dumps(o, ensure_ascii=False, separators=(',', ':')))
         towns = collections.defaultdict(list)
@@ -118,13 +173,14 @@ class Sink:
             j(out / 'cells' / f'{y}_{x}.json', {'k': kinds, 'n': [r[0] for r in rows], 't': [ki[r[1]] for r in rows], 'a': [r[2] for r in rows], 'o': [r[3] for r in rows], 'w': [r[4] for r in rows], 'i': [r[5] for r in rows], 'x': {i: r[6] for i, r in enumerate(rows) if r[6]}, 'h': {k: [v for p in sorted(s) for v in p] for k, s in c['h'].items()}})
         for word, rows in self.names.items():
             rows.sort(key=lambda r: -r[4]); j(out / 'names' / f'{word}.json', [[r[0], r[1], r[2], r[3], r[4], r[5], '' if r[1] in ('city', 'state') else near(r[2], r[3], r[0]), r[6]] for r in rows[:6000]])
-        j(out / 'index.json', {'made': time.strftime('%Y-%m-%d'), 'places': self.n, 'cells': sorted(f'{y}_{x}' for y, x in self.cells), 'names': sorted(self.names)})
+        j(out / 'index.json', {'made': time.strftime('%Y-%m-%d'), 'places': self.n, 'cells': sorted(f'{y}_{x}' for y, x in self.cells), 'names': sorted(self.names), 'more': {y: sorted(x) for y, x in getattr(self, 'fine', {}).items()}, 'wide': sorted(getattr(self, 'wide', []))})
 
 def main():
     out = pathlib.Path(sys.argv[1]); sink = Sink()
-    for f in sys.argv[2:]:
+    for f in [a for a in sys.argv[2:] if not a.endswith('.parquet')]:
         t = time.time(); rel = Relations(); rel.apply_file(f); r = Reader(sink); r.rel = rel.ways; r.apply_file(f, locations=True, idx='flex_mem'); print(f, f'{sink.n:,} places so far', f'{time.time() - t:.0f}s', flush=True)
     if not sink.n: sys.exit('No places found; not writing an empty index.')
+    for f in [a for a in sys.argv[2:] if a.endswith('.parquet')]: sink.more(f, out)
     sink.write(out); size = sum(p.stat().st_size for p in out.rglob('*.json')); print(f'{sink.n:,} places, {len(sink.cells):,} squares, {len(sink.names):,} name files, {size / 1e6:.0f} MB')
 
 if __name__ == '__main__': main()
