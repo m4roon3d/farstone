@@ -3,6 +3,7 @@
 <div id="fabs">
   <button class="fab" id="compass" data-act="north" aria-label="Point north" hidden><svg viewBox="0 0 30 30"><path d="M15 3l5 12H10z" fill="#d2283c"/><path d="M15 27l5-12H10z" fill="#9aa0c4"/></svg></button>
   <button class="fab" id="bShare" data-act="shareTrip" aria-label="Share this trip" hidden></button>
+  <button class="fab" id="bReport" data-act="report" aria-label="Report a road problem" hidden></button>
   <button class="fab" id="bLayers" data-act="layers" aria-label="Map layers"></button>
   <button class="fab" id="bLocate" data-act="locate" aria-label="My location"></button>
 </div>
@@ -10,9 +11,12 @@
 <div id="nav">
   <div id="board"><div id="bmain"></div><div id="near"><i></i></div><div id="lanes"></div><div id="then"></div></div>
   <div id="ahead"></div>
+  <div id="ask" hidden></div>
+  <div id="report" class="trouble" hidden></div>
   <div id="sim"><button data-act="sim" data-v="1">1×</button><button data-act="sim" data-v="4">4×</button><button data-act="sim" data-v="12">12×</button></div>
   <div id="dash"><div><div id="speed"><b>0</b><small>km/h</small></div><div id="eta"></div><button class="sq" id="bHud" data-act="hud" aria-label="Windscreen display"></button><button class="sq" id="bVoice" data-act="voice" aria-label="Voice"></button><button class="sq" id="bEnd" data-act="end" aria-label="End"></button></div><div id="trip"></div></div>
 </div>
 <div id="hud" data-act="hud"></div>
+<div id="pic" hidden></div>
 <div id="toast" role="status"></div>
 <div id="boot"></div>

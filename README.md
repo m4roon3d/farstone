@@ -13,6 +13,12 @@ A fast world map for the phone and desktop browser: search, routes, 3D navigatio
 - Its own search index of India, built monthly from OpenStreetMap, so search and nearby places work fast and offline
 - Public transport from open timetables (Transitous), with next departures at stops
 - Arrival times that learn from your own drives, kept on the device unless you choose to share
+- Road reports (potholes, waterlogging, closures and more) that warn others on the same route, and a way round reported closures
+- Filters for open now and pure veg, and places along your route
+- Your own ratings, notes, lists and photos, with encrypted list links; photos stay on the device
+- Leave-by times with a calendar reminder, fuel cost, and Bengaluru auto meter fares
+- Light: sunrise, sunset, golden and blue hour, sun direction, and good spots nearby
+- Listings can be marked closed or wrong, and go for everyone once two people agree
 - Sync between devices with a private code, and live trip links. Both are encrypted on the device
 
 It has no live traffic or reviews. Namma Metro timetables aren't openly published yet.

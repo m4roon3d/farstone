@@ -11,4 +11,8 @@ for(const q of ['truffles','empire restaurant','sbi atm','apollo pharmacy','corn
 console.log('nandi:',(await DO.search({q:'nandi',lat:13.37,lon:77.683})).map(x=>x.name+' ['+x.kind+']').join(' | '));
 console.log('petrol',(await DO.nearby({kinds:['fuel'],box:[12.95,77.57,12.99,77.62]})).total,'hazards',(await DO.hazards({box:[12.93,77.55,12.99,77.62]})).reduce((a,h)=>(a[h[0]]=(a[h[0]]||0)+1,a),{}),'rev',(await DO.reverse({lat:12.9719,lon:77.6012})).name);
 
+const food=['restaurant','fast_food','food_court','ice_cream','bakery'],blr=[12.945,77.565,12.999,77.62],V=await DO.nearby({kinds:food,box:blr,veg:true}),H=await DO.nearby({kinds:food,box:blr,hours:true});
+console.log('pure veg',V.total,V.rows.slice(0,6).map(x=>x.name).join(' | '),'· with hours',H.total);if(!H.total||!V.total){console.error('listing details are missing');process.exit(1)}if(V.rows.some(x=>/non[ -]*veg/i.test(x.name))||H.rows.some(x=>!x.tags.opening_hours)){console.error('filters let the wrong places through');process.exit(1)}
+const line=Array.from({length:200},(_,i)=>[77.5929+i*.0005,12.9763-i*.0006]);t=performance.now();const W=await DO.along({kinds:['fuel'],line});console.log('petrol along 17 km:',W.length,W.slice(0,4).map(x=>`${x.name} ${(x.along/1000).toFixed(1)} km, ${x.off} m off`).join(' | '),Math.round(performance.now()-t)+'ms');if(W.some((x,i)=>x.off>300||i&&x.along<W[i-1].along)){console.error('along is wrong');process.exit(1)}
+
 if(bad>2){console.error(bad+' searches missed');process.exit(1)}

@@ -1,11 +1,17 @@
 /* farstone's small server.
    /v1/box/ID   holds one encrypted blob: synced places, or a live trip. The app holds the key; this never sees it.
-   /v1/speeds   anonymous averages of how much slower than expected a stretch of road is, by time of week. */
+   /v1/speeds   anonymous averages of how much slower than expected a stretch of road is, by time of week.
+   /v1/area     what people chose to tell everyone about a roughly 25 km square: road trouble, and listings that are wrong.
+                Asking for a square is the only thing a reader reveals. A reporter's mark is a hash that differs per square, so reports can't be joined up. */
 import { DurableObject } from 'cloudflare:workers';
 
 const ORIGINS = [/^https:\/\/m4roon3d\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 const ID = /^[a-f0-9]{32}$/, OWNER = /^[a-f0-9]{64}$/, KEY = /^[a-z]:-?\d{1,6}:-?\d{1,6}:[0-7]:[0-9a-f]{1,2}$/;
 const LIFE = { sync: 400 * 864e5, trip: 12 * 36e5 }, MOST = { sync: 400_000, trip: 4_000 };
+/* road trouble: how long a report lasts without anyone confirming it (minutes), and how close two must be to be the same one (metres) */
+const ROAD = { pothole: [60 * 1440, 35], water: [480, 150], closed: [1440, 80], police: [120, 150], crash: [150, 150], jam: [60, 300] };
+const SQ = /^-?\d{1,3}_-?\d{1,3}$/, WHO = /^[a-f0-9]{32}$/, PLACE = /^-?\d{1,2}\.\d{4},-?\d{1,3}\.\d{4},[a-f0-9]{8}$/, WRONG = ['closed', 'gone', 'dup', 'kind', 'ok'];
+const square = (lat, lon) => Math.floor(lat / .25) + '_' + Math.floor(lon / .25), onEarth = (la, lo) => typeof la === 'number' && typeof lo === 'number' && Math.abs(la) <= 85 && Math.abs(lo) <= 180;
 const say = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
 export default {
@@ -38,6 +44,15 @@ async function route(req, env) {
     if (req.method === 'POST') { const raw = await text(req, 20_000); let b; try { b = JSON.parse(raw); } catch {} if (!Array.isArray(b)) return say({ error: 'shape' }, 400);
       const rows = b.slice(0, 200).filter(r => Array.isArray(r) && KEY.test(r[0]) && r[1] >= .3 && r[1] <= 8), by = new Map(rows); await Promise.all([...group([...by.keys()])].map(([g, ks]) => env.SPEEDS.get(env.SPEEDS.idFromName(g)).learn(ks.map(k => [k, by.get(k)])))); return say({ ok: by.size }); }
   }
+  const area = sq => env.AREA.get(env.AREA.idFromName(sq));
+  if (u.pathname === '/v1/area' && req.method === 'GET') { const sq = [...new Set((u.searchParams.get('s') || '').split(','))].filter(x => SQ.test(x)).slice(0, 24), all = await Promise.all(sq.map(x => area(x).read())), o = {}; sq.forEach((x, i) => o[x] = all[i]); return say(o); }
+  if (req.method === 'POST' && /^\/v1\/(road|vote|fix)$/.test(u.pathname)) {
+    let b; try { b = JSON.parse(await text(req, 600)); } catch {} if (!b || !WHO.test(b.who)) return say({ error: 'shape' }, 400);
+    if (u.pathname === '/v1/road') { if (!Object.hasOwn(ROAD, b.t) || !onEarth(b.lat, b.lon) || !(b.h === null || Number.isInteger(b.h) && b.h >= 0 && b.h < 360)) return say({ error: 'shape' }, 400); const sq = square(b.lat, b.lon), id = await area(sq).road(b.t, +b.lat.toFixed(5), +b.lon.toFixed(5), b.h, b.who); return id ? say({ sq, id }) : say({ error: 'too many' }, 429); }
+    if (u.pathname === '/v1/vote') { if (!SQ.test(b.sq) || !Number.isInteger(b.id) || typeof b.yes !== 'boolean') return say({ error: 'shape' }, 400); return say({ ok: await area(b.sq).vote(b.id, b.who, b.yes) }); }
+    if (!PLACE.test(b.k) || !WRONG.includes(b.r)) return say({ error: 'shape' }, 400); const [la, lo] = b.k.split(',').map(Number); if (!onEarth(la, lo)) return say({ error: 'shape' }, 400);
+    return say({ ok: await area(square(la, lo)).fix(b.k, b.who, b.r) });
+  }
   return say({ error: 'not found' }, 404);
 }
 /* neighbouring roads live together: one store per roughly 200 km square */
@@ -60,4 +75,29 @@ export class Speeds extends DurableObject {
   learn(rows) { const d = Math.floor(Date.now() / 864e5); for (const [k, r] of rows) this.ctx.storage.sql.exec('INSERT INTO s VALUES (?,1,?,?) ON CONFLICT(k) DO UPDATE SET r = r + (excluded.r - r) / MIN(n + 1, 25), n = n + 1, d = excluded.d', k, r, d); }
   /* a stretch is only shared back once it has several drives behind it, so no single trip shows */
   read(keys) { const o = {}; for (const k of keys) for (const x of this.ctx.storage.sql.exec('SELECT n, r FROM s WHERE k = ? AND n >= 4', k)) o[k] = [+x.r.toFixed(2), x.n]; return o; }
+}
+
+const metres = (a, b, c, d) => Math.hypot(c - a, (d - b) * Math.cos(a * Math.PI / 180)) * 111195;
+export class Area extends DurableObject {
+  constructor(ctx, env) { super(ctx, env); this.q = (s, ...a) => ctx.storage.sql.exec(s, ...a).toArray();
+    this.q('CREATE TABLE IF NOT EXISTS road (id INTEGER PRIMARY KEY AUTOINCREMENT, t TEXT, la REAL, lo REAL, h INTEGER, who TEXT, seen INTEGER, until INTEGER)');
+    this.q('CREATE TABLE IF NOT EXISTS vote (id INTEGER, who TEXT, yes INTEGER, PRIMARY KEY (id, who)) WITHOUT ROWID');
+    this.q('CREATE TABLE IF NOT EXISTS fix (k TEXT, who TEXT, r TEXT, d INTEGER, PRIMARY KEY (k, who)) WITHOUT ROWID'); }
+  tidy() { const now = Date.now(); this.q('DELETE FROM vote WHERE id IN (SELECT id FROM road WHERE until < ?)', now); this.q('DELETE FROM road WHERE until < ?', now); this.q('DELETE FROM fix WHERE d < ?', now - 400 * 864e5); }
+  road(t, la, lo, h, who) { this.tidy(); const now = Date.now(), [life, near] = ROAD[t];
+    /* a second report of the same thing confirms the first, unless it is on the other side of the road */
+    const same = this.q('SELECT * FROM road WHERE t = ? AND la BETWEEN ? AND ?', t, la - .003, la + .003).filter(r => metres(la, lo, r.la, r.lo) < near && (h === null || r.h === null || Math.abs((h - r.h + 540) % 360 - 180) <= 90)).sort((a, b) => metres(la, lo, a.la, a.lo) - metres(la, lo, b.la, b.lo))[0];
+    if (same) { this.vote(same.id, who, true); return same.id; }
+    if (this.q('SELECT COUNT(*) c FROM road WHERE who = ?', who)[0].c >= 40 || this.q('SELECT COUNT(*) c FROM road')[0].c >= 3000) return 0;
+    const id = this.q('INSERT INTO road (t, la, lo, h, who, seen, until) VALUES (?,?,?,?,?,?,?) RETURNING id', t, la, lo, h, who, now, now + life * 6e4)[0].id; this.q('INSERT INTO vote VALUES (?,?,1)', id, who); return id; }
+  vote(id, who, yes) { const r = this.q('SELECT * FROM road WHERE id = ?', id)[0]; if (!r) return false; this.q('INSERT INTO vote VALUES (?,?,?) ON CONFLICT(id, who) DO UPDATE SET yes = excluded.yes', id, who, yes ? 1 : 0);
+    const { y, n } = this.q('SELECT SUM(yes) y, SUM(1 - yes) n FROM vote WHERE id = ?', id)[0];
+    /* it goes once two people say so and they aren't outnumbered, or when the only person who saw it takes it back */
+    if (!y || (n >= 2 && n >= y)) { this.q('DELETE FROM road WHERE id = ?', id); this.q('DELETE FROM vote WHERE id = ?', id); } else if (yes) this.q('UPDATE road SET seen = ?, until = ? WHERE id = ?', Date.now(), Date.now() + ROAD[r.t][0] * 6e4, id);
+    return true; }
+  fix(k, who, r) { this.tidy(); if (this.q('SELECT COUNT(*) c FROM fix WHERE who = ?', who)[0].c > 500 || this.q('SELECT COUNT(*) c FROM fix')[0].c > 20000) return false; this.q('INSERT INTO fix VALUES (?,?,?,?) ON CONFLICT(k, who) DO UPDATE SET r = excluded.r, d = excluded.d', k, who, r, Date.now()); return true; }
+  /* fixes come back as a count of people, less those who say the listing is right */
+  read() { const now = Date.now(), ok = new Map(this.q("SELECT k, COUNT(*) n FROM fix WHERE r = 'ok' GROUP BY k").map(x => [x.k, x.n]));
+    return { road: this.q('SELECT r.id, r.t, r.la, r.lo, r.h, r.seen, SUM(v.yes) n FROM road r JOIN vote v ON v.id = r.id WHERE r.until > ? GROUP BY r.id ORDER BY r.seen DESC LIMIT 1500', now).map(x => [x.id, x.t, x.la, x.lo, x.h, x.n, Math.round((now - x.seen) / 6e4)]),
+      fix: this.q("SELECT k, r, COUNT(*) n FROM fix WHERE r != 'ok' GROUP BY k, r LIMIT 5000").map(x => [x.k, x.r, x.n - (ok.get(x.k) || 0)]).filter(x => x[2] > 0) }; }
 }
