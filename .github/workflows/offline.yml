@@ -72,7 +72,9 @@ jobs:
         run: |
           osmium tags-filter -o borders.osm.pbf in.osm.pbf r/admin_level=4 && python3 tools/offline.py areas borders.osm.pbf areas.json
           python3 tools/offline.py land land.osm && osmium cat land.osm -o land.osm.pbf
-          valhalla_build_config --mjolnir-tile-dir "$PWD/tiles" --mjolnir-admin "$PWD/admin.sqlite" --mjolnir-timezone "" > valhalla.json
+          # usual speeds by country, state and how built-up it is, the same table the online routing service uses
+          curl -fsSL --retry 5 -o speeds.json https://raw.githubusercontent.com/OpenStreetMapSpeeds/schema/master/default_speeds.json
+          valhalla_build_config --mjolnir-tile-dir "$PWD/tiles" --mjolnir-admin "$PWD/admin.sqlite" --mjolnir-timezone "" --mjolnir-default-speeds-config "$PWD/speeds.json" > valhalla.json
           valhalla_build_admins -c valhalla.json land.osm.pbf 2>&1 | tail -3
           valhalla_build_tiles -c valhalla.json in.osm.pbf 2>&1 | grep -E "ERROR|TIMING|Finished" | tail -40; du -sh tiles
           tar cf roads.tar tiles valhalla.json areas.json

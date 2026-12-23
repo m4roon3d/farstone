@@ -37,7 +37,7 @@ No packages to install. Source is in `src/`; `build.py` joins it into one page.
 - `android/bundle.py` packs the built site, map engine and fonts into the app, so it opens without a signal
 - The Android app workflow tests it on a virtual phone for each pull request, and publishes `farstone.apk` as a release on main when the repo has an `ANDROID_KEY` secret
 - `ANDROID_KEY` is the password, a full stop, then the base64 of a PKCS12 key store whose alias is `farstone`. Keep a copy: phones only accept updates signed with the same key
-- The Build offline areas workflow cuts the map, roads and search files for each state and 12 cities every month, into the `offline-maps` release. The app downloads them from there. Directions on the phone use Valhalla through [valhalla-mobile](https://github.com/Rallista/valhalla-mobile) (MIT)
+- The Build offline areas workflow cuts the map, roads and search files for each state and 12 cities every month, into the `offline-maps` release. The app downloads them from there. Directions on the phone use Valhalla through [valhalla-mobile](https://github.com/Rallista/valhalla-mobile) (MIT), with usual road speeds from [OpenStreetMapSpeeds](https://github.com/OpenStreetMapSpeeds/schema)
 
 ## Server
 `server/` is a small Cloudflare Worker for sync, trip links and shared speeds. The deploy workflow publishes it when the repo has a `CLOUDFLARE_API_TOKEN` secret (Workers Scripts: Edit). Without it the app hides those features.
