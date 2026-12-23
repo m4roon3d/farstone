@@ -3,7 +3,7 @@ let META=null, V='', loading=null; const CELLS=new Map(), NAMES=new Map(), STEP=
 const SHORT={ rd:'road', st:'street', stn:'station', hosp:'hospital', apt:'apartment', blr:'bengaluru', bangalore:'bengaluru', bombay:'mumbai', madras:'chennai', calcutta:'kolkata', mysore:'mysuru', govt:'government', univ:'university', intl:'international' };
 const fold=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[-/,.&]/g,' ').replace(/[^\p{L}\p{N}\p{M} ]/gu,'').replace(/\s+/g,' ').trim();
 /* one spelling for the many ways Indian names are written: Koramangala, Koramangla, Kormangala stay close */
-const loose=s=>fold(s).split(' ').map(w=>SHORT[w]||w).join(' ').replace(/sh/g,'s').replace(/ph/g,'f').replace(/([bcdgjkt])h/g,'$1').replace(/aa/g,'a').replace(/ee|ii/g,'i').replace(/oo|uu|ou/g,'u').replace(/w/g,'v').replace(/z/g,'s').replace(/y/g,'i').replace(/([a-z])\1+/g,'$1');
+const loose=s=>fold(s).split(' ').map(w=>SHORT[w]||w).join(' ').replace(/sh/g,'s').replace(/ph/g,'f').replace(/([bcdgjkt])h/g,'$1').replace(/aa/g,'a').replace(/ee|ii/g,'i').replace(/oo|uu|ou/g,'u').replace(/w/g,'v').replace(/z/g,'s').replace(/y/g,'i').replace(/([a-z])\1+/g,'$1').replace(/([a-z]{3,})s(?= |$)/g,'$1');
 /* every name a place goes by, kept apart so an exact match on any of them counts */
 const keyOf=(...n)=>n.filter(Boolean).map(x=>' '+loose(x)).join(' |');
 const km=(a,b,c,d)=>Math.hypot(c-a,(d-b)*Math.cos(a*Math.PI/180))*111.2;

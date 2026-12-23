@@ -17,7 +17,7 @@ SKIP = {'stop_position', 'stop_area', 'subway_entrance', 'train_station_entrance
 BARE = {'fuel': 'Petrol station', 'atm': 'ATM', 'toilets': 'Toilets', 'charging_station': 'EV charging', 'parking': 'Parking', 'pharmacy': 'Pharmacy', 'police': 'Police', 'hospital': 'Hospital', 'bank': 'Bank'}
 ROADS = {'motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street', 'pedestrian', 'service'}
 PLACES = {'city': 100, 'town': 80, 'suburb': 60, 'village': 45, 'quarter': 45, 'neighbourhood': 40, 'locality': 25, 'hamlet': 25, 'island': 50, 'state': 95, 'district': 70}
-WEIGHT = {'aerodrome': 70, 'station': 55, 'university': 45, 'hospital': 42, 'mall': 45, 'attraction': 45, 'museum': 45, 'college': 32, 'park': 32, 'stadium': 42, 'bus_station': 48, 'hotel': 28, 'place_of_worship': 24, 'road': 18, 'bus_stop': 10, 'atm': 8, 'parking': 6, 'toilets': 6}
+WEIGHT = {'peak': 40, 'hill': 40, 'castle': 44, 'fort': 44, 'waterfall': 44, 'beach': 44, 'viewpoint': 38, 'monument': 40, 'zoo': 45, 'theme_park': 45, 'dam': 40, 'aerodrome': 70, 'station': 55, 'university': 45, 'hospital': 42, 'mall': 45, 'attraction': 45, 'museum': 45, 'college': 32, 'park': 32, 'stadium': 42, 'bus_station': 48, 'hotel': 28, 'place_of_worship': 24, 'road': 18, 'bus_stop': 10, 'atm': 8, 'parking': 6, 'toilets': 6}
 HAZARD = {'traffic_signals': 's', 'speed_camera': 'c'}
 
 def fold(s):
