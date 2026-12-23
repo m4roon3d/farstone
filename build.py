@@ -1,0 +1,37 @@
+import hashlib,pathlib,shutil
+s=pathlib.Path(__file__).parent/'src';r=lambda f:(s/f).read_text()
+js='\n'.join(r(f) for f in ['0-themes.js','1-style.js','2-core.js','3-ui.js','4-map.js'])
+h=f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>farstone</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="description" content="farstone is a fast world map with search, routes, 3D navigation and a night mode.">
+<meta name="theme-color" content="#1d1b6e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 50'%3E%3Cpath d='M5 47V19a15 15 0 0 1 30 0v28z' fill='%23fff' stroke='%231f2152' stroke-width='3'/%3E%3Cpath d='M6 22v-3a14 14 0 0 1 28 0v3z' fill='%23f9c222'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+<link rel="preconnect" href="https://photon.komoot.io" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+<style>
+{r('app.css')}</style>
+</head>
+<body>
+{r('body.html')}<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+<script>
+{{
+{js}}}
+</script>
+</body>
+</html>
+'''
+o=s.parent/'site';o.mkdir(exist_ok=True)
+(o/'index.html').write_text(h)
+v=hashlib.sha256(h.encode()).hexdigest()[:10]
+(o/'sw.js').write_text(r('sw.js').replace('__VERSION__',v))
+for f in ['manifest.webmanifest','icon-192.png','icon-512.png']: shutil.copy(s/f,o/f)
+print('built site/',len(h),'bytes, version',v)
