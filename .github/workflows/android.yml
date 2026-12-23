@@ -34,18 +34,15 @@ jobs:
         id: key
         if: github.event_name != 'pull_request'
         env:
-          KEY: ${{ secrets.ANDROID_SIGNING_KEY }}
+          KEY: ${{ secrets.ANDROID_KEY }}
         run: |
-          if [ -z "$KEY" ]; then echo "::warning::The signing secrets aren't set, so there is no app to install. See README."; exit 0; fi
-          echo "$KEY" | base64 -d > "$RUNNER_TEMP/key.jks" && echo "ok=1" >> "$GITHUB_OUTPUT"
+          if [ -z "$KEY" ]; then echo "::warning::The ANDROID_KEY secret isn't set, so there is no app to install. See README."; exit 0; fi
+          KEY=$(tr -d '[:space:]' <<< "$KEY"); echo "::add-mask::${KEY%%.*}"
+          echo "${KEY#*.}" | base64 -d > "$RUNNER_TEMP/key.p12"; echo "ANDROID_KEYSTORE=$RUNNER_TEMP/key.p12" >> "$GITHUB_ENV"; echo "ANDROID_KEYSTORE_PASSWORD=${KEY%%.*}" >> "$GITHUB_ENV"; echo "ok=1" >> "$GITHUB_OUTPUT"
       - name: Build the app
         if: steps.key.outputs.ok
-        env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          export ANDROID_KEYSTORE="$RUNNER_TEMP/key.jks"; cd android && gradle --no-daemon -q assembleRelease
+          cd android && gradle --no-daemon -q assembleRelease
           apk=app/build/outputs/apk/release/app-release.apk; "$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)/apksigner" verify --print-certs "$apk" | grep SHA-256
           mv "$apk" "$GITHUB_WORKSPACE/farstone.apk"; ls -la "$GITHUB_WORKSPACE/farstone.apk"
       - name: Publish

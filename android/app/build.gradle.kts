@@ -13,11 +13,11 @@ android {
     }
     signingConfigs {
         create("release") {
-            // the key and its passwords come from the repository's secrets; see README
+            // the key and its password come from the repository's ANDROID_KEY secret; see README
             System.getenv("ANDROID_KEYSTORE")?.let { storeFile = file(it) }
             storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
-            keyAlias = System.getenv("ANDROID_KEY_ALIAS")
-            keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            keyAlias = "farstone"
+            keyPassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
         }
     }
     buildTypes {
