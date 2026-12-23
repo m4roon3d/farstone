@@ -47,5 +47,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view search-index >/dev/null 2>&1 || gh release create search-index --title "Search index" --notes "Built from OpenStreetMap (ODbL) by the Build search index workflow. The site picks it up on deploy."
+          gh release view search-index >/dev/null 2>&1 || gh release create search-index --latest=false --title "Search index" --notes "Built from OpenStreetMap (ODbL) by the Build search index workflow. The site picks it up on deploy."
           gh release upload search-index index.tar.gz --clobber

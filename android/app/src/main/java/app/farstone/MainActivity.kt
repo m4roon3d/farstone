@@ -1,0 +1,115 @@
+package app.farstone
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
+import android.location.Location
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.provider.CalendarContract
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.webkit.JavascriptInterface
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import androidx.activity.ComponentActivity
+import androidx.activity.addCallback
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import org.json.JSONObject
+
+class MainActivity : ComponentActivity() {
+    private lateinit var web: WebView
+    private val app get() = application as Farstone
+    private var files: ValueCallback<Array<Uri>>? = null
+    private var wants = false; private var loaded = false; private var insets = ""; @Volatile private var edges = "0,0"
+
+    private val askPlace = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { if (!app.places.start()) js("farstoneNoPlace()") }
+    private val askNote = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    private val pick = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { files?.onReceiveValue(it.toTypedArray()); files = null }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(s: Bundle?) {
+        super.onCreate(s); enableEdgeToEdge(); now = this
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
+        val box = FrameLayout(this); web = WebView(this); box.addView(web, ViewGroup.LayoutParams(-1, -1)); setContentView(box)
+        ViewCompat.setOnApplyWindowInsetsListener(box) { v, i -> val b = i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()); val k = i.getInsets(WindowInsetsCompat.Type.ime()).bottom; v.setPadding(b.left, 0, b.right, k); val d = resources.displayMetrics.density
+            insets = "document.documentElement&&(document.documentElement.style.setProperty('--sat','${b.top / d}px'),document.documentElement.style.setProperty('--sab','${if (k > 0) 0f else b.bottom / d}px'))"; edges = "${b.top / d},${b.bottom / d}"; js(insets); WindowInsetsCompat.CONSUMED }
+        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
+        web.settings.apply { javaScriptEnabled = true; domStorageEnabled = true; mediaPlaybackRequiresUserGesture = false; allowFileAccess = false; allowContentAccess = false; setSupportZoom(false); textZoom = 100; userAgentString = "$userAgentString farstone/${BuildConfig.VERSION_NAME}" }
+        web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false); web.overScrollMode = WebView.OVER_SCROLL_NEVER; web.setBackgroundColor(getColor(R.color.start))
+        web.addJavascriptInterface(Bridge(), "FS")
+        val files0 = Web(this) { app.packs }
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest) = files0.answer(r)
+            // only farstone itself opens in here, so nothing else can reach the bridge
+            override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean { if (r.url.host == Web.HOME.host && r.url.path.orEmpty().startsWith("/farstone")) return false; out(r.url); return true }
+            override fun onPageFinished(v: WebView, u: String) { loaded = true; js(insets) }
+            override fun onRenderProcessGone(v: WebView, d: RenderProcessGoneDetail): Boolean { DriveService.stop(this@MainActivity); recreate(); return true }
+        }
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(v: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean { files?.onReceiveValue(null); files = cb; return runCatching { pick.launch("image/*") }.isSuccess }
+        }
+        app.places.hear = ::place
+        onBackPressedDispatcher.addCallback(this) { if (web.canGoBack()) web.goBack() else moveTaskToBack(true) }
+        web.loadUrl(Web.HOME.toString() + part(intent)); web.requestFocus()
+    }
+    override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); val p = part(i); if (p.isNotEmpty()) web.loadUrl(Web.HOME.toString() + p) }
+    /** What a link or another app asked for, as the part after the #. */
+    private fun part(i: Intent?): String {
+        val u = i?.data ?: return ""
+        if (u.scheme == "https") return u.fragment?.let { "#$it" } ?: ""
+        val s = Uri.decode(u.schemeSpecificPart); val at = s.substringBefore('?'); val q = s.substringAfter("q=", "").substringBefore('&').replace('+', ' ')
+        val m = Regex("^(-?\\d+(?:\\.\\d+)?),(-?\\d+(?:\\.\\d+)?)(?:\\((.*)\\))?$").find(q.trim()) ?: if (q.isBlank()) Regex("^(-?\\d+(?:\\.\\d+)?),(-?\\d+(?:\\.\\d+)?)").find(at) else null
+        return if (m != null) "#p=${m.groupValues[1]},${m.groupValues[2]},${Uri.encode(m.groupValues.getOrNull(3).orEmpty())}" else if (q.isNotBlank()) "#q=${Uri.encode(q)}" else ""
+    }
+    private fun out(u: Uri) { runCatching { startActivity(Intent(Intent.ACTION_VIEW, u)) } }
+    fun js(s: String) { if (s.isEmpty() || !::web.isInitialized) return; runOnUiThread { if (!isDestroyed) web.evaluateJavascript(s, null) } }
+    private fun place(l: Location) = js("window.farstonePlace&&farstonePlace(${l.latitude},${l.longitude},${if (l.hasAccuracy()) l.accuracy else 30f},${if (l.hasSpeed()) l.speed.toString() else "null"},${if (l.hasBearing() && l.speed > .6f) l.bearing.toString() else "null"})")
+
+    override fun onStart() { super.onStart(); app.places.hear = ::place; if (wants) app.places.start() }
+    override fun onStop() { super.onStop(); if (!DriveService.on) app.places.stop() }
+    override fun onDestroy() { super.onDestroy(); if (now === this) { now = null; app.places.stop(); DriveService.stop(this); app.voice.hush() }; web.destroy() }
+
+    /** What the page can ask the phone to do. Calls arrive on a background thread. */
+    inner class Bridge {
+        @JavascriptInterface fun edges() = edges
+        @JavascriptInterface fun version() = BuildConfig.VERSION_NAME
+        @JavascriptInterface fun locate(on: Boolean) = runOnUiThread { wants = on; if (!on) { if (!DriveService.on) app.places.stop() } else if (!app.places.start()) askPlace.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
+        @JavascriptInterface fun placeAllowed() = app.places.allowed()
+        @JavascriptInterface fun say(t: String, lang: String) = app.voice.say(t, lang)
+        @JavascriptInterface fun voice(lang: String) = app.voice.has(lang)
+        @JavascriptInterface fun hush() = app.voice.hush()
+        @JavascriptInterface fun voices() = runOnUiThread { runCatching { startActivity(Intent("com.android.settings.TTS_SETTINGS")) } }
+        @JavascriptInterface fun drive(t: String, s: String, end: String) = runOnUiThread { DriveService.show(this@MainActivity, t, s, end) }
+        @JavascriptInterface fun driveEnd() = runOnUiThread { DriveService.stop(this@MainActivity); if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) app.places.stop() }
+        @JavascriptInterface fun mayNotify() = runOnUiThread { if (Build.VERSION.SDK_INT >= 33) askNote.launch(Manifest.permission.POST_NOTIFICATIONS) }
+        @JavascriptInterface fun awake(on: Boolean) = runOnUiThread { if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+        @JavascriptInterface fun bars(dark: Boolean) = runOnUiThread { WindowCompat.getInsetsController(window, web).apply { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark } }
+        @JavascriptInterface fun share(title: String, url: String) = runOnUiThread { runCatching { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_TEXT, url), title)) } }
+        @JavascriptInterface fun copy(t: String) = runOnUiThread { getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("farstone", t)) }
+        @JavascriptInterface fun buzz(ms: Int) { getSystemService(Vibrator::class.java)?.vibrate(VibrationEffect.createOneShot(ms.coerceIn(1, 80).toLong(), VibrationEffect.DEFAULT_AMPLITUDE)) }
+        @JavascriptInterface fun remind(title: String, from: Double, to: Double, note: String): Boolean = runCatching { startActivity(Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI).putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, from.toLong()).putExtra(CalendarContract.EXTRA_EVENT_END_TIME, to.toLong()).putExtra(CalendarContract.Events.TITLE, title).putExtra(CalendarContract.Events.DESCRIPTION, note)) }.isSuccess
+        @JavascriptInterface fun packs() = app.packs.glance()
+        @JavascriptInterface fun packGet(info: String, wifi: Boolean) = runCatching { app.packs.start(JSONObject(info), wifi) }.isSuccess
+        @JavascriptInterface fun packStop(id: String) = app.packs.cancel(id)
+        @JavascriptInterface fun packDrop(id: String) = Farstone.roads.execute { app.packs.delete(id) }
+        @JavascriptInterface fun packList(id: Int) = Farstone.work.execute { reply(id, runCatching { String(Web.get(Packs.FROM + "packs.json", 12000)) }.getOrNull()) }
+        @JavascriptInterface fun route(id: Int, path: String, body: String) = Farstone.roads.execute { reply(id, runCatching { Router.ask(app.packs, path, body) }.getOrNull()) }
+        private fun reply(id: Int, s: String?) = js("farstoneReply($id,${if (s == null) "null" else JSONObject.quote(s)})")
+    }
+    companion object { @Volatile var now: MainActivity? = null }
+}

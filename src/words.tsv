@@ -510,3 +510,36 @@ Dark roast and steel tumbler	ಕಡು ಕಾಫಿ ಮತ್ತು ಸ್ಟೀ
 Strongest contrast, easiest to read	ಅತಿ ಸ್ಪಷ್ಟ, ಓದಲು ಸುಲಭ	सबसे साफ़, पढ़ने में सबसे आसान
 {0} min	{0} ನಿಮಿಷ	{0} मिनट
 Unnamed	ಹೆಸರಿಲ್ಲ	बिना नाम
+Offline maps	ಆಫ್‌ಲೈನ್ ನಕ್ಷೆ	ऑफ़लाइन नक्शे
+Keep a city or state on this phone	ಒಂದು ನಗರ ಅಥವಾ ರಾಜ್ಯವನ್ನು ಫೋನ್‌ನಲ್ಲಿ ಇಡಿ	कोई शहर या राज्य इस फ़ोन में रखें
+{0} free on this phone	ಈ ಫೋನ್‌ನಲ್ಲಿ {0} ಖಾಲಿ ಇದೆ	इस फ़ोन में {0} खाली है
+The map, directions and search keep working in these areas without a signal.	ಈ ಪ್ರದೇಶಗಳಲ್ಲಿ ಸಿಗ್ನಲ್ ಇಲ್ಲದಿದ್ದರೂ ನಕ್ಷೆ, ದಾರಿ ಮತ್ತು ಹುಡುಕಾಟ ಕೆಲಸ ಮಾಡುತ್ತವೆ.	इन इलाक़ों में सिग्नल न हो तब भी नक्शा, रास्ता और खोज चलते हैं।
+Download on Wi-Fi only	ವೈ-ಫೈನಲ್ಲಿ ಮಾತ್ರ ಡೌನ್‌ಲೋಡ್	सिर्फ़ वाई-फ़ाई पर डाउनलोड
+Couldn’t load the list of areas. Check your connection.	ಪ್ರದೇಶಗಳ ಪಟ್ಟಿ ಬರಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ನೋಡಿ.	इलाक़ों की सूची नहीं आई। इंटरनेट देखें।
+On this phone	ಈ ಫೋನ್‌ನಲ್ಲಿ	इस फ़ोन में
+On this phone, {0}	ಈ ಫೋನ್‌ನಲ್ಲಿದೆ, {0}	इस फ़ोन में, {0}
+Where you are	ನೀವಿರುವ ಜಾಗ	जहाँ आप हैं
+Cities	ನಗರಗಳು	शहर
+States	ರಾಜ್ಯಗಳು	राज्य
+A route works offline when one area holds all of it. Reach, weather and photos need a connection.	ದಾರಿ ಪೂರ್ತಿಯಾಗಿ ಒಂದೇ ಪ್ರದೇಶದಲ್ಲಿದ್ದರೆ ಆಫ್‌ಲೈನ್ ಕೆಲಸ ಮಾಡುತ್ತದೆ. ವ್ಯಾಪ್ತಿ, ಹವಾಮಾನ ಮತ್ತು ಫೋಟೋಗಳಿಗೆ ಇಂಟರ್ನೆಟ್ ಬೇಕು.	रास्ता ऑफ़लाइन तभी चलता है जब वह पूरा एक ही इलाक़े में हो। पहुँच, मौसम और फ़ोटो के लिए इंटरनेट चाहिए।
+Checking the download	ಡೌನ್‌ಲೋಡ್ ಪರಿಶೀಲಿಸುತ್ತಿದೆ	डाउनलोड जाँच रहे हैं
+Waiting for Wi-Fi	ವೈ-ಫೈಗಾಗಿ ಕಾಯುತ್ತಿದೆ	वाई-फ़ाई का इंतज़ार
+Waiting to start	ಶುರುವಾಗಲು ಕಾಯುತ್ತಿದೆ	शुरू होने का इंतज़ार
+{0} of {1}	{1}ರಲ್ಲಿ {0}	{1} में से {0}
+A newer map is ready	ಹೊಸ ನಕ್ಷೆ ಸಿದ್ಧವಿದೆ	नया नक्शा तैयार है
+The download was damaged. Try again.	ಡೌನ್‌ಲೋಡ್ ಹಾಳಾಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.	डाउनलोड ख़राब हो गया। फिर कोशिश करें।
+The download stopped. Try again.	ಡೌನ್‌ಲೋಡ್ ನಿಂತಿತು. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.	डाउनलोड रुक गया। फिर कोशिश करें।
+It didn’t fit on the phone.	ಫೋನ್‌ನಲ್ಲಿ ಜಾಗ ಸಾಲಲಿಲ್ಲ.	फ़ोन में जगह कम पड़ गई।
+There isn’t enough space on this phone.	ಈ ಫೋನ್‌ನಲ್ಲಿ ಸಾಕಷ್ಟು ಜಾಗವಿಲ್ಲ.	इस फ़ोन में काफ़ी जगह नहीं है।
+Couldn’t start that download.	ಡೌನ್‌ಲೋಡ್ ಶುರು ಆಗಲಿಲ್ಲ.	डाउनलोड शुरू नहीं हुआ।
+Tap again to delete this area.	ಈ ಪ್ರದೇಶ ಅಳಿಸಲು ಮತ್ತೆ ಒತ್ತಿ.	यह इलाक़ा मिटाने के लिए फिर दबाएँ।
+There’s no calendar app on this phone.	ಈ ಫೋನ್‌ನಲ್ಲಿ ಕ್ಯಾಲೆಂಡರ್ ಆ್ಯಪ್ ಇಲ್ಲ.	इस फ़ोन में कैलेंडर ऐप नहीं है।
+Download	ಡೌನ್‌ಲೋಡ್	डाउनलोड
+Update	ನವೀಕರಿಸಿ	अपडेट
+Cancel	ರದ್ದು	रद्द करें
+This app	ಈ ಆ್ಯಪ್	यह ऐप
+Version {0}	ಆವೃತ್ತಿ {0}	संस्करण {0}
+Get version {0}	ಆವೃತ್ತಿ {0} ಪಡೆಯಿರಿ	संस्करण {0} लें
+Android app	ಆಂಡ್ರಾಯ್ಡ್ ಆ್ಯಪ್	एंड्रॉयड ऐप
+Get the Android app	ಆಂಡ್ರಾಯ್ಡ್ ಆ್ಯಪ್ ಪಡೆಯಿರಿ	एंड्रॉयड ऐप लें
+Directions with the screen off, spoken Kannada and Hindi, and maps that work without a signal.	ಪರದೆ ಆಫ್ ಇದ್ದರೂ ದಾರಿ, ಕನ್ನಡ ಮತ್ತು ಹಿಂದಿ ಧ್ವನಿ, ಸಿಗ್ನಲ್ ಇಲ್ಲದೆಯೂ ಕೆಲಸ ಮಾಡುವ ನಕ್ಷೆ.	स्क्रीन बंद होने पर भी रास्ता, कन्नड़ और हिन्दी आवाज़, और बिना सिग्नल के चलने वाले नक्शे।

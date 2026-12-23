@@ -9,6 +9,8 @@ Name is always lowercase. Plain JavaScript in `src/`, joined by `build.py`; no f
 - `3i-metro.js` plans Namma Metro on the phone from `metro.json`, packed by `tools/metro.py`
 - `map-worker.mjs` starts the map engine's worker and keeps joined Kannada letters together. The engine version is `ML` in `build.py`
 - `server/worker.js` Cloudflare Worker; test with `server/test.mjs`. It must never receive readable saved places, notes, lists or trips. The only readable places it holds are road reports and listing fixes that someone chose to make public, and readers ask by 25 km square
+- `android/` is the Android app: a web view on the site's own address, answered from the app's files and offline areas by `Web.kt`. `0-app.js` maps its `FS` bridge onto the browser's own calls, so the rest of `src/` rarely needs `if (App)`; `3j-packs.js` is the offline screen. No Google libraries
+- `tools/offline.py` cuts the offline areas; `tests/phone.mjs` drives the app on an emulator in the pull request
 - Must stay open source and non-commercial while it uses Transitous
 - Original design only: no other map product's artwork, names or layout
 - Escape all service text with `esc()` before it goes into HTML
@@ -17,3 +19,4 @@ Name is always lowercase. Plain JavaScript in `src/`, joined by `build.py`; no f
 target: github-pages
 merge: on-"Merge"
 checks: python3 build.py && python3 check.py
+release: merging to main also publishes `farstone.apk` as an `android-v*` release when `android/` or `src/` changed; run Build offline areas by hand after changing `tools/offline.py`

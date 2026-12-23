@@ -28,7 +28,9 @@ function leftTime(r, d) { let k=0; for (let j=0;j<r.man.length;j++) if (r.man[j]
 
 /* ---------- Services, each with a fallback ---------- */
 const VAL='https://valhalla1.openstreetmap.de/', MODES={ car:{ n:'Car', v:'auto', o:'car' }, moto:{ n:'Two-wheeler', v:'motorcycle', o:'car' }, bike:{ n:'Cycle', v:'bicycle', o:'bike' }, walk:{ n:'Walk', v:'pedestrian', o:'foot' } };
-const vq = (path, body, ms) => getJSON(VAL+path+'?json='+encodeURIComponent(JSON.stringify(body)), { ms });
+/* the Android app answers from a downloaded area when it can; the online service has the rest */
+const vq = async (path, body, ms) => { if (App&&/^(route|sources_to_targets)$/.test(path)) { const r=await App.route(path,body); if (r?.trip||r?.sources_to_targets) return r; if (r&&!navigator.onLine) throw Object.assign(new Error('route'),{ body:r }); } return vqNet(path,body,ms); };
+const vqNet = (path, body, ms) => getJSON(VAL+path+'?json='+encodeURIComponent(JSON.stringify(body)), { ms });
 function costing(mode, avoid) { const v=MODES[mode].v, o={}; if (mode==='car'||mode==='moto') { if (avoid.tolls) o.use_tolls=0; if (avoid.highways) o.use_highways=0; } if (avoid.ferries) o.use_ferry=0; return { costing:v, costing_options:{ [v]:o } }; }
 function fromValhalla(t) { const c=[], man=[], legs=[]; t.legs.forEach((l,li) => { const g=decode(l.shape), off=c.length?c.length-1:0; c.push(...(c.length?g.slice(1):g)); l.maneuvers.forEach((m,k) => { if (li && k===0 && m.type<4) return void man.push({ i:off, type:8, text:m.instruction, say:m.verbal_pre_transition_instruction, street:m.street_names?.[0], len:m.length*1000, time:m.time }); man.push({ i:off+m.begin_shape_index, type:m.type, text:m.instruction, say:m.verbal_pre_transition_instruction||m.instruction, alert:m.verbal_transition_alert_instruction, street:m.street_names?.[0], sign:m.sign?.exit_toward_elements?.map(e=>e.text).slice(0,2).join(', '), exit:m.roundabout_exit_count, len:m.length*1000, time:m.time, lanes:m.lanes, stop:m.type>=4&&m.type<=6&&li<t.legs.length-1 }); }); legs.push(c.length-1); });
   return finish({ c, man, legs, toll:t.summary.has_toll, ferry:t.summary.has_ferry }); }
