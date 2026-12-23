@@ -13,6 +13,8 @@ A fast world map for the phone and desktop browser: search, routes, 3D navigatio
 - Its own search index of India, built monthly from OpenStreetMap, so search and nearby places work fast and offline
 - Public transport from open timetables (Transitous), with next departures at stops
 - Arrival times that learn from your own drives, kept on the device unless you choose to share
+- Kannada and Hindi: the app, map labels, search and spoken directions. Corrections are welcome in `src/words.tsv`
+- Namma Metro planned on the phone, offline, with fares, next trains and an auto for the last stretch
 - Road reports (potholes, waterlogging, closures and more) that warn others on the same route, and a way round reported closures
 - Filters for open now and pure veg, and places along your route
 - Your own ratings, notes, lists and photos, with encrypted list links; photos stay on the device
@@ -33,7 +35,7 @@ No packages to install. Source is in `src/`; `build.py` joins it into one page.
 `server/` is a small Cloudflare Worker for sync, trip links and shared speeds. The deploy workflow publishes it when the repo has a `CLOUDFLARE_API_TOKEN` secret (Workers Scripts: Edit). Without it the app hides those features.
 
 ## Data and services
-Map tiles: OpenFreeMap, OpenMapTiles, OpenStreetMap contributors (ODbL). Search: Photon, Nominatim. Routing: FOSSGIS Valhalla and OSRM. Places: Overpass. Timetables: Transitous and its sources; open-source, non-commercial use only. Weather: Open-Meteo, MET Norway. Imagery: Esri. Terrain: Mapzen on AWS. Descriptions: Wikipedia. Map engine: MapLibre GL JS.
+Map tiles: OpenFreeMap, OpenMapTiles, OpenStreetMap contributors (ODbL). Search: Photon, Nominatim. Routing: FOSSGIS Valhalla and OSRM. Places: Overpass. Timetables: Transitous and its sources; open-source, non-commercial use only. Namma Metro: [bmrcl-gtfs](https://github.com/Vonter/bmrcl-gtfs) (ODbL), from BMRCL's published timings and OpenStreetMap; a few end-to-end trains it drops are restored from those timings. Weather: Open-Meteo, MET Norway. Imagery: Esri. Terrain: Mapzen on AWS. Descriptions: Wikipedia. Map engine: MapLibre GL JS.
 
 These are free, shared services with fair-use limits. They suit personal use; a public launch needs paid or self-hosted ones.
 

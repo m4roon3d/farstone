@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['tools/index.py', 'tools/places.py', 'src/search.js', 'tests/search.mjs', '.github/workflows/index.yml']
+    paths: ['tools/index.py', 'tools/metro.py', 'tools/places.py', 'src/search.js', 'tests/search.mjs', '.github/workflows/index.yml']
   pull_request:
-    paths: ['tools/index.py', 'tools/places.py', 'src/search.js', 'tests/search.mjs', '.github/workflows/index.yml']
+    paths: ['tools/index.py', 'tools/metro.py', 'tools/places.py', 'src/search.js', 'tests/search.mjs', '.github/workflows/index.yml']
 permissions:
   contents: write
 concurrency:
@@ -33,6 +33,8 @@ jobs:
           done
       - name: Download business listings
         run: python3 tools/places.py places.parquet && ls -la places.parquet
+      - name: Pack the metro timetable
+        run: git clone -q --depth 1 https://github.com/Vonter/bmrcl-gtfs metro && mkdir -p index && (python3 tools/metro.py metro index/metro.json || echo "::warning::The metro timetable didn't pass its checks, so the copy in the repo stays in use")
       - run: python3 tools/index.py index x/*.osm.pbf places.parquet && tar czf index.tar.gz index && ls -la index.tar.gz
       - run: node tests/search.mjs index && du -sh index
       - uses: actions/upload-artifact@v4

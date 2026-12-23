@@ -1,6 +1,11 @@
-import hashlib,os,pathlib,shutil
+import hashlib,json,os,pathlib,re,shutil
 s=pathlib.Path(__file__).parent/'src';r=lambda f:(s/f).read_text()
-js='\n'.join(r(f) for f in ['0-themes.js','1-style.js','2-core.js','3-ui.js','3a-local.js','3b-transit.js','3c-learn.js','3d-sync.js','3e-near.js','3f-mine.js','3g-light.js','3h-trip.js','4-map.js'])
+js='\n'.join(r(f) for f in ['0-themes.js','1-style.js','2-core.js','2a-lang.js','3-ui.js','3a-local.js','3b-transit.js','3c-learn.js','3d-sync.js','3e-near.js','3f-mine.js','3g-light.js','3h-trip.js','3i-metro.js','4-map.js'])
+ML='6.23.1';js=js.replace('__ML__',ML).replace('__MW__',hashlib.sha256((ML+r('map-worker.mjs')).encode()).hexdigest()[:8])
+words=[l.split('\t') for l in r('words.tsv').splitlines() if l.strip() and not l.startswith('#')]
+bad=[w for w in words if len(w)!=3 or any(set(re.findall(r'\{\d\}',w[0]))!=set(re.findall(r'\{\d\}',x)) for x in w[1:])]
+assert not bad,('words.tsv needs three columns with the same {0} marks',bad[:5])
+js=js.replace('__WORDS__',json.dumps(words,ensure_ascii=False,separators=(',',':')))
 js=js.replace('__API__',os.environ.get('FARSTONE_API','').rstrip('/'))
 h=f'''<!DOCTYPE html>
 <html lang="en">
@@ -17,13 +22,13 @@ h=f'''<!DOCTYPE html>
 <link rel="preconnect" href="https://photon.komoot.io" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/maplibre-gl@{ML}/dist/maplibre-gl.mjs">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@{ML}/dist/maplibre-gl.css">
 <style>
 {r('app.css')}</style>
 </head>
 <body>
-{r('body.html')}<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
-<script>
+{r('body.html')}<script>
 {{
 {js}}}
 </script>
@@ -35,6 +40,8 @@ o=s.parent/'site';o.mkdir(exist_ok=True)
 v=hashlib.sha256(h.encode()).hexdigest()[:10]
 (o/'sw.js').write_text(r('sw.js').replace('__VERSION__',v))
 shutil.copy(s/'search.js',o/'search.js')
+(o/'map-worker.mjs').write_text(r('map-worker.mjs').replace('__ML__',ML))
+(o/'data').mkdir(exist_ok=True);shutil.copy(s/'metro.json',o/'data/metro.json')
 if (s.parent/'index').is_dir(): shutil.copytree(s.parent/'index',o/'data',dirs_exist_ok=True)
 for f in ['manifest.webmanifest','icon-192.png','icon-512.png']: shutil.copy(s/f,o/f)
 print('built site/',len(h),'bytes, version',v)
