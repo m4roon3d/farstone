@@ -103,7 +103,7 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun copy(t: String) = runOnUiThread { getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("farstone", t)) }
         @JavascriptInterface fun buzz(ms: Int) { getSystemService(Vibrator::class.java)?.vibrate(VibrationEffect.createOneShot(ms.coerceIn(1, 80).toLong(), VibrationEffect.DEFAULT_AMPLITUDE)) }
         @JavascriptInterface fun remind(title: String, from: Double, to: Double, note: String): Boolean = runCatching { startActivity(Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI).putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, from.toLong()).putExtra(CalendarContract.EXTRA_EVENT_END_TIME, to.toLong()).putExtra(CalendarContract.Events.TITLE, title).putExtra(CalendarContract.Events.DESCRIPTION, note)) }.isSuccess
-        @JavascriptInterface fun packs() = app.packs.state().toString()
+        @JavascriptInterface fun packs() = app.packs.glance()
         @JavascriptInterface fun packGet(info: String, wifi: Boolean) = runCatching { app.packs.start(JSONObject(info), wifi) }.isSuccess
         @JavascriptInterface fun packStop(id: String) = app.packs.cancel(id)
         @JavascriptInterface fun packDrop(id: String) = Farstone.roads.execute { app.packs.delete(id) }

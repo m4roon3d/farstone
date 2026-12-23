@@ -8,5 +8,5 @@ class Farstone : Application() {
     val voice by lazy { Voice(this) }
     val places by lazy { Places(this) }
     override fun onCreate() { super.onCreate(); work.execute { packs } }
-    companion object { val work = Executors.newFixedThreadPool(2); val roads = Executors.newSingleThreadExecutor() }
+    companion object { val work = Executors.newFixedThreadPool(2); val roads = Executors.newSingleThreadExecutor(); val look = Executors.newSingleThreadExecutor() }
 }

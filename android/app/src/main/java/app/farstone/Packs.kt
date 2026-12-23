@@ -7,7 +7,11 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
+import java.util.concurrent.Callable
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Future
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import java.util.zip.GZIPInputStream
 import java.util.zip.ZipFile
 
@@ -28,7 +32,8 @@ class Packs(private val c: Context) {
     @Volatile var all: List<Pack> = emptyList(); private set
 
     init { load() }
-    @Synchronized fun load() { val old = all.associateBy { it.id + it.info.optString("made") }; val now = base.listFiles().orEmpty().filter { File(it, "pack.json").exists() }.mapNotNull { d -> runCatching { val i = JSONObject(File(d, "pack.json").readText()); old[d.name + i.optString("made")] ?: Pack(d.name, d, i) }.getOrNull() }; all = now }
+    private val lock = Any()
+    fun load() = synchronized(lock) { val old = all.associateBy { it.id + it.info.optString("made") }; val now = base.listFiles().orEmpty().filter { File(it, "pack.json").exists() }.mapNotNull { d -> runCatching { val i = JSONObject(File(d, "pack.json").readText()); old[d.name + i.optString("made")] ?: Pack(d.name, d, i) }.getOrNull() }; all = now }
 
     fun tile(z: Int, x: Int, y: Int): ByteArray? { for (p in all) p.map?.tile(z, x, y)?.let { return it }; return null }
     private fun one(p: Pack, path: String): ByteArray? { val z = p.find ?: return null; val e = z.getEntry(path) ?: return null; return synchronized(z) { z.getInputStream(e).use { it.readBytes() } } }
@@ -54,6 +59,13 @@ class Packs(private val c: Context) {
     fun cancel(id: String) { prefs.getString(id, null)?.let { j -> val ids = JSONObject(j).getJSONObject("ids"); ids.keys().forEach { dl.remove(ids.getLong(it)) } }; prefs.edit().remove(id).apply(); File(base, "$id.new").deleteRecursively() }
     fun delete(id: String) { all.find { it.id == id }?.let { p -> all = all - p; Router.forget(p); p.close(); p.dir.deleteRecursively() } }
 
+    @Volatile private var seen: JSONObject? = null; private var looking: Future<JSONObject>? = null
+    /** [state], but never keeps the page waiting for long: Android's download service can be slow to answer. */
+    @Synchronized fun glance(): String {
+        val f = looking ?: Farstone.look.submit(Callable { state() }).also { looking = it }
+        try { seen = f.get(700, TimeUnit.MILLISECONDS); looking = null } catch (_: TimeoutException) { return JSONObject((seen ?: JSONObject().put("have", JSONArray()).put("busy", JSONArray()).put("failed", JSONObject()).put("free", base.usableSpace)).toString()).put("slow", true).toString() } catch (_: Exception) { looking = null }
+        return (seen ?: JSONObject()).toString()
+    }
     /** What is here and what is on its way. Finished downloads are checked and moved into place as a side effect. */
     fun state(): JSONObject {
         val busy = JSONArray()
