@@ -29,10 +29,10 @@ class Packs(private val c: Context) {
     private val prefs = c.getSharedPreferences("packs", Context.MODE_PRIVATE)
     private val base get() = File(c.getExternalFilesDir(null) ?: c.filesDir, "packs").apply { mkdirs() }
     private val checking = ConcurrentHashMap.newKeySet<String>(); private val failed = ConcurrentHashMap<String, String>()
+    private val lock = Any()
     @Volatile var all: List<Pack> = emptyList(); private set
 
     init { load() }
-    private val lock = Any()
     fun load() = synchronized(lock) { val old = all.associateBy { it.id + it.info.optString("made") }; val now = base.listFiles().orEmpty().filter { File(it, "pack.json").exists() }.mapNotNull { d -> runCatching { val i = JSONObject(File(d, "pack.json").readText()); old[d.name + i.optString("made")] ?: Pack(d.name, d, i) }.getOrNull() }; all = now }
 
     fun tile(z: Int, x: Int, y: Int): ByteArray? { for (p in all) p.map?.tile(z, x, y)?.let { return it }; return null }
