@@ -15,7 +15,7 @@ const POI_GROUPS = {
   green:{c:'#2f7d32',n:'#86d78a',k:['park','garden','playground','stadium','pitch','golf','swimming','swimming_pool','sports_centre','cemetery']},
   civic:{c:'#58607f',n:'#abb2d6',k:['school','college','university','kindergarten','police','fire_station','town_hall','post','toilets','office','embassy']}
 };
-const groupOf = k => { for (const g in POI_GROUPS) if (POI_GROUPS[g].k.includes(k)) return g; return 'civic'; };
+const groupOf = k => { for (const g in POI_GROUPS) if (POI_GROUPS[g].k.includes(k)) return g; return /restaurant|food|eatery|bakery/.test(k)?'food':/clinic|medic|dental|health|doctor|surgery/.test(k)?'health':/_store$|_shop$|shopping|boutique|salon|dealer|convenience|greengrocer/.test(k)?'shop':/hotel|hostel|guest_house/.test(k)?'stay':/bank|credit/.test(k)?'money':/^(station|halt|bus_station|bus_stop)$/.test(k)?'transit':/gym|sport|fitness|yoga/.test(k)?'green':/gallery|viewpoint|castle|peak/.test(k)?'culture':'civic'; };
 /* 24-unit line glyphs, drawn for Kos */
 const G = {
   food:'M8 4v6a2 2 0 0 1-4 0V4M6 12v8M17 20v-6h-3V8c0-2.500 1.500-4 3-4z',
@@ -123,7 +123,8 @@ function styleFor(mode, base, opts) {
   o('city','symbol','place',{ minzoom:3, maxzoom:14, filter:['==',cls,'city'], layout:{ 'icon-image':['step',['zoom'],'dot-'+(sat?'night':mode),9,''],'icon-size':.5,'text-field':nm,'text-font':['step',['zoom'],['literal',R],7,['literal',B]],'text-size':Z(4,['interpolate',['linear'],['get','rank'],1,14,10,11],11,['interpolate',['linear'],['get','rank'],1,26,10,19]),'text-anchor':['step',['zoom'],'left',9,'center'],'text-offset':['step',['zoom'],['literal',[.5,0]],9,['literal',[0,0]]],'text-max-width':8,'symbol-sort-key':['get','rank'] }, paint:txt(p.label,1.6) });
   o('country','symbol','place',{ minzoom:1.5, maxzoom:7, filter:['==',cls,'country'], layout:{ 'text-field':nm,'text-font':B,'text-size':Z(2,['interpolate',['linear'],['get','rank'],1,13,6,9],6,['interpolate',['linear'],['get','rank'],1,22,6,13]),'text-max-width':7,'symbol-sort-key':['get','rank'] }, paint:txt(p.label,1.6) });
   L.push({ id:'ahead', type:'symbol', source:'ahead', minzoom:13, layout:{ 'icon-image':['concat','ah-',['get','t']],'icon-size':.5,'icon-allow-overlap':true } });
-  L.push({ id:'hits', type:'symbol', source:'hits', layout:{ 'icon-image':['concat','stone-',['get','g']],'icon-size':.5,'icon-anchor':'bottom','icon-allow-overlap':true,'text-field':['step',['zoom'],'',14,['get','name']],'text-font':B,'text-size':12,'text-anchor':'top','text-offset':[0,.2],'text-optional':true,'text-max-width':9 }, paint:txt(p.label,1.8) });
+  L.push({ id:'hitDot', type:'circle', source:'hits', paint:{ 'circle-radius':['interpolate',['linear'],['zoom'],11,2.5,16,5], 'circle-color':p.cap, 'circle-stroke-color':'#1f2152', 'circle-stroke-width':1.5 } });
+  L.push({ id:'hits', type:'symbol', source:'hits', layout:{ 'symbol-sort-key':['get','i'], 'icon-image':['concat','stone-',['get','g']],'icon-size':.5,'icon-anchor':'bottom','icon-padding':0,'text-field':['step',['zoom'],'',14,['get','name']],'text-font':B,'text-size':12,'text-anchor':'top','text-offset':[0,.2],'text-optional':true,'text-max-width':9 }, paint:txt(p.label,1.8) });
   L.push({ id:'saved', type:'symbol', source:'saved', layout:{ 'icon-image':['concat','stone-',['get','g']],'icon-size':.4,'icon-anchor':'bottom','icon-allow-overlap':true } });
   const e = { type:'geojson', data:{ type:'FeatureCollection', features:[] } };
   return { version:8, name:'farstone', projection:{ type:'globe' }, glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',

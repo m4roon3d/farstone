@@ -31,5 +31,8 @@ Map tiles: OpenFreeMap, OpenMapTiles, OpenStreetMap contributors (ODbL). Search:
 
 These are free, shared services with fair-use limits. They suit personal use; a public launch needs paid or self-hosted ones.
 
+## Business listings
+About half of the shops, restaurants and services come from Overture Maps Places (CDLA-Permissive-2.0, Apache-2.0 for Foursquare records, CC0 for AllThePlaces), where Overture is at least half sure the place exists. See https://docs.overturemaps.org/attribution/.
+
 ## Licence
 MIT for the code. Map data and the search index are ODbL, from OpenStreetMap contributors.
