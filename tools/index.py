@@ -12,7 +12,7 @@ import osmium
 
 STEP = 0.25
 KEYS = ('amenity', 'shop', 'tourism', 'leisure', 'railway', 'healthcare', 'office', 'historic', 'aeroway', 'public_transport', 'craft', 'natural', 'man_made', 'landuse')
-SKIP = {'bench', 'waste_basket', 'bicycle_parking', 'parking_space', 'parking_entrance', 'yes', 'no', 'vacant', 'rail', 'platform', 'stop', 'switch', 'signal', 'level_crossing',
+SKIP = {'stop_position', 'stop_area', 'subway_entrance', 'train_station_entrance', 'entrance', 'bench', 'waste_basket', 'bicycle_parking', 'parking_space', 'parking_entrance', 'yes', 'no', 'vacant', 'rail', 'platform', 'stop', 'switch', 'signal', 'level_crossing',
         'crossing', 'tree', 'residential', 'taxiway', 'runway', 'apron', 'street_lamp', 'surveillance', 'farmland', 'grass', 'water', 'wood', 'scrub', 'wetland', 'coastline', 'construction', 'abandoned', 'disused', 'proposed'}
 BARE = {'fuel': 'Petrol station', 'atm': 'ATM', 'toilets': 'Toilets', 'charging_station': 'EV charging', 'parking': 'Parking', 'pharmacy': 'Pharmacy', 'police': 'Police', 'hospital': 'Hospital', 'bank': 'Bank'}
 ROADS = {'motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street', 'pedestrian', 'service'}
@@ -93,10 +93,12 @@ class Sink:
         for key, tags in (('h', ('opening_hours',)), ('p', ('phone', 'contact:phone')), ('w', ('website', 'contact:website')), ('c', ('cuisine',)), ('s', ('addr:street',))):
             v = next((t[x] for x in tags if t.get(x)), None)
             if v and len(v) < 160: extra[key] = v
+        also = ' '.join(dict.fromkeys(x.strip() for k in ('alt_name', 'alt_name:en', 'old_name', 'old_name:en', 'short_name', 'official_name') for x in t.get(k, '').split(';') if x.strip() and x.strip() != name))[:120]
         if local: extra['l'] = local
+        if also: extra['a'] = also
         self.cells[c]['r'].append((name, kind, round((lat - c[0] * STEP) * 1e5), round((lon - c[1] * STEP) * 1e5), w, typ + str(oid), extra)); self.n += 1
         if kind in PLACES or w >= 60 or (w >= 38 and kind not in ('road', 'building')):
-            for word in {x[:3] for x in fold(name).split() if len(x) >= 3}: self.names[word].append((name, kind, round(lat, 5), round(lon, 5), w, typ + str(oid), t.get('is_in:state') or t.get('addr:state') or ''))
+            for word in {x[:3] for x in fold(name + ' ' + also).split() if len(x) >= 3}: self.names[word].append((name, kind, round(lat, 5), round(lon, 5), w, typ + str(oid), also))
     def write(self, out):
         (out / 'cells').mkdir(parents=True, exist_ok=True); (out / 'names').mkdir(exist_ok=True); j = lambda p, o: p.write_text(json.dumps(o, ensure_ascii=False, separators=(',', ':')))
         towns = collections.defaultdict(list)
@@ -115,7 +117,7 @@ class Sink:
             rows = sorted(c['r'], key=lambda r: -r[4]); kinds = sorted({r[1] for r in rows}); ki = {k: i for i, k in enumerate(kinds)}
             j(out / 'cells' / f'{y}_{x}.json', {'k': kinds, 'n': [r[0] for r in rows], 't': [ki[r[1]] for r in rows], 'a': [r[2] for r in rows], 'o': [r[3] for r in rows], 'w': [r[4] for r in rows], 'i': [r[5] for r in rows], 'x': {i: r[6] for i, r in enumerate(rows) if r[6]}, 'h': {k: [v for p in sorted(s) for v in p] for k, s in c['h'].items()}})
         for word, rows in self.names.items():
-            rows.sort(key=lambda r: -r[4]); j(out / 'names' / f'{word}.json', [[r[0], r[1], r[2], r[3], r[4], r[5], near(r[2], r[3], r[0])] for r in rows[:6000]])
+            rows.sort(key=lambda r: -r[4]); j(out / 'names' / f'{word}.json', [[r[0], r[1], r[2], r[3], r[4], r[5], '' if r[1] in ('city', 'state') else near(r[2], r[3], r[0]), r[6]] for r in rows[:6000]])
         j(out / 'index.json', {'made': time.strftime('%Y-%m-%d'), 'places': self.n, 'cells': sorted(f'{y}_{x}' for y, x in self.cells), 'names': sorted(self.names)})
 
 def main():
