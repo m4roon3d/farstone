@@ -1,0 +1,45 @@
+name: Build search index
+on:
+  schedule:
+    - cron: '17 1 5 * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/index.py', '.github/workflows/index.yml']
+  pull_request:
+    paths: ['tools/index.py', '.github/workflows/index.yml']
+permissions:
+  contents: write
+concurrency:
+  group: index-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq osmium-tool && pip install -q osmium==4.*
+      - name: Download and thin the map extracts
+        run: |
+          mkdir -p x
+          zones="northern southern eastern western central north-eastern"
+          [ "${{ github.event_name }}" = pull_request ] && zones=southern
+          for z in $zones; do
+            curl -fsSL --retry 4 -o big.pbf "https://download.geofabrik.de/asia/india/$z-zone-latest.osm.pbf"
+            osmium tags-filter -o "x/$z.osm.pbf" big.pbf nwr/name nwr/name:en nwr/amenity=fuel,atm,toilets,charging_station,parking,pharmacy,police,hospital,bank n/highway=traffic_signals,speed_camera n/traffic_calming n/barrier=toll_booth
+            rm big.pbf; ls -la x
+          done
+      - run: python3 tools/index.py index x/*.osm.pbf && tar czf index.tar.gz index && ls -la index.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: index
+          path: index.tar.gz
+          retention-days: 3
+      - name: Save for the site
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view search-index >/dev/null 2>&1 || gh release create search-index --title "Search index" --notes "Built from OpenStreetMap (ODbL) by the Build search index workflow. The site picks it up on deploy."
+          gh release upload search-index index.tar.gz --clobber

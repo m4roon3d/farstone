@@ -1,0 +1,128 @@
+"""Builds farstone's own search index from OpenStreetMap extracts.
+
+usage: python3 tools/index.py OUT_DIR extract.osm.pbf [more.osm.pbf ...]
+
+Writes, as plain JSON that the site serves as files:
+  cells/Y_X.json   everything named in one quarter-degree square, plus signals, cameras and speed breakers
+  names/abc.json   towns, villages, areas and landmarks anywhere, by the first three letters of each word
+  index.json       which cells and name files exist, and when the data was made
+"""
+import collections, json, math, pathlib, re, sys, time, unicodedata
+import osmium
+
+STEP = 0.25
+KEYS = ('amenity', 'shop', 'tourism', 'leisure', 'railway', 'healthcare', 'office', 'historic', 'aeroway', 'public_transport', 'craft', 'natural', 'man_made', 'landuse')
+SKIP = {'bench', 'waste_basket', 'bicycle_parking', 'parking_space', 'parking_entrance', 'yes', 'no', 'vacant', 'rail', 'platform', 'stop', 'switch', 'signal', 'level_crossing',
+        'crossing', 'tree', 'residential', 'taxiway', 'runway', 'apron', 'street_lamp', 'surveillance', 'farmland', 'grass', 'water', 'wood', 'scrub', 'wetland', 'coastline', 'construction', 'abandoned', 'disused', 'proposed'}
+BARE = {'fuel': 'Petrol station', 'atm': 'ATM', 'toilets': 'Toilets', 'charging_station': 'EV charging', 'parking': 'Parking', 'pharmacy': 'Pharmacy', 'police': 'Police', 'hospital': 'Hospital', 'bank': 'Bank'}
+ROADS = {'motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street', 'pedestrian', 'service'}
+PLACES = {'city': 100, 'town': 80, 'suburb': 60, 'village': 45, 'quarter': 45, 'neighbourhood': 40, 'locality': 25, 'hamlet': 25, 'island': 50, 'state': 95, 'district': 70}
+WEIGHT = {'aerodrome': 70, 'station': 55, 'university': 45, 'hospital': 42, 'mall': 45, 'attraction': 45, 'museum': 45, 'college': 32, 'park': 32, 'stadium': 42, 'bus_station': 48, 'hotel': 28, 'place_of_worship': 24, 'road': 18, 'bus_stop': 10, 'atm': 8, 'parking': 6, 'toilets': 6}
+HAZARD = {'traffic_signals': 's', 'speed_camera': 'c'}
+
+def fold(s):
+    s = unicodedata.normalize('NFKD', s.lower())
+    return re.sub(r'[^a-z0-9 ]+', '', ''.join(c for c in s if not unicodedata.combining(c)).replace('-', ' ')).strip()
+
+def describe(t):
+    """(kind, name, local name, weight) of a tagged object, or None when it isn't worth finding."""
+    name = t.get('name:en') or t.get('name') or ''
+    local = t.get('name') if t.get('name') and t.get('name') != name else ''
+    kind = None
+    if t.get('place') in PLACES: kind = t['place']
+    elif t.get('highway') == 'bus_stop': kind = 'bus_stop'
+    elif t.get('highway') in ROADS: kind = 'road'
+    else:
+        for k in KEYS:
+            v = t.get(k)
+            if v and v not in SKIP: kind = v; break
+        if not kind and name and t.get('building') and t['building'] != 'no': kind = 'building'
+    if not kind: return None
+    if not name:
+        if kind not in BARE: return None
+        name = t.get('brand') or t.get('operator') or BARE[kind]
+    w = PLACES.get(kind) or WEIGHT.get(kind, 20)
+    if t.get('wikidata') or t.get('wikipedia'): w += 18
+    return kind, ' '.join(name.split())[:80], ' '.join(local.split())[:80], min(w, 118)
+
+class Reader(osmium.SimpleHandler):
+    def __init__(self, sink): super().__init__(); self.sink = sink; self.rel = {}
+    def node(self, n):
+        if not n.tags: return
+        t = dict(n.tags); lat, lon = n.location.lat, n.location.lon
+        h = HAZARD.get(t.get('highway')) or ('t' if t.get('barrier') == 'toll_booth' else 'b' if t.get('traffic_calming') in ('bump', 'hump', 'table', 'rumble_strip', 'yes') else None)
+        if h: self.sink.hazard(h, lat, lon)
+        self.sink.add('N', n.id, t, lat, lon)
+    def way(self, w):
+        big = self.rel.get(w.id)
+        if not w.tags and not big: return
+        pts = [(n.location.lat, n.location.lon) for n in w.nodes if n.location.valid()]
+        if not pts: return
+        t = dict(w.tags)
+        if t.get('highway') in ROADS: lat, lon = pts[len(pts) // 2]
+        else: lat, lon = (min(p[0] for p in pts) + max(p[0] for p in pts)) / 2, (min(p[1] for p in pts) + max(p[1] for p in pts)) / 2
+        if t: self.sink.add('W', w.id, t, lat, lon)
+        if big:
+            for rid, rt in big:
+                if rid not in self.sink.relDone: self.sink.relDone.add(rid); self.sink.add('R', rid, rt, lat, lon)
+
+class Relations(osmium.SimpleHandler):
+    def __init__(self): super().__init__(); self.ways = collections.defaultdict(list)
+    def relation(self, r):
+        t = dict(r.tags)
+        if t.get('type') != 'multipolygon' or not describe(t): return
+        outer = [m.ref for m in r.members if m.type == 'w' and m.role != 'inner']
+        if outer: self.ways[outer[0]].append((r.id, t))
+
+class Sink:
+    def __init__(self): self.cells = collections.defaultdict(lambda: {'r': [], 'h': collections.defaultdict(set)}); self.names = collections.defaultdict(list); self.seen = set(); self.roads = {}; self.relDone = set(); self.n = 0
+    def cell(self, lat, lon): return math.floor(lat / STEP), math.floor(lon / STEP)
+    def hazard(self, h, lat, lon):
+        c = self.cell(lat, lon); self.cells[c]['h'][h].add((round((lat - c[0] * STEP) * 1e5), round((lon - c[1] * STEP) * 1e5)))
+    def add(self, typ, oid, t, lat, lon):
+        d = describe(t)
+        if not d or (typ, oid) in self.seen: return
+        kind, name, local, w = d
+        if typ != 'N' or kind in PLACES: self.seen.add((typ, oid))
+        c = self.cell(lat, lon)
+        if kind == 'road':  # one entry per road name per ~1 km
+            k = (name, round(lat, 2), round(lon, 2))
+            if k in self.roads: return
+            self.roads[k] = 1
+        extra = {}
+        for key, tags in (('h', ('opening_hours',)), ('p', ('phone', 'contact:phone')), ('w', ('website', 'contact:website')), ('c', ('cuisine',)), ('s', ('addr:street',))):
+            v = next((t[x] for x in tags if t.get(x)), None)
+            if v and len(v) < 160: extra[key] = v
+        if local: extra['l'] = local
+        self.cells[c]['r'].append((name, kind, round((lat - c[0] * STEP) * 1e5), round((lon - c[1] * STEP) * 1e5), w, typ + str(oid), extra)); self.n += 1
+        if kind in PLACES or w >= 60 or (w >= 38 and kind not in ('road', 'building')):
+            for word in {x[:3] for x in fold(name).split() if len(x) >= 3}: self.names[word].append((name, kind, round(lat, 5), round(lon, 5), w, typ + str(oid), t.get('is_in:state') or t.get('addr:state') or ''))
+    def write(self, out):
+        (out / 'cells').mkdir(parents=True, exist_ok=True); (out / 'names').mkdir(exist_ok=True); j = lambda p, o: p.write_text(json.dumps(o, ensure_ascii=False, separators=(',', ':')))
+        towns = collections.defaultdict(list)
+        for (y, x), c in self.cells.items():
+            for r in c['r']:
+                if r[1] in ('city', 'town'): towns[(math.floor(y / 4), math.floor(x / 4))].append((y * STEP + r[2] / 1e5, x * STEP + r[3] / 1e5, r[0], 3 if r[1] == 'city' else 1))
+        def near(lat, lon, name):
+            y, x = math.floor(lat), math.floor(lon); best = ('', 1e9)
+            for a in (-1, 0, 1):
+                for b in (-1, 0, 1):
+                    for la, lo, n, k in towns.get((y + a, x + b), ()):
+                        d = math.hypot(la - lat, (lo - lon) * math.cos(math.radians(lat))) / k
+                        if d < best[1] and n != name: best = (n, d)
+            return best[0]
+        for (y, x), c in self.cells.items():
+            rows = sorted(c['r'], key=lambda r: -r[4]); kinds = sorted({r[1] for r in rows}); ki = {k: i for i, k in enumerate(kinds)}
+            j(out / 'cells' / f'{y}_{x}.json', {'k': kinds, 'n': [r[0] for r in rows], 't': [ki[r[1]] for r in rows], 'a': [r[2] for r in rows], 'o': [r[3] for r in rows], 'w': [r[4] for r in rows], 'i': [r[5] for r in rows], 'x': {i: r[6] for i, r in enumerate(rows) if r[6]}, 'h': {k: [v for p in sorted(s) for v in p] for k, s in c['h'].items()}})
+        for word, rows in self.names.items():
+            rows.sort(key=lambda r: -r[4]); j(out / 'names' / f'{word}.json', [[r[0], r[1], r[2], r[3], r[4], r[5], near(r[2], r[3], r[0])] for r in rows[:6000]])
+        j(out / 'index.json', {'made': time.strftime('%Y-%m-%d'), 'places': self.n, 'cells': sorted(f'{y}_{x}' for y, x in self.cells), 'names': sorted(self.names)})
+
+def main():
+    out = pathlib.Path(sys.argv[1]); sink = Sink()
+    for f in sys.argv[2:]:
+        t = time.time(); rel = Relations(); rel.apply_file(f); r = Reader(sink); r.rel = rel.ways; r.apply_file(f, locations=True, idx='flex_mem'); print(f, f'{sink.n:,} places so far', f'{time.time() - t:.0f}s', flush=True)
+    if not sink.n: sys.exit('No places found; not writing an empty index.')
+    sink.write(out); size = sum(p.stat().st_size for p in out.rglob('*.json')); print(f'{sink.n:,} places, {len(sink.cells):,} squares, {len(sink.names):,} name files, {size / 1e6:.0f} MB')
+
+if __name__ == '__main__': main()
