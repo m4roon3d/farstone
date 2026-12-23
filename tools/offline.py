@@ -9,6 +9,8 @@ import collections, hashlib, json, math, pathlib, subprocess, sys, tempfile, tim
 CITIES = [('bengaluru', 'Bengaluru', 'ಬೆಂಗಳೂರು', 'बेंगलुरु', 12.975, 77.595, 42), ('mysuru', 'Mysuru', 'ಮೈಸೂರು', 'मैसूर', 12.306, 76.655, 28), ('mumbai', 'Mumbai', 'ಮುಂಬೈ', 'मुंबई', 19.10, 72.93, 45), ('pune', 'Pune', 'ಪುಣೆ', 'पुणे', 18.53, 73.85, 35),
     ('hyderabad', 'Hyderabad', 'ಹೈದರಾಬಾದ್', 'हैदराबाद', 17.41, 78.47, 42), ('chennai', 'Chennai', 'ಚೆನ್ನೈ', 'चेन्नई', 13.04, 80.21, 42), ('coimbatore', 'Coimbatore', 'ಕೊಯಮತ್ತೂರು', 'कोयंबटूर', 11.017, 76.97, 28), ('kochi', 'Kochi', 'ಕೊಚ್ಚಿ', 'कोच्चि', 9.98, 76.32, 30),
     ('kolkata', 'Kolkata', 'ಕೋಲ್ಕತ್ತಾ', 'कोलकाता', 22.57, 88.36, 40), ('ahmedabad', 'Ahmedabad', 'ಅಹಮದಾಬಾದ್', 'अहमदाबाद', 23.03, 72.57, 35), ('jaipur', 'Jaipur', 'ಜೈಪುರ', 'जयपुर', 26.91, 75.79, 32), ('lucknow', 'Lucknow', 'ಲಕ್ನೋ', 'लखनऊ', 26.85, 80.95, 32)]
+# outlines that come out of the extract broken, drawn roughly. They only choose which squares go in, so a little too much is fine
+ROUGH = {'IN-AR': ('Arunachal Pradesh', 'ಅರುಣಾಚಲ ಪ್ರದೇಶ', 'अरुणाचल प्रदेश', [(91.5, 26.8), (93, 26.85), (93.8, 27), (94.4, 27.45), (95.2, 27.7), (95.7, 27.5), (95.2, 27.1), (95.1, 26.6), (95.6, 26.6), (96.3, 27.05), (97.2, 27), (97.5, 27.9), (97.5, 28.5), (96.7, 29.5), (95.4, 29.3), (94.6, 29.5), (93.2, 28.8), (92.5, 28.1), (91.5, 28)])}
 STEP, FINE = .25, .05
 
 def areas(src, out):
@@ -19,6 +21,9 @@ def areas(src, out):
         if not o.is_area() or o.tags.get('admin_level') != '4': continue
         iso = o.tags.get('ISO3166-2', '')
         if iso.startswith('IN-'): found.setdefault(iso, (o.tags.get('name:en') or o.tags.get('name'), o.tags.get('name:kn'), o.tags.get('name:hi'), shapely.wkb.loads(wkb.create_multipolygon(o), hex=True)))
+    if len(found) > 20:
+        for iso, (*n, ring) in ROUGH.items(): found.setdefault(iso, (*n, Polygon(ring)))
+        if len(found) < 36: print(f'::warning::Only {len(found)} of 36 states and territories have an outline')
     L = []
     def add(kind, name, kn, hi, g):
         parts = [Polygon(p.exterior) for p in getattr(g, 'geoms', [g])]; g = shapely.union_all(parts); parts = sorted(getattr(g, 'geoms', [g]), key=lambda p: -p.area)
