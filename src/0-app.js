@@ -9,6 +9,7 @@ const App=window.FS?(()=>{ const F=window.FS, ears=new Map(), waits=new Map(); l
   const call=(k,...a)=>new Promise(ok=>{ const i=++ask; waits.set(i,ok); F[k](i,...a); });
   /* with the screen off nothing is drawn, so each GPS fix moves the drive along by itself */
   function unseen() { if (!N||N.sim||performance.now()-N.last<1500) return; N.last=performance.now(); N.v=N.gv||0; if (N.r) { N.d=Math.max(0,Math.min(N.r.len,N.gd??N.d)); N.p=at(N.r,N.d); N.b=headAt(N.r,Math.min(N.d,N.r.len-6)); } else { N.p=N.gp; N.b=N.gh??N.b; } dash(); if (N?.trip) Trip.push(N); }
+  F.edges().split(',').forEach((v,i)=>+v&&document.documentElement.style.setProperty(i?'--sab':'--sat',v+'px'));
   let was='', at0=0; F.driveEnd(); return { F, version:F.version(), route:(p,b)=>call('route',p,JSON.stringify(b)), packs:()=>JSON.parse(F.packs()), list:()=>call('packList'),
     /* the next turn, for the lock screen */
     turn(t,s) { const k=t+s, now=Date.now(); if (k===was||now-at0<900) return; was=k; at0=now; F.drive(t,s,tr('End')); }, begin() { was=''; at0=0; F.mayNotify(); }, end() { F.driveEnd(); } }; })():null;

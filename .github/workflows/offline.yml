@@ -13,7 +13,7 @@ concurrency:
 env:
   # a pull request builds two areas from the south; the real run builds them all
   ZONE: ${{ github.event_name == 'pull_request' && 'asia/india/southern-zone' || 'asia/india' }}
-  ONLY: ${{ github.event_name == 'pull_request' && 'bengaluru goa' || '' }}
+  ONLY: ${{ github.event_name == 'pull_request' && 'bengaluru mysuru' || '' }}
 jobs:
   map:
     runs-on: ubuntu-latest
@@ -76,4 +76,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view offline-maps >/dev/null 2>&1 || gh release create offline-maps --latest=false --title "Offline areas" --notes "Maps, roads and search for the Android app, cut from OpenStreetMap (ODbL) and Overture listings each month. The app downloads these itself."
-          cd out/up; for f in *-map.pmtiles *-route.tar *-find.zip packs.json; do for i in 1 2 3; do gh release upload offline-maps "$f" --clobber && break; sleep 20; done; done
+          cd out/up; for f in *-map.pmtiles *-route.tar.gz *-find.zip packs.json; do for i in 1 2 3; do gh release upload offline-maps "$f" --clobber && break; sleep 20; done; done

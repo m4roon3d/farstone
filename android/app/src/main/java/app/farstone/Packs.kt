@@ -8,6 +8,7 @@ import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
+import java.util.zip.GZIPInputStream
 import java.util.zip.ZipFile
 
 /** Areas kept on the phone. Each is a folder with the map, the roads for routing, and the search files. */
@@ -70,10 +71,12 @@ class Packs(private val c: Context) {
     private fun finish(id: String, info: JSONObject) {
         val tmp = File(base, "$id.new"); val fs = info.getJSONArray("files")
         for (i in 0 until fs.length()) { val f = fs.getJSONObject(i); if (sha(File(tmp, f.getString("name"))) != f.getString("sha")) { cancel(id); failed[id] = "check"; return } }
+        // the roads arrive packed; the routing engine needs them plain
+        try { val z = File(tmp, "route.tar.gz"); GZIPInputStream(z.inputStream().buffered(1 shl 16), 1 shl 16).use { i -> File(tmp, "route.tar").outputStream().use { i.copyTo(it, 1 shl 18) } }; z.delete() } catch (e: Exception) { cancel(id); failed[id] = "space"; return }
         File(tmp, "pack.json").writeText(info.toString()); delete(id); val to = File(base, id); to.deleteRecursively()
         if (tmp.renameTo(to)) { prefs.edit().remove(id).apply(); load() } else { cancel(id); failed[id] = "space" }
     }
     private fun sha(f: File): String { val d = MessageDigest.getInstance("SHA-256"); f.inputStream().use { s -> val b = ByteArray(1 shl 16); while (true) { val n = s.read(b); if (n < 0) break; d.update(b, 0, n) } }; return d.digest().joinToString("") { "%02x".format(it) } }
 
-    companion object { const val FROM = BuildConfig.AREAS; val NAMES = setOf("map.pmtiles", "route.tar", "find.zip") }
+    companion object { const val FROM = BuildConfig.AREAS; val NAMES = setOf("map.pmtiles", "route.tar.gz", "find.zip") }
 }

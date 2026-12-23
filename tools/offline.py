@@ -99,10 +99,12 @@ def cut(src, pm, conf, index, out, url, *only):
     for a in L:
         d = out / a['id']; cut_roads(a, conf, d); cut_search(a, index, d); F = []
         for n in ('map.pmtiles', 'route.tar', 'find.zip'):
-            f = d / n; h = hashlib.sha256()
+            f = d / n; h = hashlib.sha256(); extra = {}
+            if n == 'route.tar':  # the roads shrink to well under half, so they travel packed
+                extra = {'raw': f.stat().st_size}; subprocess.run(['gzip', '-6', '-n', str(f)], check=True); f = d / 'route.tar.gz'
             with open(f, 'rb') as s:
                 while b := s.read(1 << 20): h.update(b)
-            assert f.stat().st_size < 2**31 - 1, (a['id'], n, 'is too big for a release file'); F.append({'name': n, 'url': f'{url}{a["id"]}-{n}', 'size': f.stat().st_size, 'sha': h.hexdigest()}); f.rename(up / f'{a["id"]}-{n}')
+            assert f.stat().st_size < 2**31 - 1, (a['id'], n, 'is too big for a release file'); F.append({'name': f.name, 'url': f'{url}{a["id"]}-{f.name}', 'size': f.stat().st_size, 'sha': h.hexdigest(), **extra}); f.rename(up / f'{a["id"]}-{f.name}')
         d.rmdir(); packs.append({**a, 'made': made, 'files': F}); print(a['id'], *(f'{f["name"]} {f["size"] / 1e6:.1f} MB' for f in F), flush=True)
     (up / 'packs.json').write_text(json.dumps({'made': made, 'packs': packs}, ensure_ascii=False, separators=(',', ':')))
 
@@ -110,7 +112,8 @@ def trial(up, id):
     import valhalla
     from valhalla.config import get_config
     a = next(a for a in json.load(open(pathlib.Path(up) / 'packs.json'))['packs'] if a['id'] == id); g = shape(a); c = g.centroid; r = 0.06; ok = 0
-    v = valhalla.Actor(get_config(tile_dir='', tile_extract=str((pathlib.Path(up) / f'{id}-route.tar').resolve()), verbose=False))
+    tar = tempfile.NamedTemporaryFile(suffix='.tar'); subprocess.run(['gzip', '-dc', str(pathlib.Path(up) / f'{id}-route.tar.gz')], stdout=tar, check=True)
+    v = valhalla.Actor(get_config(tile_dir='', tile_extract=tar.name, verbose=False))
     for x, y in ((r, 0), (0, r), (-r, 0), (0, -r)):
         t = v.route({'locations': [{'lat': c.y, 'lon': c.x}, {'lat': c.y + y, 'lon': c.x + x}], 'costing': 'auto', 'format': 'osrm'}); t = t if isinstance(t, dict) else json.loads(t)
         w = t['routes'][0]; side = {m['driving_side'] for l in w['legs'] for m in l['steps'] if 'driving_side' in m}; print(f'{w["distance"] / 1000:.1f} km, {w["duration"] / 60:.0f} min, {side}'); assert side == {'left'}, 'India drives on the left'; ok += 1

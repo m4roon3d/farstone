@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
     private val app get() = application as Farstone
     private var files: ValueCallback<Array<Uri>>? = null
-    private var wants = false; private var loaded = false; private var insets = ""
+    private var wants = false; private var loaded = false; private var insets = ""; @Volatile private var edges = "0,0"
 
     private val askPlace = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { if (!app.places.start()) js("farstoneNoPlace()") }
     private val askNote = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -47,7 +47,7 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         val box = FrameLayout(this); web = WebView(this); box.addView(web, ViewGroup.LayoutParams(-1, -1)); setContentView(box)
         ViewCompat.setOnApplyWindowInsetsListener(box) { v, i -> val b = i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()); val k = i.getInsets(WindowInsetsCompat.Type.ime()).bottom; v.setPadding(b.left, 0, b.right, k); val d = resources.displayMetrics.density
-            insets = "document.documentElement.style.setProperty('--sat','${b.top / d}px');document.documentElement.style.setProperty('--sab','${if (k > 0) 0f else b.bottom / d}px')"; js(insets); WindowInsetsCompat.CONSUMED }
+            insets = "document.documentElement&&(document.documentElement.style.setProperty('--sat','${b.top / d}px'),document.documentElement.style.setProperty('--sab','${if (k > 0) 0f else b.bottom / d}px'))"; edges = "${b.top / d},${b.bottom / d}"; js(insets); WindowInsetsCompat.CONSUMED }
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
         web.settings.apply { javaScriptEnabled = true; domStorageEnabled = true; mediaPlaybackRequiresUserGesture = false; allowFileAccess = false; allowContentAccess = false; setSupportZoom(false); textZoom = 100; userAgentString = "$userAgentString farstone/${BuildConfig.VERSION_NAME}" }
         web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false); web.overScrollMode = WebView.OVER_SCROLL_NEVER; web.setBackgroundColor(getColor(R.color.start))
@@ -86,6 +86,7 @@ class MainActivity : ComponentActivity() {
 
     /** What the page can ask the phone to do. Calls arrive on a background thread. */
     inner class Bridge {
+        @JavascriptInterface fun edges() = edges
         @JavascriptInterface fun version() = BuildConfig.VERSION_NAME
         @JavascriptInterface fun locate(on: Boolean) = runOnUiThread { wants = on; if (!on) { if (!DriveService.on) app.places.stop() } else if (!app.places.start()) askPlace.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
         @JavascriptInterface fun placeAllowed() = app.places.allowed()
