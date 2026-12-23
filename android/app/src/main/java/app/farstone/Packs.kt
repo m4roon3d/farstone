@@ -30,7 +30,17 @@ class Packs(private val c: Context) {
     @Synchronized fun load() { val old = all.associateBy { it.id + it.info.optString("made") }; val now = base.listFiles().orEmpty().filter { File(it, "pack.json").exists() }.mapNotNull { d -> runCatching { val i = JSONObject(File(d, "pack.json").readText()); old[d.name + i.optString("made")] ?: Pack(d.name, d, i) }.getOrNull() }; all = now }
 
     fun tile(z: Int, x: Int, y: Int): ByteArray? { for (p in all) p.map?.tile(z, x, y)?.let { return it }; return null }
-    fun data(path: String): ByteArray? { for (p in all) { val z = p.find ?: continue; val e = z.getEntry(path) ?: continue; return synchronized(z) { z.getInputStream(e).use { it.readBytes() } } }; return null }
+    private fun one(p: Pack, path: String): ByteArray? { val z = p.find ?: return null; val e = z.getEntry(path) ?: return null; return synchronized(z) { z.getInputStream(e).use { it.readBytes() } } }
+    /** A search file. With several areas on the phone, lists that cover them all are joined. */
+    fun data(path: String): ByteArray? {
+        val names = path.startsWith("names/"); if (!names && path != "index.json") return all.firstNotNullOfOrNull { one(it, path) }
+        val got = all.mapNotNull { one(it, path) }; if (got.size < 2) return got.firstOrNull()
+        if (names) { val seen = HashSet<String>(); val o = JSONArray(); for (b in got) { val a = JSONArray(String(b)); for (i in 0 until a.length()) { val r = a.getJSONArray(i); if (seen.add(r.toString())) o.put(r) } }; return o.toString().toByteArray() }
+        val js = got.map { JSONObject(String(it)) }; val o = JSONObject().put("made", js.maxOf { it.getString("made") }).put("places", js[0].getInt("places")); fun list(a: JSONArray) = List(a.length()) { a.get(it) }
+        for (k in listOf("cells", "names", "wide")) o.put(k, JSONArray(js.flatMap { list(it.getJSONArray(k)) }.toSortedSet(compareBy { it.toString() })))
+        val more = sortedMapOf<String, MutableSet<Any>>(); for (j in js) { val m = j.getJSONObject("more"); for (y in m.keys()) more.getOrPut(y) { linkedSetOf() }.addAll(list(m.getJSONArray(y))) }
+        return o.put("more", JSONObject(more.mapValues { JSONArray(it.value) })).toString().toByteArray()
+    }
 
     /** [info] is one entry of packs.json: id, made, rings, and files with url, size and sha. */
     fun start(info: JSONObject, wifiOnly: Boolean) {
@@ -65,5 +75,5 @@ class Packs(private val c: Context) {
     }
     private fun sha(f: File): String { val d = MessageDigest.getInstance("SHA-256"); f.inputStream().use { s -> val b = ByteArray(1 shl 16); while (true) { val n = s.read(b); if (n < 0) break; d.update(b, 0, n) } }; return d.digest().joinToString("") { "%02x".format(it) } }
 
-    companion object { const val FROM = "https://github.com/m4roon3d/farstone/releases/download/offline-maps/"; val NAMES = setOf("map.pmtiles", "route.tar", "find.zip") }
+    companion object { const val FROM = BuildConfig.AREAS; val NAMES = setOf("map.pmtiles", "route.tar", "find.zip") }
 }
