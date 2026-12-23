@@ -2,3 +2,7 @@ site/
 __pycache__/
 index/
 index.tar.gz
+android/app/src/main/assets/
+android/.gradle/
+android/**/build/
+*.jks

@@ -1,0 +1,12 @@
+package app.farstone
+
+import android.app.Application
+import java.util.concurrent.Executors
+
+class Farstone : Application() {
+    val packs by lazy { Packs(this) }
+    val voice by lazy { Voice(this) }
+    val places by lazy { Places(this) }
+    override fun onCreate() { super.onCreate(); work.execute { packs } }
+    companion object { val work = Executors.newFixedThreadPool(2); val roads = Executors.newSingleThreadExecutor() }
+}
