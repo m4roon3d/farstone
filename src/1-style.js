@@ -47,6 +47,7 @@ const G = {
   paint:'M12 4c5 0 8 3 8 7 0 3-2 4-4 4h-2c-2 0-2 2-1 3s0 2-1 2a8 8 0 0 1 0-16zM8 11h.01M11 8h.01M15.500 9h.01',
   bus:'M6 4h12a2 2 0 0 1 2 2v11H4V6a2 2 0 0 1 2-2zM4 11h16M7 17v3M17 17v3M8 14h.01M16 14h.01', rail:'M8 3h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM5 10h14M9 13.500h.01M15 13.500h.01M8 17l-3 4M16 17l3 4', gear:'M4 7h10M18 7h2M4 17h2M10 17h10M16 4.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5zM8 14.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z', sync:'M5 12a7 7 0 0 1 12-5l2 2M19 5v4h-4M19 12a7 7 0 0 1-12 5l-2-2M5 19v-4h4',
   pothole:'M3 8h18M3 8l3 0 2 7 3-2 2 4 3-6 2-3h3M9 19h7', water:'M3 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0M12 3c2 2.500 3 3.500 3 5a3 3 0 0 1-6 0c0-1.500 1-2.500 3-5z', closed:'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM7.500 12h9', police:'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4', crash:'M12 4l9 16H3zM12 10v4M12 17h.01', jam:'M8 3h8v18H8zM12 7h.01M12 12h.01M12 17h.01M5 7h3M16 7h3M5 12h3M16 12h3',
+  auto:'M4 16v-6l4-5h7l5 6v5zM4 11h16M12 5v6M7.500 19a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3zM16.500 19a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3z',
   toll:'M5 20V6M5 8h15v4H5M10 8l-2 4M15 8l-2 4', trash:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13', play:'M8 5l11 7-11 7z', rain:'M7 15a4 4 0 0 1 0-8 5 5 0 0 1 9.500 1A3.500 3.500 0 0 1 17 15zM9 18l-1 2M13 18l-1 2M17 18l-1 2', sun:'M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M18.400 5.600L17 7M7 17l-1.400 1.400', cloud:'M7 17a4 4 0 0 1 0-8 5 5 0 0 1 9.500 1A3.500 3.500 0 0 1 17 17z', copy:'M8 8h11v12H8zM5 16V4h11'
 };
 const ic = (n, cls='') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${G[n]||G.pin}"/></svg>`;
@@ -55,7 +56,7 @@ function styleFor(mode, base, opts) {
   const p = PAL[mode], dk = p.dark, sat = base === 'satellite', ter = base === 'terrain';
   const Z = (...s) => ['interpolate', ['exponential', 1.5], ['zoom'], ...s];
   const cls = ['get', 'class'];
-  const nm = ['coalesce', ['get','name:en'], ['get','name:latin'], ['get','name_en'], ['get','name']];
+  const nm = ['coalesce', ...(LANG==='en'?[]:[['get','name:'+LANG]]), ['get','name:en'], ['get','name:latin'], ['get','name_en'], ['get','name']];
   const R = ['Noto Sans Regular'], B = ['Noto Sans Bold'], I = ['Noto Sans Italic'];
   const by = (mw,tr,pr,se,te,mi,pa) => ['match', cls, 'motorway',mw, 'trunk',tr, 'primary',pr, 'secondary',se, 'tertiary',te, ['minor','busway'],mi, pa];
   const ramp = (a,b) => ['case', ['==',['get','ramp'],1], b, a];
@@ -93,6 +94,8 @@ function styleFor(mode, base, opts) {
   L.push({ id:'reach', type:'fill', source:'reach', paint:{ 'fill-color':p.route, 'fill-opacity':.16 } }, { id:'reachL', type:'line', source:'reach', paint:{ 'line-color':p.route, 'line-width':2 } });
   const rw = k => Z(5,3*k,10,5*k,14,7.5*k,16,11*k,18,20*k), cap = { 'line-cap':'round','line-join':'round' };
   L.push({ id:'altC', type:'line', source:'alts', layout:cap, paint:{ 'line-color':p.altC, 'line-width':rw(1.25) } }, { id:'alt', type:'line', source:'alts', layout:cap, paint:{ 'line-color':p.alt, 'line-width':rw(.85) } });
+  L.push({ id:'metroC', type:'line', source:'metro', minzoom:9, filter:['==',['geometry-type'],'LineString'], layout:cap, paint:{ 'line-color':p.land, 'line-width':['interpolate',['linear'],['zoom'],9,2.5,14,7,17,10] } }, { id:'metro', type:'line', source:'metro', minzoom:9, filter:['==',['geometry-type'],'LineString'], layout:cap, paint:{ 'line-color':['get','c'], 'line-width':['interpolate',['linear'],['zoom'],9,1.5,14,4.5,17,6] } });
+  L.push({ id:'metroS', type:'circle', source:'metro', minzoom:11, filter:['==',['geometry-type'],'Point'], paint:{ 'circle-radius':['interpolate',['linear'],['zoom'],11,['case',['==',['get','x'],1],4,2.5],15,['case',['==',['get','x'],1],9,7]], 'circle-color':'#fff', 'circle-stroke-color':['case',['==',['get','x'],1],'#1f2152',['get','c']], 'circle-stroke-width':['interpolate',['linear'],['zoom'],11,1.5,15,3.5] } });
   L.push({ id:'routeC', type:'line', source:'route', layout:cap, paint:{ 'line-color':p.routeC, 'line-width':rw(1.5) } }, { id:'route', type:'line', source:'route', layout:cap, paint:{ 'line-color':p.route, 'line-width':rw(1) } });
   L.push({ id:'done', type:'line', source:'done', layout:cap, paint:{ 'line-color':p.done, 'line-width':rw(1.04) } });
   L.push({ id:'slow', type:'line', source:'slow', layout:cap, paint:{ 'line-color':['match',['get','l'],2,'#e02a1f','#f5a300'], 'line-width':rw(1.02) } });
@@ -125,6 +128,7 @@ function styleFor(mode, base, opts) {
   o('country','symbol','place',{ minzoom:1.5, maxzoom:7, filter:['==',cls,'country'], layout:{ 'text-field':nm,'text-font':B,'text-size':Z(2,['interpolate',['linear'],['get','rank'],1,13,6,9],6,['interpolate',['linear'],['get','rank'],1,22,6,13]),'text-max-width':7,'symbol-sort-key':['get','rank'] }, paint:txt(p.label,1.6) });
   L.push({ id:'ahead', type:'symbol', source:'ahead', minzoom:13, layout:{ 'icon-image':['concat','ah-',['get','t']],'icon-size':.5,'icon-allow-overlap':true } });
   L.push({ id:'reports', type:'symbol', source:'reports', minzoom:11, layout:{ 'icon-image':['concat','ah-',['get','t']],'icon-size':['interpolate',['linear'],['zoom'],11,.34,15,.6],'icon-allow-overlap':true } });
+  L.push({ id:'metroT', type:'symbol', source:'metro', minzoom:12.5, filter:['==',['geometry-type'],'Point'], layout:{ 'text-field':['get','n'],'text-font':B,'text-size':12,'text-variable-anchor':['left','right','top','bottom'],'text-radial-offset':1,'text-justify':'auto','text-max-width':8 }, paint:txt(p.label,1.8) });
   L.push({ id:'sun', type:'line', source:'sun', filter:['==',['geometry-type'],'LineString'], layout:{ 'line-cap':'round' }, paint:{ 'line-color':['get','c'],'line-width':5 } });
   L.push({ id:'sunT', type:'symbol', source:'sun', filter:['==',['geometry-type'],'Point'], layout:{ 'text-field':['get','n'],'text-font':B,'text-size':14,'text-allow-overlap':true }, paint:txt(p.label,2.4) });
   L.push({ id:'hitDot', type:'circle', source:'hits', paint:{ 'circle-radius':['interpolate',['linear'],['zoom'],11,2.5,16,5], 'circle-color':p.cap, 'circle-stroke-color':'#1f2152', 'circle-stroke-width':1.5 } });
@@ -138,6 +142,6 @@ function styleFor(mode, base, opts) {
       sat:{ type:'raster', tileSize:256, maxzoom:18, tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], attribution:'Imagery © Esri, Maxar, Earthstar Geographics' },
       dem:{ type:'raster-dem', encoding:'terrarium', tileSize:256, maxzoom:13, tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], attribution:'Terrain: Mapzen, AWS Open Data' },
       dem3:{ type:'raster-dem', encoding:'terrarium', tileSize:256, maxzoom:12, tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'] },
-      reach:e, alts:e, route:{ ...e, tolerance:.2 }, done:e, slow:e, legs:e, manv:e, rule:e, ahead:e, reports:e, sun:e, hits:e, saved:e },
+      reach:e, alts:e, route:{ ...e, tolerance:.2 }, done:e, slow:e, legs:e, manv:e, rule:e, ahead:e, metro:e, reports:e, sun:e, hits:e, saved:e },
     layers:L };
 }

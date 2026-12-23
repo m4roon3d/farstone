@@ -113,6 +113,9 @@ class Sink:
         elif t.get('diet:non-vegetarian') in ('yes', 'only') or diet in ('no', 'limited'): extra['v'] = 'no'
         also = ' '.join(dict.fromkeys(x.strip() for k in ('alt_name', 'alt_name:en', 'old_name', 'old_name:en', 'short_name', 'official_name') for x in t.get(k, '').split(';') if x.strip() and x.strip() != name))[:120]
         if local: extra['l'] = local
+        for lang in ('kn', 'hi'):
+            v = ' '.join(t.get('name:' + lang, '').split())[:80]
+            if v and v != local: extra[lang] = v
         if also: extra['a'] = also
         self.cells[c]['r'].append((name, kind, round((lat - c[0] * STEP) * 1e5), round((lon - c[1] * STEP) * 1e5), w, typ + str(oid), extra)); self.n += 1
         if kind in PLACES or w >= 60 or (w >= 38 and kind not in ('road', 'building')):
