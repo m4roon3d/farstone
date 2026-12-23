@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { Miniflare } from 'miniflare';
-const mf=new Miniflare({modules:true,script:readFileSync(new URL('worker.js',import.meta.url),'utf8'),compatibilityDate:'2026-08-01',durableObjects:{BOX:{className:'Box',useSQLite:true},SPEEDS:{className:'Speeds',useSQLite:true}}});
+const mf=new Miniflare({modules:true,script:readFileSync(new URL('worker.js',import.meta.url),'utf8'),compatibilityDate:'2026-08-01',durableObjects:{BOX:{className:'Box',useSQLite:true},SPEEDS:{className:'Speeds',useSQLite:true},AREA:{className:'Area',useSQLite:true}}});
 const O={origin:'https://m4roon3d.github.io'},f=async(p,o={})=>{const r=await mf.dispatchFetch('http://x'+p,{...o,headers:{...O,...o.headers}});return [r.status,await r.json().catch(()=>null)]};
 const id='a'.repeat(32),ow='b'.repeat(64),put=(base,data,owner=ow,k='sync')=>f(`/v1/box/${id}?kind=${k}`,{method:'PUT',headers:{'x-owner':owner},body:JSON.stringify({base,data})});
 const T=[],is=(n,a,b)=>T.push([n,JSON.stringify(a)===JSON.stringify(b)||[a,b]]);
@@ -11,4 +11,11 @@ is('wrong delete',(await f('/v1/box/'+id,{method:'DELETE',headers:{'x-owner':'c'
 const k='c:6487:38793:2:1a',S=r=>f('/v1/speeds',{method:'POST',body:JSON.stringify([[k,r],['junk',1],[k.replace('c:','c:9'),99]])});
 await S(2);await S(2);await S(3);is('hidden until 4',(await f('/v1/speeds?k='+k))[1],{});is('accepted',(await S(3))[1].ok,1);is('average',(await f('/v1/speeds?k='+k+',bad'))[1][k],[2.5,4]);
 is('stranger',(await f('/v1/speeds',{headers:{origin:'https://evil.test'}}))[0],403);const p=await mf.dispatchFetch('http://x/v1/speeds',{method:'OPTIONS',headers:O});is('cors',[p.status,p.headers.get('access-control-allow-origin')],[204,O.origin]);
+const w=c=>c.repeat(32),P=(p,b)=>f('/v1/'+p,{method:'POST',body:JSON.stringify(b)}),sq='51_310',near=async()=>(await f('/v1/area?s='+sq+',junk'))[1][sq],R=(who,o={})=>P('road',{t:'pothole',lat:12.9716,lon:77.5946,h:90,who:w(who),...o});
+const r1=(await R('a'))[1];is('road report',[r1.sq,(await near()).road.length,(await near()).road[0][5]],[sq,1,1]);is('same pothole confirms',[(await R('b',{lat:12.97165}))[1].id===r1.id,(await near()).road[0][5]],[true,2]);
+is('same person counts once',[(await R('b'))[1].id===r1.id,(await near()).road[0][5]],[true,2]);is('other side is separate',(await R('a',{h:270}))[1].id!==r1.id,true);const r3=(await R('c',{t:'water',lat:12.98}))[1];is('three',(await near()).road.length,3);
+await P('vote',{sq,id:r3.id,yes:false,who:w('c')});is('own report withdrawn',(await near()).road.length,2);await P('vote',{sq,id:r1.id,yes:false,who:w('d')});is('one no keeps it',(await near()).road.length,2);await P('vote',{sq,id:r1.id,yes:false,who:w('e')});is('two of each clears it',(await near()).road.length,1);
+is('bad road',[(await R('a',{t:'constructor'}))[0],(await R('a',{lat:'12'}))[0],(await R('a',{h:900}))[0],(await R('zz'))[0]],[400,400,400,400]);
+for(let i=0;i<45;i++)await R('f',{lat:12.8+i*.004,lon:77.6});is('one person has a limit',(await near()).road.filter(r=>r[3]===77.6).length<=40,true);
+const pk='12.9716,77.5946,0123abcd',X=(who,r,k=pk)=>P('fix',{k,r,who:w(who)});await X('a','closed');is('fix',(await near()).fix,[[pk,'closed',1]]);await X('a','closed');await X('b','closed');is('two people',(await near()).fix[0][2],2);await X('c','ok');is('someone disagrees',(await near()).fix[0][2],1);await X('b','ok');is('changed mind',(await near()).fix,[]);is('bad fix',[(await X('a','rude'))[0],(await X('a','closed','x'))[0]],[400,400]);
 for(const[n,r]of T)console.log(r===true?'ok  ':'FAIL',n,r===true?'':JSON.stringify(r));await mf.dispose();process.exit(T.some(x=>x[1]!==true)?1:0);

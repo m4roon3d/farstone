@@ -1,6 +1,6 @@
 import hashlib,os,pathlib,shutil
 s=pathlib.Path(__file__).parent/'src';r=lambda f:(s/f).read_text()
-js='\n'.join(r(f) for f in ['0-themes.js','1-style.js','2-core.js','3-ui.js','3a-local.js','3b-transit.js','3c-learn.js','3d-sync.js','4-map.js'])
+js='\n'.join(r(f) for f in ['0-themes.js','1-style.js','2-core.js','3-ui.js','3a-local.js','3b-transit.js','3c-learn.js','3d-sync.js','3e-near.js','3f-mine.js','3g-light.js','3h-trip.js','4-map.js'])
 js=js.replace('__API__',os.environ.get('FARSTONE_API','').rstrip('/'))
 h=f'''<!DOCTYPE html>
 <html lang="en">

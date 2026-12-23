@@ -39,13 +39,13 @@ function fromOSRM(r) { const c=[], man=[], legs=[], MT={ left:15,right:10,'sligh
   return finish({ c, man, legs }); }
 async function routes(stops, mode, avoid) {
   const locations=stops.map(s=>({ lat:+s.lat.toFixed(6), lon:+s.lon.toFixed(6), type:'break' }));
-  try { const j=await vq('route', { locations, ...costing(mode,avoid), alternates:stops.length===2?2:0, turn_lanes:true, units:'kilometers', language:'en-US' }, 14000);
+  try { const j=await vq('route', { locations, ...costing(mode,avoid), ...(S.skip.length?{ exclude_locations:S.skip }:{}), alternates:stops.length===2?2:0, turn_lanes:true, units:'kilometers', language:'en-US' }, 14000);
     return [j.trip, ...(j.alternates||[]).map(a=>a.trip)].map(fromValhalla);
   } catch (e) {
     if (e.body?.error_code===442 || e.body?.error_code===171) throw new Error('No road connects these places for this way of travelling.');
     const p={ car:'driving', bike:'cycling', foot:'walking' }[MODES[mode].o];
     try { const j=await getJSON(`https://routing.openstreetmap.de/routed-${MODES[mode].o}/route/v1/${p}/${stops.map(s=>s.lon.toFixed(6)+','+s.lat.toFixed(6)).join(';')}?steps=true&overview=false&geometries=polyline6&alternatives=${stops.length===2}`, { ms:16000 });
-      const o=j.routes.map(fromOSRM); if (Object.values(avoid).some(Boolean)) o.forEach(r=>r.noAvoid=true); return o;
+      const o=j.routes.map(fromOSRM); if (Object.values(avoid).some(Boolean)||S.skip.length) o.forEach(r=>r.noAvoid=true); return o;
     } catch { throw new Error(navigator.onLine ? 'The route service didn’t answer. Try again in a moment.' : 'You’re offline. Connect and try again.'); }
   }
 }

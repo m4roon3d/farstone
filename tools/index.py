@@ -108,6 +108,9 @@ class Sink:
         for key, tags in (('h', ('opening_hours',)), ('p', ('phone', 'contact:phone')), ('w', ('website', 'contact:website')), ('c', ('cuisine',)), ('s', ('addr:street',))):
             v = next((t[x] for x in tags if t.get(x)), None)
             if v and len(v) < 160: extra[key] = v
+        diet = t.get('diet:vegetarian') or t.get('diet:veg')
+        if diet == 'only' or t.get('diet:vegan') == 'only': extra['v'] = 'only'
+        elif t.get('diet:non-vegetarian') in ('yes', 'only') or diet in ('no', 'limited'): extra['v'] = 'no'
         also = ' '.join(dict.fromkeys(x.strip() for k in ('alt_name', 'alt_name:en', 'old_name', 'old_name:en', 'short_name', 'official_name') for x in t.get(k, '').split(';') if x.strip() and x.strip() != name))[:120]
         if local: extra['l'] = local
         if also: extra['a'] = also
