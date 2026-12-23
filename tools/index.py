@@ -119,13 +119,13 @@ class Sink:
         grid = collections.defaultdict(list); G = lambda la, lo: (int(la * 450), int(lo * 450)); cells = collections.defaultdict(list); n = dup = 0
         for (y, x), c in self.cells.items():
             for r in c['r']:
-                if r[1] not in ('road', 'bus_stop'): la, lo = y * STEP + r[2] / 1e5, x * STEP + r[3] / 1e5; grid[G(la, lo)].append(fold(r[0]))
+                if r[1] not in ('road', 'bus_stop') and r[1] not in PLACES: la, lo = y * STEP + r[2] / 1e5, x * STEP + r[3] / 1e5; grid[G(la, lo)].append(fold(r[0]))
         def known(f, la, lo):
             a, b = G(la, lo); w = set(f.split())
             for i in (-1, 0, 1):
                 for j in (-1, 0, 1):
                     for o in grid.get((a + i, b + j), ()):
-                        if o == f or (len(o) > 5 and len(f) > 5 and (o in f or f in o)): return True
+                        if o == f or (min(len(o), len(f)) >= max(6, .55 * max(len(o), len(f))) and (o in f or f in o)): return True
                         v = set(o.split())
                         if len(w) > 1 and len(v) > 1 and len(w & v) / len(w | v) >= .6: return True
             return False
