@@ -1,0 +1,13 @@
+name: Probe
+on: { push: { branches: [more-places], paths: ['tools/places.py', '.github/workflows/probe.yml'] } }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q duckdb && time python3 tools/places.py p.parquet 77.55 12.92 77.66 13.02 && ls -la p.parquet
+      - run: |
+          python3 - <<'P'
+          import duckdb
+          for r in duckdb.sql("select name,kind,basic,round(confidence,2),street,source from 'p.parquet' where kind ilike '%restaurant%' or kind ilike '%atm%' or kind ilike '%cafe%' or kind ilike '%coffee%' using sample 30 rows (reservoir, 7)").fetchall(): print(r)
+          P
