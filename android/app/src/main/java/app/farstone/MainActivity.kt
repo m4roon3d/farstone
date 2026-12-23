@@ -65,7 +65,7 @@ class MainActivity : ComponentActivity() {
         }
         app.places.hear = ::place
         onBackPressedDispatcher.addCallback(this) { if (web.canGoBack()) web.goBack() else moveTaskToBack(true) }
-        web.loadUrl(Web.HOME.toString() + part(intent))
+        web.loadUrl(Web.HOME.toString() + part(intent)); web.requestFocus()
     }
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); val p = part(i); if (p.isNotEmpty()) web.loadUrl(Web.HOME.toString() + p) }
     /** What a link or another app asked for, as the part after the #. */
