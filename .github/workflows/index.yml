@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['tools/index.py', '.github/workflows/index.yml']
+    paths: ['tools/index.py', 'src/search.js', 'tests/search.mjs', '.github/workflows/index.yml']
   pull_request:
-    paths: ['tools/index.py', '.github/workflows/index.yml']
+    paths: ['tools/index.py', 'src/search.js', 'tests/search.mjs', '.github/workflows/index.yml']
 permissions:
   contents: write
 concurrency:
@@ -31,6 +31,7 @@ jobs:
             rm big.pbf; ls -la x
           done
       - run: python3 tools/index.py index x/*.osm.pbf && tar czf index.tar.gz index && ls -la index.tar.gz
+      - run: node tests/search.mjs index && du -sh index
       - uses: actions/upload-artifact@v4
         with:
           name: index

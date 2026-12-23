@@ -10,7 +10,12 @@ A fast world map for the phone and desktop browser: search, routes, 3D navigatio
 - Reach: everywhere you can get to in a set time
 - Installs to the home screen; areas already seen open offline
 
-It has no live traffic, public transport or reviews.
+- Its own search index of India, built monthly from OpenStreetMap, so search and nearby places work fast and offline
+- Public transport from open timetables (Transitous), with next departures at stops
+- Arrival times that learn from your own drives, kept on the device unless you choose to share
+- Sync between devices with a private code, and live trip links. Both are encrypted on the device
+
+It has no live traffic or reviews. Namma Metro timetables aren't openly published yet.
 
 ## Build
     python3 build.py    # writes site/
@@ -18,7 +23,13 @@ It has no live traffic, public transport or reviews.
 
 No packages to install. Source is in `src/`; `build.py` joins it into one page.
 
+## Server
+`server/` is a small Cloudflare Worker for sync, trip links and shared speeds. The deploy workflow publishes it when the repo has a `CLOUDFLARE_API_TOKEN` secret (Workers Scripts: Edit). Without it the app hides those features.
+
 ## Data and services
-Map tiles: OpenFreeMap, OpenMapTiles, OpenStreetMap contributors (ODbL). Search: Photon, Nominatim. Routing: FOSSGIS Valhalla and OSRM. Places: Overpass. Weather: Open-Meteo, MET Norway. Imagery: Esri. Terrain: Mapzen on AWS. Descriptions: Wikipedia. Map engine: MapLibre GL JS.
+Map tiles: OpenFreeMap, OpenMapTiles, OpenStreetMap contributors (ODbL). Search: Photon, Nominatim. Routing: FOSSGIS Valhalla and OSRM. Places: Overpass. Timetables: Transitous and its sources; open-source, non-commercial use only. Weather: Open-Meteo, MET Norway. Imagery: Esri. Terrain: Mapzen on AWS. Descriptions: Wikipedia. Map engine: MapLibre GL JS.
 
 These are free, shared services with fair-use limits. They suit personal use; a public launch needs paid or self-hosted ones.
+
+## Licence
+MIT for the code. Map data and the search index are ODbL, from OpenStreetMap contributors.

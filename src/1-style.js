@@ -45,6 +45,7 @@ const G = {
   voice:'M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11', mute:'M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4', hud:'M4 6h16v10H4zM8 20h8M10 13l2-4 2 4', list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
   ruler:'M4 16L16 4l4 4L8 20zM8 12l2 2M11 9l2 2M14 6l2 2', cruise:'M4 17a8 8 0 1 1 16 0M12 17l4-5M4 20h16', night:'M19 14A8 8 0 1 1 10 5a6.500 6.500 0 0 0 9 9z', signal:'M9 3h6v18H9zM12 7h.01M12 12h.01M12 17h.01', camera:'M4 8h4l1.500-2h5L16 8h4v11H4zM12 10a3 3 0 1 1 0 6 3 3 0 0 1 0-6z', bump:'M3 17h4c1-5 9-5 10 0h4',
   paint:'M12 4c5 0 8 3 8 7 0 3-2 4-4 4h-2c-2 0-2 2-1 3s0 2-1 2a8 8 0 0 1 0-16zM8 11h.01M11 8h.01M15.500 9h.01',
+  bus:'M6 4h12a2 2 0 0 1 2 2v11H4V6a2 2 0 0 1 2-2zM4 11h16M7 17v3M17 17v3M8 14h.01M16 14h.01', rail:'M8 3h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM5 10h14M9 13.500h.01M15 13.500h.01M8 17l-3 4M16 17l3 4', gear:'M4 7h10M18 7h2M4 17h2M10 17h10M16 4.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5zM8 14.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z', sync:'M5 12a7 7 0 0 1 12-5l2 2M19 5v4h-4M19 12a7 7 0 0 1-12 5l-2-2M5 19v-4h4',
   toll:'M5 20V6M5 8h15v4H5M10 8l-2 4M15 8l-2 4', trash:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13', play:'M8 5l11 7-11 7z', rain:'M7 15a4 4 0 0 1 0-8 5 5 0 0 1 9.500 1A3.500 3.500 0 0 1 17 15zM9 18l-1 2M13 18l-1 2M17 18l-1 2', sun:'M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M18.400 5.600L17 7M7 17l-1.400 1.400', cloud:'M7 17a4 4 0 0 1 0-8 5 5 0 0 1 9.500 1A3.500 3.500 0 0 1 17 17z', copy:'M8 8h11v12H8zM5 16V4h11'
 };
 const ic = (n, cls='') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${G[n]||G.pin}"/></svg>`;
@@ -93,6 +94,8 @@ function styleFor(mode, base, opts) {
   L.push({ id:'altC', type:'line', source:'alts', layout:cap, paint:{ 'line-color':p.altC, 'line-width':rw(1.25) } }, { id:'alt', type:'line', source:'alts', layout:cap, paint:{ 'line-color':p.alt, 'line-width':rw(.85) } });
   L.push({ id:'routeC', type:'line', source:'route', layout:cap, paint:{ 'line-color':p.routeC, 'line-width':rw(1.5) } }, { id:'route', type:'line', source:'route', layout:cap, paint:{ 'line-color':p.route, 'line-width':rw(1) } });
   L.push({ id:'done', type:'line', source:'done', layout:cap, paint:{ 'line-color':p.done, 'line-width':rw(1.04) } });
+  L.push({ id:'slow', type:'line', source:'slow', layout:cap, paint:{ 'line-color':['match',['get','l'],2,'#e02a1f','#f5a300'], 'line-width':rw(1.02) } });
+  L.push({ id:'legC', type:'line', source:'legs', filter:['==',['get','w'],0], layout:cap, paint:{ 'line-color':p.routeC, 'line-width':rw(1.35) } }, { id:'leg', type:'line', source:'legs', filter:['==',['get','w'],0], layout:cap, paint:{ 'line-color':['get','c'], 'line-width':rw(.9) } }, { id:'legW', type:'line', source:'legs', filter:['==',['get','w'],1], layout:cap, paint:{ 'line-color':['get','c'], 'line-width':rw(.55), 'line-dasharray':[.1,1.7] } });
   L.push({ id:'chev', type:'symbol', source:'route', minzoom:13, layout:{ 'symbol-placement':'line', 'symbol-spacing':90, 'icon-image':'chev-'+mode, 'icon-size':['interpolate',['linear'],['zoom'],13,.4,18,.8], 'icon-allow-overlap':true, 'icon-ignore-placement':true, 'icon-padding':0 } });
   L.push({ id:'manvC', type:'line', source:'manv', filter:['==',['geometry-type'],'LineString'], layout:cap, paint:{ 'line-color':p.manvC, 'line-width':rw(1.05) } }, { id:'manv', type:'line', source:'manv', filter:['==',['geometry-type'],'LineString'], layout:cap, paint:{ 'line-color':p.manv, 'line-width':rw(.72) } });
   L.push({ id:'manvH', type:'symbol', source:'manv', filter:['==',['geometry-type'],'Point'], layout:{ 'icon-image':'head-'+mode, 'icon-rotate':['get','b'], 'icon-rotation-alignment':'map', 'icon-pitch-alignment':'map', 'icon-size':['interpolate',['linear'],['zoom'],14,.5,18,1.1], 'icon-allow-overlap':true, 'icon-ignore-placement':true } });
@@ -130,6 +133,6 @@ function styleFor(mode, base, opts) {
       sat:{ type:'raster', tileSize:256, maxzoom:18, tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], attribution:'Imagery © Esri, Maxar, Earthstar Geographics' },
       dem:{ type:'raster-dem', encoding:'terrarium', tileSize:256, maxzoom:13, tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], attribution:'Terrain: Mapzen, AWS Open Data' },
       dem3:{ type:'raster-dem', encoding:'terrarium', tileSize:256, maxzoom:12, tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'] },
-      reach:e, alts:e, route:{ ...e, tolerance:.2 }, done:e, manv:e, rule:e, ahead:e, hits:e, saved:e },
+      reach:e, alts:e, route:{ ...e, tolerance:.2 }, done:e, slow:e, legs:e, manv:e, rule:e, ahead:e, hits:e, saved:e },
     layers:L };
 }

@@ -6,7 +6,7 @@ js = html[html.index('<script>\n') + 9:html.rindex('</script>')]
 def node(code, *flags):
     with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False) as f: f.write(code)
     return subprocess.run(['node', *flags, f.name], capture_output=True, text=True)
-for name, code in (('app', js), ('service worker', (site / 'sw.js').read_text())):
+for name, code in (('app', js), ('service worker', (site / 'sw.js').read_text()), ('search', (site / 'search.js').read_text())):
     r = node(code, '--check')
     if r.returncode: sys.exit(f'{name}: {r.stderr}')
 json.loads((site / 'manifest.webmanifest').read_text())

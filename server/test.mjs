@@ -1,0 +1,14 @@
+import { readFileSync } from 'node:fs';
+import { Miniflare } from 'miniflare';
+const mf=new Miniflare({modules:true,script:readFileSync(new URL('worker.js',import.meta.url),'utf8'),compatibilityDate:'2026-08-01',durableObjects:{BOX:{className:'Box',useSQLite:true},SPEEDS:{className:'Speeds',useSQLite:true}}});
+const O={origin:'https://m4roon3d.github.io'},f=async(p,o={})=>{const r=await mf.dispatchFetch('http://x'+p,{...o,headers:{...O,...o.headers}});return [r.status,await r.json().catch(()=>null)]};
+const id='a'.repeat(32),ow='b'.repeat(64),put=(base,data,owner=ow,k='sync')=>f(`/v1/box/${id}?kind=${k}`,{method:'PUT',headers:{'x-owner':owner},body:JSON.stringify({base,data})});
+const T=[],is=(n,a,b)=>T.push([n,JSON.stringify(a)===JSON.stringify(b)||[a,b]]);
+is('missing',(await f('/v1/box/'+id))[0],404);is('first',(await put(0,'QUJD'))[1].v,1);is('second',(await put(1,'REVG'))[1].v,2);
+const c=await put(1,'WFla');is('conflict',[c[0],c[1].data],[409,'REVG']);is('other owner',(await put(2,'WFla','c'.repeat(64)))[0],403);is('read',(await f('/v1/box/'+id))[1].data,'REVG');
+is('bad data',(await put(2,'<x>'))[0],400);is('too big',(await put(2,'A'.repeat(500000)))[0],413);is('trip too big',(await put(2,'A'.repeat(9000),ow,'trip'))[0],413);
+is('wrong delete',(await f('/v1/box/'+id,{method:'DELETE',headers:{'x-owner':'c'.repeat(64)}}))[1].ok,false);is('delete',(await f('/v1/box/'+id,{method:'DELETE',headers:{'x-owner':ow}}))[1].ok,true);is('gone',(await f('/v1/box/'+id))[0],404);
+const k='c:6487:38793:2:1a',S=r=>f('/v1/speeds',{method:'POST',body:JSON.stringify([[k,r],['junk',1],[k.replace('c:','c:9'),99]])});
+await S(2);await S(2);await S(3);is('hidden until 4',(await f('/v1/speeds?k='+k))[1],{});is('accepted',(await S(3))[1].ok,1);is('average',(await f('/v1/speeds?k='+k+',bad'))[1][k],[2.5,4]);
+is('stranger',(await f('/v1/speeds',{headers:{origin:'https://evil.test'}}))[0],403);const p=await mf.dispatchFetch('http://x/v1/speeds',{method:'OPTIONS',headers:O});is('cors',[p.status,p.headers.get('access-control-allow-origin')],[204,O.origin]);
+for(const[n,r]of T)console.log(r===true?'ok  ':'FAIL',n,r===true?'':JSON.stringify(r));await mf.dispose();process.exit(T.some(x=>x[1]!==true)?1:0);
