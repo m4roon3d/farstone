@@ -1,0 +1,14 @@
+name: Live check
+on: { push: { branches: [two-wheeler] } }
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save playwright && npx playwright install --with-deps chromium
+      - run: node tests/live.mjs
+      - if: always()
+        run: for f in live-*.png; do convert "$f" -resize 45% -quality 60 /tmp/s.jpg && base64 -w 3000 /tmp/s.jpg | sed "s|^|@@${f%.png}@@|"; done
