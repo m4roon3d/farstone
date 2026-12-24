@@ -20,6 +20,7 @@ Name is always lowercase. Plain JavaScript in `src/`, joined by `build.py`; no f
 - Use `later()` or `pause()` instead of `setTimeout` for anything a locked drive depends on; they also run on GPS fixes
 - `tools/offline.py` cuts the offline areas; `tests/phone.mjs` drives the app on an emulator in the pull request
 - Must stay open source and non-commercial while it uses Transitous
+- Street View is only a plain link out to Google Maps (a Maps URL, no key). Google's terms don't allow its imagery on or beside a map that isn't theirs, so never embed it
 - Original design only: no other map product's artwork, names or layout
 - Escape all service text with `esc()` before it goes into HTML
 
