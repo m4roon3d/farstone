@@ -1,6 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { Miniflare } from 'miniflare';
-const mf=new Miniflare({modules:true,script:readFileSync(new URL('worker.js',import.meta.url),'utf8'),compatibilityDate:'2026-08-01',durableObjects:{BOX:{className:'Box',useSQLite:true},SPEEDS:{className:'Speeds',useSQLite:true},AREA:{className:'Area',useSQLite:true}}});
+import http from 'node:http';
+/* stands in for HERE */
+let asked='';const fake=http.createServer((q,r)=>{asked=q.url;r.setHeader('content-type','application/json');r.end('{"results":[{"currentFlow":{"jamFactor":8}}]}');}).listen(8799);
+const conf={modules:true,script:readFileSync(new URL('worker.js',import.meta.url),'utf8'),compatibilityDate:'2026-08-01',durableObjects:{BOX:{className:'Box',useSQLite:true},SPEEDS:{className:'Speeds',useSQLite:true},AREA:{className:'Area',useSQLite:true}}};
+const mf=new Miniflare({...conf,bindings:{HERE_KEY:'k y',HERE_URL:'http://127.0.0.1:8799'}}),bare=new Miniflare(conf);
 const O={origin:'https://m4roon3d.github.io'},f=async(p,o={})=>{const r=await mf.dispatchFetch('http://x'+p,{...o,headers:{...O,...o.headers}});return [r.status,await r.json().catch(()=>null)]};
 const id='a'.repeat(32),ow='b'.repeat(64),put=(base,data,owner=ow,k='sync')=>f(`/v1/box/${id}?kind=${k}`,{method:'PUT',headers:{'x-owner':owner},body:JSON.stringify({base,data})});
 const T=[],is=(n,a,b)=>T.push([n,JSON.stringify(a)===JSON.stringify(b)||[a,b]]);
@@ -11,6 +15,9 @@ is('wrong delete',(await f('/v1/box/'+id,{method:'DELETE',headers:{'x-owner':'c'
 const k='c:6487:38793:2:1a',S=r=>f('/v1/speeds',{method:'POST',body:JSON.stringify([[k,r],['junk',1],[k.replace('c:','c:9'),99]])});
 await S(2);await S(2);await S(3);is('hidden until 4',(await f('/v1/speeds?k='+k))[1],{});is('accepted',(await S(3))[1].ok,1);is('average',(await f('/v1/speeds?k='+k+',bad'))[1][k],[2.5,4]);
 is('stranger',(await f('/v1/speeds',{headers:{origin:'https://evil.test'}}))[0],403);const p=await mf.dispatchFetch('http://x/v1/speeds',{method:'OPTIONS',headers:O});is('cors',[p.status,p.headers.get('access-control-allow-origin')],[204,O.origin]);
+const tr=await f('/v1/traffic?s=51_310');is('traffic',[tr[0],tr[1].results[0].currentFlow.jamFactor,/in=bbox:77\.5,12\.75,77\.75,13&/.test(asked),/apiKey=k%20y$/.test(asked)],[200,8,true,true]);is('traffic wants a square',(await f('/v1/traffic?s=12.97,77.59'))[0],400);
+is('no key, no traffic',(await bare.dispatchFetch('http://x/v1/traffic?s=51_310',{headers:O})).status,404);
+{const n=await mf.getDurableObjectNamespace('SPEEDS'),c=n.get(n.idFromName('t'));is('monthly stop',[await c.spend(2,9),await c.spend(2,9),await c.spend(2,9)],[true,true,false]);}
 const w=c=>c.repeat(32),P=(p,b)=>f('/v1/'+p,{method:'POST',body:JSON.stringify(b)}),sq='51_310',near=async()=>(await f('/v1/area?s='+sq+',junk'))[1][sq],R=(who,o={})=>P('road',{t:'pothole',lat:12.9716,lon:77.5946,h:90,who:w(who),...o});
 const r1=(await R('a'))[1];is('road report',[r1.sq,(await near()).road.length,(await near()).road[0][5]],[sq,1,1]);is('same pothole confirms',[(await R('b',{lat:12.97165}))[1].id===r1.id,(await near()).road[0][5]],[true,2]);
 is('same person counts once',[(await R('b'))[1].id===r1.id,(await near()).road[0][5]],[true,2]);is('other side is separate',(await R('a',{h:270}))[1].id!==r1.id,true);const r3=(await R('c',{t:'water',lat:12.98}))[1];is('three',(await near()).road.length,3);

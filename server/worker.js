@@ -2,7 +2,9 @@
    /v1/box/ID   holds one encrypted blob: synced places, or a live trip. The app holds the key; this never sees it.
    /v1/speeds   anonymous averages of how much slower than expected a stretch of road is, by time of week.
    /v1/area     what people chose to tell everyone about a roughly 25 km square: road trouble, and listings that are wrong.
-                Asking for a square is the only thing a reader reveals. A reporter's mark is a hash that differs per square, so reports can't be joined up. */
+                Asking for a square is the only thing a reader reveals. A reporter's mark is a hash that differs per square, so reports can't be joined up.
+   /v1/traffic  slow and closed roads in one such square, straight from HERE. Nothing is kept or shared between people, as HERE's terms ask.
+                It needs the HERE_KEY secret, and stops at a monthly count so it can't cost anything. */
 import { DurableObject } from 'cloudflare:workers';
 
 const ORIGINS = [/^https:\/\/m4roon3d\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
@@ -10,6 +12,8 @@ const ID = /^[a-f0-9]{32}$/, OWNER = /^[a-f0-9]{64}$/, KEY = /^[a-z]:-?\d{1,6}:-
 const LIFE = { sync: 400 * 864e5, trip: 12 * 36e5 }, MOST = { sync: 400_000, trip: 4_000 };
 /* road trouble: how long a report lasts without anyone confirming it (minutes), and how close two must be to be the same one (metres) */
 const ROAD = { pothole: [60 * 1440, 35], water: [480, 150], closed: [1440, 80], police: [120, 150], crash: [150, 150], jam: [60, 300] };
+/* HERE gives 5,000 answers a month for nothing */
+const TRAFFIC = { month: 4800, day: 600 };
 const SQ = /^-?\d{1,3}_-?\d{1,3}$/, WHO = /^[a-f0-9]{32}$/, PLACE = /^-?\d{1,2}\.\d{4},-?\d{1,3}\.\d{4},[a-f0-9]{8}$/, WRONG = ['closed', 'gone', 'dup', 'kind', 'ok'];
 const square = (lat, lon) => Math.floor(lat / .25) + '_' + Math.floor(lon / .25), onEarth = (la, lo) => typeof la === 'number' && typeof lo === 'number' && Math.abs(la) <= 85 && Math.abs(lo) <= 180;
 const say = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -46,6 +50,14 @@ async function route(req, env) {
   }
   const area = sq => env.AREA.get(env.AREA.idFromName(sq));
   if (u.pathname === '/v1/area' && req.method === 'GET') { const sq = [...new Set((u.searchParams.get('s') || '').split(','))].filter(x => SQ.test(x)).slice(0, 24), all = await Promise.all(sq.map(x => area(x).read())), o = {}; sq.forEach((x, i) => o[x] = all[i]); return say(o); }
+  if (u.pathname === '/v1/traffic' && req.method === 'GET') {
+    if (!env.HERE_KEY) return say({ error: 'off' }, 404);
+    const sq = u.searchParams.get('s') || ''; if (!SQ.test(sq)) return say({ error: 'shape' }, 400); const [y, x] = sq.split('_').map(v => v * .25); if (!onEarth(y, x)) return say({ error: 'shape' }, 400);
+    if (!await env.SPEEDS.get(env.SPEEDS.idFromName('count')).spend(TRAFFIC.month, TRAFFIC.day)) return say({ error: 'used up' }, 429);
+    const r = await fetch(`${env.HERE_URL || 'https://data.traffic.hereapi.com'}/v7/flow?in=bbox:${x},${y},${x + .25},${y + .25}&locationReferencing=shape&minJamFactor=3&functionalClasses=1,2,3,4&apiKey=${encodeURIComponent(env.HERE_KEY)}`);
+    if (!r.ok) { console.error('here', r.status); return say({ error: 'traffic' }, 502); }
+    return new Response(r.body, { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+  }
   if (req.method === 'POST' && /^\/v1\/(road|vote|fix)$/.test(u.pathname)) {
     let b; try { b = JSON.parse(await text(req, 600)); } catch {} if (!b || !WHO.test(b.who)) return say({ error: 'shape' }, 400);
     if (u.pathname === '/v1/road') { if (!Object.hasOwn(ROAD, b.t) || !onEarth(b.lat, b.lon) || !(b.h === null || Number.isInteger(b.h) && b.h >= 0 && b.h < 360)) return say({ error: 'shape' }, 400); const sq = square(b.lat, b.lon), id = await area(sq).road(b.t, +b.lat.toFixed(5), +b.lon.toFixed(5), b.h, b.who); return id ? say({ sq, id }) : say({ error: 'too many' }, 429); }
@@ -73,6 +85,8 @@ export class Box extends DurableObject {
 export class Speeds extends DurableObject {
   constructor(ctx, env) { super(ctx, env); ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS s (k TEXT PRIMARY KEY, n INTEGER, r REAL, d INTEGER) WITHOUT ROWID'); }
   learn(rows) { const d = Math.floor(Date.now() / 864e5); for (const [k, r] of rows) this.ctx.storage.sql.exec('INSERT INTO s VALUES (?,1,?,?) ON CONFLICT(k) DO UPDATE SET r = r + (excluded.r - r) / MIN(n + 1, 25), n = n + 1, d = excluded.d', k, r, d); }
+  /* counts paid-for answers: false once the month or the day has had its share */
+  spend(month, day) { const d = new Date().toISOString().slice(0, 10), n = k => this.ctx.storage.sql.exec('SELECT n FROM s WHERE k = ?', k).toArray()[0]?.n || 0; if (n(d.slice(0, 7)) >= month || n(d) >= day) return false; for (const k of [d.slice(0, 7), d]) this.ctx.storage.sql.exec('INSERT INTO s VALUES (?,1,0,0) ON CONFLICT(k) DO UPDATE SET n = n + 1', k); return true; }
   /* a stretch is only shared back once it has several drives behind it, so no single trip shows */
   read(keys) { const o = {}; for (const k of keys) for (const x of this.ctx.storage.sql.exec('SELECT n, r FROM s WHERE k = ? AND n >= 4', k)) o[k] = [+x.r.toFixed(2), x.n]; return o; }
 }

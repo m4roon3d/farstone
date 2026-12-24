@@ -24,7 +24,7 @@ const Near=(()=>{ const C=new Map(), FRESH=18e4; let own=store.get('fixes',{}), 
   /* reports that lie on a route, going the same way */
   async function onRoute(r) { if (!API) return; const o=[]; for (let d=0;d<=r.len;d+=4000) { const p=at(r,d); o.push(sq(p[1],p[0])); } const e=at(r,r.len); o.push(sq(e[1],e[0])); await load(o); const ks=new Set(o), was=new Map((r.rep||[]).map(x=>[x.sq+x.id,x])); r.rep=roads().filter(x=>ks.has(x.sq)).map(x=>{ const s=snap(r,x.p); if (s.off>30||(x.h!=null&&Math.abs(turn(headAt(r,Math.min(s.d,r.len-6)),x.h))>90)) return null; return Object.assign(was.get(x.sq+x.id)||{}, x, { d:s.d }); }).filter(Boolean); joinHaz(r); }
   return { load, squares, sq, roads, draw, said, hidden, fix, report, vote, onRoute }; })();
-const joinHaz=r=>{ r.haz=[...(r.haz0||[]),...(r.rep||[])].sort((a,b)=>a.d-b.d); };
+const joinHaz=r=>{ r.haz=[...(r.haz0||[]),...(r.rep||[]),...(r.jams||[]).filter(j=>!(r.rep||[]).some(x=>x.t===j.t&&Math.abs(x.d-j.d)<400))].sort((a,b)=>a.d-b.d); };
 const troubleGrid=act=>Object.entries(TROUBLE).map(([k,n])=>`<button data-act="${act}" data-k="${k}">${ic(k)}${n}</button>`).join('');
 const passed=r=>r?.rep?.find(h=>h.t==='closed');
 V.trouble=()=>{ const r=S.trouble; head.innerHTML=`<div class="top"><div><h1 class="s">${TROUBLE[r.t]}</h1><p class="mut">${T$('Reported {0}',tr(agoText(Math.round((Date.now()-r.at)/6e4))))}${r.n>1?', '+T$('by {0} people',r.n):''}</p></div><button class="sq" data-act="back" aria-label="Close">${ic('close')}</button></div><div style="display:flex;gap:8px;padding:16px 0"><button class="btn wide" data-act="still" data-v="1">Still there</button><button class="btn wide" data-act="still" data-v="0">It’s gone</button></div>`; body.innerHTML=''; };

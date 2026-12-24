@@ -11,9 +11,13 @@ const UNIT={ en:{ km:'km', m:'m', min:'min', s:'min', h:'h', d:'d' }, kn:{ km:'�
 function dist(m) { return m < 950 ? (m < 50 ? Math.max(0,Math.round(m/5)*5) : Math.round(m/10)*10)+' '+UNIT.m : (m < 9950 ? (m/1000).toFixed(1) : Math.round(m/1000).toLocaleString('en-IN'))+' '+UNIT.km; }
 function dur(s) { const m = Math.max(1, Math.round(s/60)); if (m < 60) return m+' '+UNIT.min; const h = Math.floor(m/60); if (h >= 24) return Math.floor(h/24)+' '+UNIT.d+' '+(h%24)+' '+UNIT.h; return h+' '+UNIT.h+(m%60 ? ' '+(m%60)+' '+UNIT.s : ''); }
 const clock = t => new Date(t).toLocaleTimeString(typeof LANG==='string'&&LANG!=='en'?'en-IN':[], { hour:'numeric', minute:'2-digit' });
+/* a timer that also runs on GPS fixes: phones slow ordinary timers right down when the screen is off */
+const LATER=new Set(), tick=()=>{ const n=Date.now(); for (const l of [...LATER]) if (n>=l.at) l.go(); };
+function later(ms, f) { const l={ at:Date.now()+ms, go() { off(); f(); } }, t=setTimeout(l.go,ms), off=()=>{ clearTimeout(t); LATER.delete(l); }; LATER.add(l); return off; }
+const pause = ms => new Promise(ok => later(ms, ok));
 async function getJSON(url, { ms=9000, signal, ...o }={}) {
-  const c = new AbortController(), t = setTimeout(() => c.abort(), ms); signal?.addEventListener('abort', () => c.abort());
-  try { const r = await fetch(url, { ...o, signal:c.signal }); const j = await r.json().catch(() => null); if (!r.ok || !j) throw Object.assign(new Error('http '+r.status), { status:r.status, body:j }); return j; } finally { clearTimeout(t); }
+  const c = new AbortController(), t = later(ms, () => c.abort()); signal?.addEventListener('abort', () => c.abort());
+  try { const r = await fetch(url, { ...o, signal:c.signal }); const j = await r.json().catch(() => null); if (!r.ok || !j) throw Object.assign(new Error('http '+r.status), { status:r.status, body:j }); return j; } finally { t(); }
 }
 /* ---------- Route geometry ---------- */
 function decode(s, prec=1e6) { const c=[]; let i=0, la=0, lo=0; while (i<s.length) { for (const k of [0,1]) { let b, sh=0, r=0; do { b=s.charCodeAt(i++)-63; r|=(b&31)<<sh; sh+=5; } while (b>=32); const d=r&1?~(r>>1):r>>1; k?lo+=d:la+=d; } c.push([lo/prec, la/prec]); } return c; }
@@ -22,7 +26,8 @@ function idxAt(r, d) { let a=0, b=r.cum.length-1; while (a<b-1) { const m=(a+b)>
 function at(r, d) { d=Math.max(0,Math.min(r.len,d)); const i=idxAt(r,d), A=r.c[i], B=r.c[i+1]||A, s=(r.cum[i+1]??r.cum[i])-r.cum[i], f=s?(d-r.cum[i])/s:0; return [A[0]+(B[0]-A[0])*f, A[1]+(B[1]-A[1])*f]; }
 function slice(r, a, b) { a=Math.max(0,a); b=Math.min(r.len,b); const o=[at(r,a)]; for (let i=idxAt(r,a)+1;i<r.c.length&&r.cum[i]<b;i++) if (r.cum[i]>a) o.push(r.c[i]); o.push(at(r,b)); return o; }
 const headAt = (r, d) => brg(at(r, Math.max(0,d-4)), at(r, Math.min(r.len,d+14)));
-function snap(r, p, from=0, to=Infinity) { let best={ off:Infinity, d:0 }; const k=Math.cos(p[1]*rad); for (let i=idxAt(r,Math.max(0,from)); i<r.c.length-1 && r.cum[i]<=to; i++) { const A=r.c[i],B=r.c[i+1],vx=(B[0]-A[0])*k,vy=B[1]-A[1],wx=(p[0]-A[0])*k,wy=p[1]-A[1],l=vx*vx+vy*vy,t=l?Math.max(0,Math.min(1,(vx*wx+vy*wy)/l)):0,ex=wx-t*vx,ey=wy-t*vy,off=Math.sqrt(ex*ex+ey*ey)*111195; if (off<best.off) best={ off, d:r.cum[i]+t*(r.cum[i+1]-r.cum[i]) }; } return best; }
+/* h: which way the phone is going, so the far side of a divided road isn't taken for this side */
+function snap(r, p, from=0, to=Infinity, h=null) { let best={ off:Infinity, d:0, e:Infinity }; const k=Math.cos(p[1]*rad); for (let i=idxAt(r,Math.max(0,from)); i<r.c.length-1 && r.cum[i]<=to; i++) { const A=r.c[i],B=r.c[i+1],vx=(B[0]-A[0])*k,vy=B[1]-A[1],wx=(p[0]-A[0])*k,wy=p[1]-A[1],l=vx*vx+vy*vy,t=l?Math.max(0,Math.min(1,(vx*wx+vy*wy)/l)):0,ex=wx-t*vx,ey=wy-t*vy,off=Math.sqrt(ex*ex+ey*ey)*111195; if (off<best.e) { const e=h!=null&&Math.abs(turn(h,brg(A,B)))>100?off+30:off; if (e<best.e) best={ off, e, d:r.cum[i]+t*(r.cum[i+1]-r.cum[i]) }; } } return best; }
 function finish(r) { r.cum=measure(r.c); r.len=r.cum[r.cum.length-1]; let t=0; for (const m of r.man) { m.d=r.cum[Math.min(m.i,r.c.length-1)]; m.t0=t; t+=m.time; } r.time=t; const L=[...r.man].filter(m=>m.street).sort((a,b)=>b.len-a.len); r.via=[...new Set(L.map(m=>m.street))].slice(0,2).join(' and '); return r; }
 function leftTime(r, d) { let k=0; for (let j=0;j<r.man.length;j++) if (r.man[j].d<=d) k=j; const m=r.man[k], n=r.man[k+1], span=(n?n.d:r.len)-m.d, f=span>0?Math.min(1,(d-m.d)/span):1; return Math.max(0, r.time-m.t0-f*m.time); }
 
@@ -40,17 +45,18 @@ function fromOSRM(r) { const c=[], man=[], legs=[], MT={ left:15,right:10,'sligh
       const text=m.type==='arrive'?(li<r.legs.length-1?'You have reached your stop':'You have arrived'):m.type==='depart'?'Head out'+(on?' on '+on:''):type===26?`At the roundabout take exit ${m.exit||1}`+(on?` onto ${on}`:''):type===27?'Leave the roundabout'+(on?' onto '+on:''):type===12?'Make a U-turn':type===8?'Continue'+(on?' on '+on:''):`${m.type==='fork'||m.type==='off ramp'?'Keep':'Turn'} ${D[m.modifier]||''}`+(on?` onto ${on}`:'');
       man.push({ i, type, text, say:text, street:on, exit:m.exit, len:s.distance, time:s.duration, stop:type===4&&li<r.legs.length-1 }); }); legs.push(c.length-1); });
   return finish({ c, man, legs }); }
-async function routes(stops, mode, avoid) {
-  const locations=stops.map(s=>({ lat:+s.lat.toFixed(6), lon:+s.lon.toFixed(6), type:'break' }));
-  try { const j=await vq('route', { locations, ...costing(mode,avoid), ...(S.skip.length?{ exclude_locations:S.skip }:{}), alternates:stops.length===2?2:0, turn_lanes:true, units:'kilometers', language:'en-US' }, 14000);
-    return [j.trip, ...(j.alternates||[]).map(a=>a.trip)].map(fromValhalla);
-  } catch (e) {
-    if (e.body?.error_code===442 || e.body?.error_code===171) throw new Error('No road connects these places for this way of travelling.');
-    const p={ car:'driving', bike:'cycling', foot:'walking' }[MODES[mode].o];
-    try { const j=await getJSON(`https://routing.openstreetmap.de/routed-${MODES[mode].o}/route/v1/${p}/${stops.map(s=>s.lon.toFixed(6)+','+s.lat.toFixed(6)).join(';')}?steps=true&overview=false&geometries=polyline6&alternatives=${stops.length===2}`, { ms:16000 });
-      const o=j.routes.map(fromOSRM); if (Object.values(avoid).some(Boolean)||S.skip.length) o.forEach(r=>r.noAvoid=true); return o;
-    } catch { throw new Error(navigator.onLine ? 'The route service didn’t answer. Try again in a moment.' : 'You’re offline. Connect and try again.'); }
-  }
+/* quick: for a drive that has left its route. One answer, asked of both services if the first is slow. A stop with h only leaves that way */
+async function routes(stops, mode, avoid, quick) {
+  const p={ car:'driving', bike:'cycling', foot:'walking' }[MODES[mode].o], alts=stops.length===2;
+  const first=async (ms, head=true) => { const locations=stops.map(s=>({ lat:+s.lat.toFixed(6), lon:+s.lon.toFixed(6), type:'break', ...(head&&s.h!=null?{ heading:Math.round(s.h+360)%360, heading_tolerance:60 }:{}) }));
+    try { const j=await vq('route', { locations, ...costing(mode,avoid), ...(S.skip.length?{ exclude_locations:S.skip }:{}), alternates:alts&&!quick?2:0, turn_lanes:true, units:'kilometers', language:'en-US' }, ms); return [j.trip, ...(j.alternates||[]).map(a=>a.trip)].map(fromValhalla); }
+    catch (e) { const none=e.body?.error_code===442||e.body?.error_code===171; if (none&&head&&stops.some(s=>s.h!=null)) return first(ms,false); throw none?Object.assign(new Error('No road connects these places for this way of travelling.'),{ none }):e; } };
+  const second=async ms => { const j=await getJSON(`https://routing.openstreetmap.de/routed-${MODES[mode].o}/route/v1/${p}/${stops.map(s=>s.lon.toFixed(6)+','+s.lat.toFixed(6)).join(';')}?steps=true&overview=false&geometries=polyline6&alternatives=${alts&&!quick}`+(stops.some(s=>s.h!=null)?`&bearings=${stops.map(s=>s.h!=null?`${Math.round(s.h+360)%360},60`:'').join(';')}`:''), { ms });
+      const o=j.routes.map(fromOSRM); if (Object.values(avoid).some(Boolean)||S.skip.length) o.forEach(r=>r.noAvoid=true); return o; };
+  try {
+    if (!quick) return await first(14000).catch(e=>{ if (e.none) throw e; return second(16000); });
+    const a=first(8000); return await Promise.any([a, Promise.race([a.then(()=>true,()=>false),pause(2200)]).then(ok=>{ if (ok===true) throw 0; return second(8000); })]);
+  } catch (e) { if (e.none) throw e; throw new Error(navigator.onLine ? 'The route service didn’t answer. Try again in a moment.' : 'You’re offline. Connect and try again.'); }
 }
 const cache = new Map();
 function photonPlace(f) { const p=f.properties, [lon,lat]=f.geometry.coordinates, st=[p.housenumber,p.street].filter(Boolean).join(' '), name=p.name||st||p.city||p.county||'Unnamed place'; return { name, lat, lon, sub:[...new Set([st!==name&&st,p.district,p.city!==name&&p.city,p.state!==name&&p.state,p.country!==name&&p.country].filter(Boolean))].slice(0,4).join(', '), kind:p.osm_value, osm:p.osm_type?p.osm_type+p.osm_id:null, ext:p.extent }; }

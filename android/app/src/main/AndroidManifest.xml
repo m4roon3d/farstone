@@ -9,6 +9,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <queries>
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
@@ -45,6 +46,9 @@
                 <data android:scheme="https" android:host="m4roon3d.github.io" android:pathPrefix="/farstone" />
             </intent-filter>
         </activity>
+        <receiver android:name=".Arrived" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.DOWNLOAD_COMPLETE" /></intent-filter>
+        </receiver>
         <service android:name=".DriveService" android:exported="false" android:foregroundServiceType="location" />
     </application>
 </manifest>

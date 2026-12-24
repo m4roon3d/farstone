@@ -9,9 +9,11 @@ import android.location.Location
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.provider.CalendarContract
+import android.provider.Settings
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
@@ -87,6 +89,10 @@ class MainActivity : ComponentActivity() {
     /** What the page can ask the phone to do. Calls arrive on a background thread. */
     inner class Bridge {
         @JavascriptInterface fun edges() = edges
+        @JavascriptInterface fun sky() = app.places.heard().toString()
+        /** free: may run without battery limits. gps: false when battery saver cuts GPS with the screen off. */
+        @JavascriptInterface fun power(): String { val p = getSystemService(PowerManager::class.java); return JSONObject().put("free", p.isIgnoringBatteryOptimizations(packageName)).put("gps", !(p.isPowerSaveMode && Build.VERSION.SDK_INT >= 28 && p.locationPowerSaveMode in setOf(PowerManager.LOCATION_MODE_GPS_DISABLED_WHEN_SCREEN_OFF, PowerManager.LOCATION_MODE_ALL_DISABLED_WHEN_SCREEN_OFF, PowerManager.LOCATION_MODE_THROTTLE_REQUESTS_WHEN_SCREEN_OFF))).toString() }
+        @SuppressLint("BatteryLife") @JavascriptInterface fun unleash() = runOnUiThread { runCatching { startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))) } }
         @JavascriptInterface fun version() = BuildConfig.VERSION_NAME
         @JavascriptInterface fun locate(on: Boolean) = runOnUiThread { wants = on; if (!on) { if (!DriveService.on) app.places.stop() } else if (!app.places.start()) askPlace.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
         @JavascriptInterface fun placeAllowed() = app.places.allowed()

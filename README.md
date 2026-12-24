@@ -23,7 +23,11 @@ A fast world map for the phone and desktop browser: search, routes, 3D navigatio
 - Listings can be marked closed or wrong, and go for everyone once two people agree
 - Sync between devices with a private code, and live trip links. Both are encrypted on the device
 
-It has no live traffic or reviews.
+- Live traffic from HERE on the map, in arrival times and while driving, with a faster way offered when one opens up (needs a free HERE key)
+- Traffic lights on the map, with your usual wait at each one learned from your own drives
+- New directions within a few seconds of leaving the route
+
+It has no reviews and no live signal countdowns; Bengaluru's signal timings aren't published openly.
 
 ## Build
     python3 build.py    # writes site/
@@ -41,6 +45,9 @@ No packages to install. Source is in `src/`; `build.py` joins it into one page.
 
 ## Server
 `server/` is a small Cloudflare Worker for sync, trip links and shared speeds. The deploy workflow publishes it when the repo has a `CLOUDFLARE_API_TOKEN` secret (Workers Scripts: Edit). Without it the app hides those features.
+
+### Live traffic
+Add a repository secret called `HERE_KEY` with an API key from a free [HERE](https://platform.here.com) account, then run the Deploy site workflow. The server passes on one 25 km square at a time, keeps nothing, and stops at 4,800 requests a month, inside HERE's free 5,000. Without the key the app hides traffic.
 
 ## Data and services
 Map tiles: OpenFreeMap, OpenMapTiles, OpenStreetMap contributors (ODbL). Search: Photon, Nominatim. Routing: FOSSGIS Valhalla and OSRM. Places: Overpass. Timetables: Transitous and its sources; open-source, non-commercial use only. Namma Metro: [bmrcl-gtfs](https://github.com/Vonter/bmrcl-gtfs) (ODbL), from BMRCL's published timings and OpenStreetMap; a few end-to-end trains it drops are restored from those timings. Weather: Open-Meteo, MET Norway. Imagery: Esri. Terrain: Mapzen on AWS. Descriptions: Wikipedia. Map engine: MapLibre GL JS.

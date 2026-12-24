@@ -543,3 +543,40 @@ Get version {0}	ಆವೃತ್ತಿ {0} ಪಡೆಯಿರಿ	संस्क�
 Android app	ಆಂಡ್ರಾಯ್ಡ್ ಆ್ಯಪ್	एंड्रॉयड ऐप
 Get the Android app	ಆಂಡ್ರಾಯ್ಡ್ ಆ್ಯಪ್ ಪಡೆಯಿರಿ	एंड्रॉयड ऐप लें
 Directions with the screen off, spoken Kannada and Hindi, and maps that work without a signal.	ಪರದೆ ಆಫ್ ಇದ್ದರೂ ದಾರಿ, ಕನ್ನಡ ಮತ್ತು ಹಿಂದಿ ಧ್ವನಿ, ಸಿಗ್ನಲ್ ಇಲ್ಲದೆಯೂ ಕೆಲಸ ಮಾಡುವ ನಕ್ಷೆ.	स्क्रीन बंद होने पर भी रास्ता, कन्नड़ और हिन्दी आवाज़, और बिना सिग्नल के चलने वाले नक्शे।
+Live traffic	ಈಗಿನ ಟ್ರಾಫಿಕ್	अभी का ट्रैफ़िक
+Traffic lights	ಟ್ರಾಫಿಕ್ ಸಿಗ್ನಲ್‌ಗಳು	ट्रैफ़िक सिग्नल
+Slow and closed roads come from HERE, by 25 km square. Your route and position are never sent.	ನಿಧಾನ ಮತ್ತು ಮುಚ್ಚಿದ ರಸ್ತೆಗಳ ಮಾಹಿತಿ HERE ನಿಂದ, 25 ಕಿ.ಮೀ. ಚೌಕದಂತೆ ಬರುತ್ತದೆ. ನಿಮ್ಮ ದಾರಿ ಮತ್ತು ಸ್ಥಳವನ್ನು ಕಳುಹಿಸುವುದಿಲ್ಲ.	धीमी और बंद सड़कों की जानकारी HERE से, 25 किमी के चौकोर हिसाब से आती है। आपका रास्ता और जगह कभी नहीं भेजी जाती।
+HERE’s terms	HERE ನಿಯಮಗಳು	HERE की शर्तें
+Times include live traffic at {0}. Traffic data © HERE.	{0} ಸಮಯದ ಟ್ರಾಫಿಕ್ ಸೇರಿದೆ. ಟ್ರಾಫಿಕ್ ಮಾಹಿತಿ © HERE.	समय में {0} का ट्रैफ़िक शामिल है। ट्रैफ़िक डेटा © HERE.
+Road closed on this way	ಈ ದಾರಿಯಲ್ಲಿ ರಸ್ತೆ ಮುಚ್ಚಿದೆ	इस रास्ते पर सड़क बंद है
+{0} of traffic	ಟ್ರಾಫಿಕ್‌ನಿಂದ {0}	ट्रैफ़िक से {0}
+Clear roads	ರಸ್ತೆ ಖಾಲಿ ಇದೆ	सड़क खाली है
+about {0} s	ಸುಮಾರು {0} ಸೆ.	करीब {0} से.
+Another way saves {0} min	ಬೇರೆ ದಾರಿಯಲ್ಲಿ {0} ನಿಮಿಷ ಉಳಿಯುತ್ತದೆ	दूसरे रास्ते से {0} मिनट बचेंगे
+There’s a way round a closed road	ಮುಚ್ಚಿದ ರಸ್ತೆ ತಪ್ಪಿಸಲು ಬೇರೆ ದಾರಿ ಇದೆ	बंद सड़क से बचने का रास्ता है
+There is a faster way. It saves {0} minutes.	ಇನ್ನೂ ವೇಗದ ದಾರಿ ಇದೆ. {0} ನಿಮಿಷ ಉಳಿಯುತ್ತದೆ.	एक तेज़ रास्ता है। {0} मिनट बचेंगे।
+There is a way round a closed road.	ಮುಚ್ಚಿದ ರಸ್ತೆ ತಪ್ಪಿಸಲು ಬೇರೆ ದಾರಿ ಇದೆ.	बंद सड़क से बचने का रास्ता है।
+Take it	ಆ ದಾರಿ ಹಿಡಿ	वही लें
+That way is out of date now.	ಆ ದಾರಿ ಈಗ ಹಳೆಯದು.	वह रास्ता अब पुराना हो गया।
+Battery saver turns GPS off with the screen. Switch it off for directions with the phone locked.	ಬ್ಯಾಟರಿ ಸೇವರ್ ಪರದೆಯ ಜೊತೆ GPS ಕೂಡ ಆಫ್ ಮಾಡುತ್ತದೆ. ಫೋನ್ ಲಾಕ್ ಇದ್ದಾಗ ದಾರಿ ಬೇಕಿದ್ದರೆ ಅದನ್ನು ಆಫ್ ಮಾಡಿ.	बैटरी सेवर स्क्रीन के साथ GPS भी बंद कर देता है। फ़ोन लॉक रहने पर रास्ता चाहिए तो उसे बंद करें।
+Let directions keep running when the phone is locked?	ಫೋನ್ ಲಾಕ್ ಇದ್ದಾಗಲೂ ದಾರಿ ಹೇಳುತ್ತಿರಲೇ?	फ़ोन लॉक होने पर भी रास्ता बताते रहें?
+Allow	ಅನುಮತಿಸಿ	अनुमति दें
+With the phone locked	ಫೋನ್ ಲಾಕ್ ಇದ್ದಾಗ	फ़ोन लॉक होने पर
+farstone may keep running, so directions carry on.	farstone ಚಾಲನೆಯಲ್ಲಿರಬಹುದು, ಆದ್ದರಿಂದ ದಾರಿ ಮುಂದುವರಿಯುತ್ತದೆ.	farstone चलता रह सकता है, इसलिए रास्ता जारी रहता है।
+Your phone may slow farstone down to save battery, which makes new directions late.	ಬ್ಯಾಟರಿ ಉಳಿಸಲು ಫೋನ್ farstone ಅನ್ನು ನಿಧಾನ ಮಾಡಬಹುದು, ಆಗ ಹೊಸ ದಾರಿ ತಡವಾಗುತ್ತದೆ.	बैटरी बचाने के लिए फ़ोन farstone को धीमा कर सकता है, जिससे नया रास्ता देर से आता है।
+Let farstone keep running	farstone ಚಾಲನೆಯಲ್ಲಿರಲಿ	farstone को चलने दें
+Satellites	ಉಪಗ್ರಹಗಳು	उपग्रह
+NavIC, India	ನಾವಿಕ್, ಭಾರತ	नाविक, भारत
+GPS, United States	GPS, ಅಮೆರಿಕ	GPS, अमेरिका
+GLONASS, Russia	GLONASS, ರಷ್ಯಾ	GLONASS, रूस
+Galileo, Europe	Galileo, ಯುರೋಪ್	Galileo, यूरोप
+BeiDou, China	BeiDou, ಚೀನಾ	BeiDou, चीन
+QZSS, Japan	QZSS, ಜಪಾನ್	QZSS, जापान
+{0} of {1} in use	{1}ರಲ್ಲಿ {0} ಬಳಕೆಯಲ್ಲಿ	{1} में से {0} इस्तेमाल में
+Waiting for the satellites. This needs a clear view of the sky.	ಉಪಗ್ರಹಗಳಿಗಾಗಿ ಕಾಯುತ್ತಿದೆ. ತೆರೆದ ಆಕಾಶ ಬೇಕು.	उपग्रहों का इंतज़ार है। खुला आसमान चाहिए।
+NavIC is helping to find you now, with {0} satellites.	ಈಗ ನಾವಿಕ್‌ನ {0} ಉಪಗ್ರಹಗಳು ನಿಮ್ಮ ಸ್ಥಳ ಹುಡುಕಲು ನೆರವಾಗುತ್ತಿವೆ.	अभी नाविक के {0} उपग्रह आपकी जगह खोजने में मदद कर रहे हैं।
+This phone hears NavIC, but isn’t using it at the moment.	ಈ ಫೋನ್‌ಗೆ ನಾವಿಕ್ ಸಿಗುತ್ತಿದೆ, ಆದರೆ ಈಗ ಬಳಸುತ್ತಿಲ್ಲ.	इस फ़ोन को नाविक मिल रहा है, पर अभी इस्तेमाल नहीं हो रहा।
+This phone can use NavIC. None of its satellites are in view right now.	ಈ ಫೋನ್ ನಾವಿಕ್ ಬಳಸಬಲ್ಲದು. ಈಗ ಅದರ ಉಪಗ್ರಹಗಳು ಕಾಣುತ್ತಿಲ್ಲ.	यह फ़ोन नाविक इस्तेमाल कर सकता है। अभी उसका कोई उपग्रह नहीं दिख रहा।
+This phone isn’t hearing NavIC. It needs a chip that supports it and a clear sky.	ಈ ಫೋನ್‌ಗೆ ನಾವಿಕ್ ಸಿಗುತ್ತಿಲ್ಲ. ಅದಕ್ಕೆ ನಾವಿಕ್ ಇರುವ ಚಿಪ್ ಮತ್ತು ತೆರೆದ ಆಕಾಶ ಬೇಕು.	इस फ़ोन को नाविक नहीं मिल रहा। इसके लिए नाविक वाली चिप और खुला आसमान चाहिए।
+Your phone picks the satellites and mixes them for the best fix. Apps can’t choose.	ಅತ್ಯುತ್ತಮ ಸ್ಥಳಕ್ಕಾಗಿ ಫೋನೇ ಉಪಗ್ರಹಗಳನ್ನು ಆರಿಸಿ ಬೆರೆಸುತ್ತದೆ. ಆ್ಯಪ್‌ಗಳು ಆರಿಸಲಾಗದು.	सबसे सही जगह के लिए फ़ोन ही उपग्रह चुनकर मिलाता है। ऐप नहीं चुन सकते।
+Speed breaker ahead	ಮುಂದೆ ಹಂಪ್ ಇದೆ	आगे स्पीड ब्रेकर है
