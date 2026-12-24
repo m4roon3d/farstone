@@ -7,7 +7,7 @@ android {
         applicationId = "app.farstone"
         minSdk = 26
         targetSdk = 36
-        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt() + (System.getenv("FARSTONE_NEXT") ?: "0").toInt()
         versionName = "1.0.$versionCode"
         buildConfigField("String", "AREAS", "\"https://github.com/m4roon3d/farstone/releases/download/offline-maps/\"")
         buildConfigField("int", "PARKED_MIN", "40")

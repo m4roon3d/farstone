@@ -28,6 +28,10 @@ jobs:
       - name: Build the test app
         env: { FARSTONE_AREAS: 'http://10.0.2.2:8000/' }
         run: cd android && gradle --no-daemon -q assembleDebug && ls -la app/build/outputs/apk/debug
+      - name: Build a newer test app, to update to
+        if: github.event_name != 'push'
+        env: { FARSTONE_AREAS: 'http://10.0.2.2:8000/', FARSTONE_NEXT: '1' }
+        run: cd android/app/build/outputs/apk/debug && mv app-debug.apk "$RUNNER_TEMP/now.apk" && (cd "$GITHUB_WORKSPACE/android" && gradle --no-daemon -q assembleDebug) && mv app-debug.apk next.apk && mv "$RUNNER_TEMP/now.apk" app-debug.apk && ls -la
       - uses: actions/upload-artifact@v4
         with: { name: debug, path: android/app/build/outputs/apk/debug/*.apk, retention-days: 3 }
       - name: Unpack the signing key
@@ -78,4 +82,4 @@ jobs:
           disk-size: 8G
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: node tests/phone.mjs apk/*.apk $([ -d areas ] && echo areas)
+          script: node tests/phone.mjs apk/app-debug.apk $([ -d areas ] && echo areas)

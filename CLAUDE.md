@@ -12,6 +12,10 @@ Name is always lowercase. Plain JavaScript in `src/`, joined by `build.py`; no f
 - `android/` is the Android app: a web view on the site's own address, answered from the app's files and offline areas by `Web.kt`. `0-app.js` maps its `FS` bridge onto the browser's own calls, so the rest of `src/` rarely needs `if (App)`; `3j-packs.js` is the offline screen. No Google libraries
 - `3k-traffic.js`: `Flow` is live traffic along a route from Ola Maps, through the server's `/v1/traffic`; `Lights` is signals and learned waits. Ola's terms: credit "Ola Maps" and the ODbL wherever its data shows, and never feed it into `Learn`
 - `3l-eco.js`: `Eco` saves battery on drives. A real drive is drawn 30 times a second (15 when saving) and not at all while nothing on it moves; `Eco` holds back the map engine's own repaints, so anything new that must show at once during a drive should go through `map.triggerRepaint()`, not a loop. The app slows GPS when the phone sits still, counts satellites only while Settings asks, stops the page 10 s after it goes out of sight with no drive on, and ends a drive that hasn't moved for 40 minutes
+- `3m-limit.js` speed limits, from roads with a `maxspeed` tag that `tools/index.py` keeps in each cell (`l`). Never guess one; where two roads side by side disagree, show nothing
+- `3n-car.js` where I parked. It stays on the phone: never sync, share or send it
+- `3o-hear.js`: `Hear` is voice search (`read()` turns a sentence into a wish), `Quick(k)` opens `#g=home`, `work`, `last`, `car` or `mic`, `Short` fills the icon's long-press menu. The app uses the phone's own speech prompt, so it never asks for the microphone
+- `3p-update.js` and `Updater.kt` install a new release from inside the app. It must come from this repo's releases and match the sha256 GitHub gives for the file; Android asks before installing
 - Use `later()` or `pause()` instead of `setTimeout` for anything a locked drive depends on; they also run on GPS fixes
 - `tools/offline.py` cuts the offline areas; `tests/phone.mjs` drives the app on an emulator in the pull request
 - Must stay open source and non-commercial while it uses Transitous

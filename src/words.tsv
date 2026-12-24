@@ -592,3 +592,29 @@ Never save	ಉಳಿಸಬೇಡಿ	कभी न बचाएँ
 Saving uses a flat map without 3D buildings and moves it less often. The screen uses the most, so for the longest drives lock the phone and follow the voice.	ಉಳಿಸುವಾಗ 3D ಕಟ್ಟಡಗಳಿಲ್ಲದ ಸಮತಟ್ಟಾದ ನಕ್ಷೆ ಇರುತ್ತದೆ ಮತ್ತು ಅದು ಕಡಿಮೆ ಬಾರಿ ಚಲಿಸುತ್ತದೆ. ಪರದೆಯೇ ಹೆಚ್ಚು ಬ್ಯಾಟರಿ ಬಳಸುತ್ತದೆ, ಆದ್ದರಿಂದ ದೂರದ ಪ್ರಯಾಣದಲ್ಲಿ ಫೋನ್ ಲಾಕ್ ಮಾಡಿ ಧ್ವನಿಯನ್ನು ಅನುಸರಿಸಿ.	बचत में 3D इमारतों के बिना सपाट नक्शा रहता है और वह कम बार हिलता है। सबसे ज़्यादा बैटरी स्क्रीन लेती है, इसलिए लंबे सफ़र में फ़ोन लॉक करके आवाज़ सुनते हुए चलें।
 Battery is low, so the map is simpler now.	ಬ್ಯಾಟರಿ ಕಡಿಮೆ ಇದೆ, ಆದ್ದರಿಂದ ನಕ್ಷೆ ಸರಳವಾಗಿದೆ.	बैटरी कम है, इसलिए नक्शा सादा कर दिया है।
 Directions stopped, because the phone hasn’t moved for a long time.	ಫೋನ್ ಬಹಳ ಹೊತ್ತು ಚಲಿಸದ ಕಾರಣ ದಾರಿ ತೋರಿಸುವುದು ನಿಂತಿದೆ.	फ़ोन बहुत देर से हिला नहीं, इसलिए रास्ता बताना बंद हो गया।
+Search by voice	ಧ್ವನಿಯಿಂದ ಹುಡುಕಿ	बोलकर खोजें
+Listening	ಕೇಳುತ್ತಿದೆ	सुन रहा है
+The microphone is blocked. Allow it in your browser’s site settings.	ಮೈಕ್ರೊಫೋನ್ ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ. ಬ್ರೌಸರ್‌ನ ಸೈಟ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅನುಮತಿಸಿ.	माइक्रोफ़ोन बंद है। ब्राउज़र की साइट सेटिंग में अनुमति दें।
+End this drive first.	ಮೊದಲು ಈ ಪ್ರಯಾಣ ಮುಗಿಸಿ.	पहले यह सफ़र ख़त्म करें।
+Add your home address first.	ಮೊದಲು ನಿಮ್ಮ ಮನೆ ವಿಳಾಸ ಸೇರಿಸಿ.	पहले अपने घर का पता जोड़ें।
+Add your work address first.	ಮೊದಲು ನಿಮ್ಮ ಕೆಲಸದ ವಿಳಾಸ ಸೇರಿಸಿ.	पहले अपने काम का पता जोड़ें।
+Where you parked	ನೀವು ನಿಲ್ಲಿಸಿದ ಜಾಗ	जहाँ आपने गाड़ी खड़ी की
+Since {0}	{0} ರಿಂದ	{0} से
+{0} away, since {1}	{0} ದೂರ, {1} ರಿಂದ	{0} दूर, {1} से
+Forget where you parked	ನಿಲ್ಲಿಸಿದ ಜಾಗ ಮರೆತುಬಿಡಿ	गाड़ी की जगह भूल जाएँ
+Remember where I park	ನಾನು ನಿಲ್ಲಿಸಿದ ಜಾಗ ನೆನಪಿಡಿ	मेरी गाड़ी की जगह याद रखें
+Saved when a drive ends. Stays on this phone.	ಪ್ರಯಾಣ ಮುಗಿದಾಗ ಉಳಿಸಲಾಗುತ್ತದೆ. ಈ ಫೋನ್‌ನಲ್ಲೇ ಇರುತ್ತದೆ.	सफ़र ख़त्म होने पर सहेजी जाती है। इसी फ़ोन में रहती है।
+Saved where you parked	ನಿಲ್ಲಿಸಿದ ಜಾಗ ಉಳಿಸಲಾಗಿದೆ	गाड़ी की जगह सहेज ली
+No parking spot saved yet.	ಇನ್ನೂ ಯಾವ ಜಾಗವೂ ಉಳಿಸಿಲ್ಲ.	अभी गाड़ी की कोई जगह सहेजी नहीं है।
+I parked here	ನಾನು ಇಲ್ಲಿ ನಿಲ್ಲಿಸಿದ್ದೇನೆ	मैंने गाड़ी यहाँ खड़ी की है
+Speed limits	ವೇಗದ ಮಿತಿ	गति सीमा
+Speed limit {0}	ವೇಗದ ಮಿತಿ {0}	गति सीमा {0}
+The limit here is {0}	ಇಲ್ಲಿ ವೇಗದ ಮಿತಿ {0}	यहाँ गति सीमा {0} है
+Show and warn	ತೋರಿಸಿ ಮತ್ತು ಎಚ್ಚರಿಸಿ	दिखाएँ और चेताएँ
+Appears only on roads whose limit is recorded on OpenStreetMap, which is few in India. Always follow the signs.	ಓಪನ್‌ಸ್ಟ್ರೀಟ್‌ಮ್ಯಾಪ್‌ನಲ್ಲಿ ಮಿತಿ ದಾಖಲಾದ ರಸ್ತೆಗಳಲ್ಲಿ ಮಾತ್ರ ಕಾಣಿಸುತ್ತದೆ; ಭಾರತದಲ್ಲಿ ಅಂಥವು ಕಡಿಮೆ. ಯಾವಾಗಲೂ ಫಲಕಗಳನ್ನು ಪಾಲಿಸಿ.	केवल उन सड़कों पर दिखती है जिनकी सीमा ओपनस्ट्रीटमैप में दर्ज है; भारत में ऐसी कम हैं। हमेशा सड़क के बोर्ड मानें।
+Version {0} is ready	ಆವೃತ್ತಿ {0} ಸಿದ್ಧವಾಗಿದೆ	संस्करण {0} तैयार है
+Tap to update, {0} MB	ನವೀಕರಿಸಲು ಒತ್ತಿ, {0} MB	अपडेट के लिए दबाएँ, {0} MB
+Downloading, {0} of {1} MB	ಇಳಿಸಲಾಗುತ್ತಿದೆ, {1} MB ಯಲ್ಲಿ {0}	डाउनलोड हो रहा है, {1} MB में से {0}
+Waiting for you to confirm	ನಿಮ್ಮ ಒಪ್ಪಿಗೆಗಾಗಿ ಕಾಯುತ್ತಿದೆ	आपकी मंज़ूरी का इंतज़ार है
+Allow farstone to install updates, then tap again.	ನವೀಕರಣ ಸ್ಥಾಪಿಸಲು farstone ಗೆ ಅನುಮತಿಸಿ, ನಂತರ ಮತ್ತೆ ಒತ್ತಿ.	farstone को अपडेट इंस्टॉल करने की अनुमति दें, फिर दोबारा दबाएँ।
+The update didn’t install. Tap to try again.	ನವೀಕರಣ ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲು ಒತ್ತಿ.	अपडेट नहीं हो पाया। फिर कोशिश के लिए दबाएँ।

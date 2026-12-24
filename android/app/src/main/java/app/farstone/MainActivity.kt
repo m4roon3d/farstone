@@ -5,6 +5,9 @@ import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
+import android.graphics.drawable.Icon
 import android.location.Location
 import android.net.Uri
 import android.os.Build
@@ -17,6 +20,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.provider.CalendarContract
 import android.provider.Settings
+import android.speech.RecognizerIntent
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
@@ -34,6 +38,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import org.json.JSONArray
 import org.json.JSONObject
 
 class MainActivity : ComponentActivity() {
@@ -45,6 +50,13 @@ class MainActivity : ComponentActivity() {
     private val askPlace = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { if (!app.places.start()) js("farstoneNoPlace()") }
     private val askNote = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     private val pick = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { files?.onReceiveValue(it.toTypedArray()); files = null }
+
+    /* the phone's own speech prompt does the listening, so farstone never needs the microphone itself */
+    private var talking = 0
+    private val talk = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r -> val l = r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS); js("farstoneReply($talking,${if (l.isNullOrEmpty()) "null" else JSONObject.quote(JSONArray(l).toString())})") }
+    private fun speech(lang: String, ask: String) = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang).putExtra(RecognizerIntent.EXTRA_PROMPT, ask).putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+    private var update: Pair<String, String>? = null
+    private val mayInstall = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { val u = update; update = null; if (u != null && packageManager.canRequestPackageInstalls()) app.updater.start(u.first, u.second) else app.updater.step = "allow" }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(s: Bundle?) {
@@ -103,6 +115,14 @@ class MainActivity : ComponentActivity() {
         /** free: may run without battery limits. gps: false when battery saver cuts GPS with the screen off. */
         @JavascriptInterface fun power(): String { val p = getSystemService(PowerManager::class.java); return JSONObject().put("free", p.isIgnoringBatteryOptimizations(packageName)).put("low", low(p)).put("gps", !(p.isPowerSaveMode && Build.VERSION.SDK_INT >= 28 && p.locationPowerSaveMode in setOf(PowerManager.LOCATION_MODE_GPS_DISABLED_WHEN_SCREEN_OFF, PowerManager.LOCATION_MODE_ALL_DISABLED_WHEN_SCREEN_OFF, PowerManager.LOCATION_MODE_THROTTLE_REQUESTS_WHEN_SCREEN_OFF))).toString() }
         @SuppressLint("BatteryLife") @JavascriptInterface fun unleash() = runOnUiThread { runCatching { startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))) } }
+        @JavascriptInterface fun hears() = speech("en-IN", "").resolveActivity(packageManager) != null
+        @JavascriptInterface fun hear(id: Int, lang: String, ask: String) = runOnUiThread { talking = id; if (runCatching { talk.launch(speech(lang, ask)) }.isFailure) reply(id, null) }
+        /** [[key, label], …]: what a long press on the app's icon offers. */
+        @JavascriptInterface fun shortcuts(list: String) { runCatching { val a = JSONArray(list); val m = getSystemService(ShortcutManager::class.java); val icon = mapOf("mic" to R.drawable.s_mic, "home" to R.drawable.s_home, "work" to R.drawable.s_work, "last" to R.drawable.s_last)
+            m.dynamicShortcuts = (0 until minOf(a.length(), m.maxShortcutCountPerActivity)).map { i -> val k = a.getJSONArray(i).getString(0); val t = a.getJSONArray(i).getString(1).ifBlank { "farstone" }
+                ShortcutInfo.Builder(this@MainActivity, k).setShortLabel(t.take(25)).setLongLabel(t.take(60)).setRank(i).setIcon(Icon.createWithResource(this@MainActivity, icon[k] ?: R.drawable.s_last)).setIntent(Intent(Intent.ACTION_VIEW, Uri.parse("${Web.HOME}#g=$k"), this@MainActivity, MainActivity::class.java)).build() } }.onFailure { android.util.Log.w("farstone", "shortcuts", it) } }
+        @JavascriptInterface fun updateState() = app.updater.state()
+        @JavascriptInterface fun update(url: String, sha: String) = runOnUiThread { if (packageManager.canRequestPackageInstalls()) app.updater.start(url, sha) else { update = url to sha; if (runCatching { mayInstall.launch(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))) }.isFailure) app.updater.step = "allow" } }
         @JavascriptInterface fun version() = BuildConfig.VERSION_NAME
         @JavascriptInterface fun locate(on: Boolean) = runOnUiThread { wants = on; if (!on) { if (!DriveService.on) app.places.stop() } else if (!app.places.start()) askPlace.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
         @JavascriptInterface fun placeAllowed() = app.places.allowed()
