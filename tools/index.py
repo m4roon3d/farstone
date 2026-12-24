@@ -25,7 +25,7 @@ def kmh(v):
     """A tagged speed limit in km/h, or 0 when it isn't a plain, believable number."""
     m = re.match(r'^(\d{1,3})(?: ?(km/h|kmh|kph|mph))?$', (v or '').strip())
     n = round(int(m[1]) * (1.609 if m[2] == 'mph' else 1)) if m else 0
-    return n if 10 <= n <= 140 else 0
+    return n if 10 <= n <= 140 and (n % 5 == 0 or m[2] == 'mph') else 0  # signs in India come in fives
 def metres(a, b): return math.hypot(b[0] - a[0], (b[1] - a[1]) * math.cos(math.radians(a[0]))) * 111195
 def thin(p, tol=5):
     """The same line with fewer points, never more than tol metres off."""

@@ -8,5 +8,5 @@ const Limit={
   /* called with every update of the drive panel */
   show(n) { const v=S.limit&&S.mode!=='walk'&&S.mode!=='bike'?this.now(n):0, e=$('#limit'), k=Math.round(n.v*3.6), over=v>0&&k>v+Math.max(3,v*.05); if (e.was!==v) { e.was=v; e.hidden=!v; e.textContent=v||''; e.setAttribute('aria-label',v?T$('Speed limit {0}',v):''); }
     $('#speed').classList.toggle('over',over); if (!over||n.sim) { n.ov=0; return; } const t=Date.now(); n.ov||=t; if (t-n.ov<3000||n.ovv===v&&t-n.ovt<12e4) return; n.ovt=t; n.ovv=v; navigator.vibrate?.(60); say(`The limit here is ${v}`,T$('The limit here is {0}',v)); },
-  block() { return `<h2>Speed limits</h2><button class="sw" role="switch" aria-checked="${S.limit}" data-act="limitT"><span>Show and warn<small>Appears only on roads whose limit is recorded on OpenStreetMap, which is few in India. Always follow the signs.</small></span><i></i></button>`; } };
+  block() { return `<h2>Speed limits</h2><button class="sw" role="switch" aria-checked="${S.limit}" data-act="limitT"><span>Show and warn<small>Appears only where OpenStreetMap has the road’s limit: most expressways, but few smaller roads. Always follow the signs.</small></span><i></i></button>`; } };
 MORE.limitT=()=>{ S.limit=!S.limit; store.set('limit',S.limit); const y=body.scrollTop; V.you(); body.scrollTop=y; };
