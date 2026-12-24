@@ -198,7 +198,7 @@ const A={ back:()=>back(), close:()=>{ S.place=null; back(true); }, clear:()=>{ 
   looks:()=>{ if (S.view==='layers') S.from=1; else S.prev=null; S.view==='home'?go('looks','half'):go('looks','half'); }, puck:d=>{ S.puck=d.k; store.set('puck',d.k); const y=body.scrollTop; V.layers(); body.scrollTop=y; },
   locate:()=>{ if (N) { N.follow=true; return locBtn(); } if (S.me) { if (S.follow&&map.getPitch()<10) map.easeTo({ pitch:55, zoom:16.5 }); else toMe(); } else { toast('Finding you'); watch(true); } }, north:()=>map.easeTo({ bearing:0, pitch:0 }), wx:()=>areaP&&openPlace({ ...areaP }) };
 Object.assign(A,MORE); const quickly=k=>{ try { history.replaceState(history.state,'',location.pathname+location.search); } catch {} Quick(k); };
-addEventListener('hashchange',()=>{ const g=location.hash.match(/^#g=(\w+)$/); if (g&&map) return quickly(g[1]); if (/^#[tlpq]=/.test(location.hash)) location.reload(); });
+addEventListener('hashchange',()=>{ const g=location.hash.match(/^#g=(\w+)$/); if (g&&map) return quickly(g[1]); if (/^#[tlpq]=/.test(location.hash)) { try { sessionStorage.setItem('farstone.link',location.hash); } catch {} setTimeout(()=>location.reload(),60); } });
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if (b) { if (!e.target.closest('a')) e.preventDefault(); A[b.dataset.act]?.(b.dataset); } });
 document.addEventListener('change',e=>{ if (e.target.id==='whenT'&&e.target.value) { S.when.t=new Date(e.target.value).getTime(); plan(); } });
 document.addEventListener('visibilitychange',()=>{ if (document.visibilityState==='visible'&&!N&&S.view!=='watch') Sync.now(); });
