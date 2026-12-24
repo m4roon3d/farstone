@@ -8,7 +8,10 @@ import android.content.Intent
 import android.location.Location
 import android.net.Uri
 import android.os.Build
+import android.os.BatteryManager
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -82,16 +85,23 @@ class MainActivity : ComponentActivity() {
     fun js(s: String) { if (s.isEmpty() || !::web.isInitialized) return; runOnUiThread { if (!isDestroyed) web.evaluateJavascript(s, null) } }
     private fun place(l: Location) = js("window.farstonePlace&&farstonePlace(${l.latitude},${l.longitude},${if (l.hasAccuracy()) l.accuracy else 30f},${if (l.hasSpeed()) l.speed.toString() else "null"},${if (l.hasBearing() && l.speed > .6f) l.bearing.toString() else "null"})")
 
-    override fun onStart() { super.onStart(); app.places.hear = ::place; if (wants) app.places.start() }
-    override fun onStop() { super.onStop(); if (!DriveService.on) app.places.stop() }
-    override fun onDestroy() { super.onDestroy(); if (now === this) { now = null; app.places.stop(); DriveService.stop(this); app.voice.hush() }; web.destroy() }
+    /* with the app out of sight and no drive on, the page stops completely. It gets a few seconds first, to finish what it was saving */
+    private val main = Handler(Looper.getMainLooper()); private var resting = false
+    private val rest = Runnable { if (!DriveService.on && !resting) { resting = true; web.onPause(); web.pauseTimers() } }
+    private fun wake() { main.removeCallbacks(rest); if (resting) { resting = false; web.resumeTimers(); web.onResume() } }
+    override fun onStart() { super.onStart(); wake(); app.places.hear = ::place; if (wants) app.places.start() }
+    override fun onStop() { super.onStop(); if (!DriveService.on) app.places.stop(); main.postDelayed(rest, 10_000) }
+    override fun onDestroy() { super.onDestroy(); wake(); if (now === this) { now = null; app.places.stop(); DriveService.stop(this); app.voice.hush() }; web.destroy() }
+
+    /** Battery saver is on, or a fifth or less is left and it isn't charging. */
+    private fun low(p: PowerManager): Boolean { val b = getSystemService(BatteryManager::class.java); return !b.isCharging && (p.isPowerSaveMode || b.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) in 1..20) }
 
     /** What the page can ask the phone to do. Calls arrive on a background thread. */
     inner class Bridge {
         @JavascriptInterface fun edges() = edges
         @JavascriptInterface fun sky() = app.places.heard().toString()
         /** free: may run without battery limits. gps: false when battery saver cuts GPS with the screen off. */
-        @JavascriptInterface fun power(): String { val p = getSystemService(PowerManager::class.java); return JSONObject().put("free", p.isIgnoringBatteryOptimizations(packageName)).put("gps", !(p.isPowerSaveMode && Build.VERSION.SDK_INT >= 28 && p.locationPowerSaveMode in setOf(PowerManager.LOCATION_MODE_GPS_DISABLED_WHEN_SCREEN_OFF, PowerManager.LOCATION_MODE_ALL_DISABLED_WHEN_SCREEN_OFF, PowerManager.LOCATION_MODE_THROTTLE_REQUESTS_WHEN_SCREEN_OFF))).toString() }
+        @JavascriptInterface fun power(): String { val p = getSystemService(PowerManager::class.java); return JSONObject().put("free", p.isIgnoringBatteryOptimizations(packageName)).put("low", low(p)).put("gps", !(p.isPowerSaveMode && Build.VERSION.SDK_INT >= 28 && p.locationPowerSaveMode in setOf(PowerManager.LOCATION_MODE_GPS_DISABLED_WHEN_SCREEN_OFF, PowerManager.LOCATION_MODE_ALL_DISABLED_WHEN_SCREEN_OFF, PowerManager.LOCATION_MODE_THROTTLE_REQUESTS_WHEN_SCREEN_OFF))).toString() }
         @SuppressLint("BatteryLife") @JavascriptInterface fun unleash() = runOnUiThread { runCatching { startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))) } }
         @JavascriptInterface fun version() = BuildConfig.VERSION_NAME
         @JavascriptInterface fun locate(on: Boolean) = runOnUiThread { wants = on; if (!on) { if (!DriveService.on) app.places.stop() } else if (!app.places.start()) askPlace.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
@@ -101,9 +111,9 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun hush() = app.voice.hush()
         @JavascriptInterface fun voices() = runOnUiThread { runCatching { startActivity(Intent("com.android.settings.TTS_SETTINGS")) } }
         @JavascriptInterface fun drive(t: String, s: String, end: String) = runOnUiThread { DriveService.show(this@MainActivity, t, s, end) }
-        @JavascriptInterface fun driveEnd() = runOnUiThread { DriveService.stop(this@MainActivity); if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) app.places.stop() }
+        @JavascriptInterface fun driveEnd() = runOnUiThread { DriveService.stop(this@MainActivity); if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) { app.places.stop(); main.removeCallbacks(rest); main.postDelayed(rest, 10_000) } }
         @JavascriptInterface fun mayNotify() = runOnUiThread { if (Build.VERSION.SDK_INT >= 33) askNote.launch(Manifest.permission.POST_NOTIFICATIONS) }
-        @JavascriptInterface fun awake(on: Boolean) = runOnUiThread { if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+        @JavascriptInterface fun awake(on: Boolean) = runOnUiThread { if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); /* a drive doesn't need a 120 Hz screen */ window.attributes = window.attributes.apply { preferredRefreshRate = if (on) 60f else 0f } }
         @JavascriptInterface fun bars(dark: Boolean) = runOnUiThread { WindowCompat.getInsetsController(window, web).apply { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark } }
         @JavascriptInterface fun share(title: String, url: String) = runOnUiThread { runCatching { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_TEXT, url), title)) } }
         @JavascriptInterface fun copy(t: String) = runOnUiThread { getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("farstone", t)) }

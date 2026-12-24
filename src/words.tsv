@@ -585,3 +585,10 @@ It hears NavIC, but isn’t using it at the moment.	ನಾವಿಕ್ ಸಿಗ
 None of its satellites are reaching the phone right now.	ಅದರ ಯಾವ ಉಪಗ್ರಹವೂ ಈಗ ಫೋನ್‌ಗೆ ಸಿಗುತ್ತಿಲ್ಲ.	उसका कोई उपग्रह अभी फ़ोन को नहीं मिल रहा।
 No satellites are in use right now, from any country. That’s normal indoors. Go outside, wait a minute and look again.	ಈಗ ಯಾವ ದೇಶದ ಉಪಗ್ರಹವೂ ಬಳಕೆಯಲ್ಲಿಲ್ಲ. ಒಳಾಂಗಣದಲ್ಲಿ ಇದು ಸಹಜ. ಹೊರಗೆ ಹೋಗಿ, ಒಂದು ನಿಮಿಷ ಕಾದು ಮತ್ತೆ ನೋಡಿ.	अभी किसी भी देश का उपग्रह इस्तेमाल में नहीं है। घर के अंदर यह सामान्य है। बाहर जाकर एक मिनट रुकें और फिर देखें।
 None in view	ಯಾವುದೂ ಕಾಣುತ್ತಿಲ್ಲ	कोई नहीं दिख रहा
+Battery on drives	ಪ್ರಯಾಣದಲ್ಲಿ ಬ್ಯಾಟರಿ	सफ़र में बैटरी
+Save when low	ಕಡಿಮೆ ಇದ್ದಾಗ ಉಳಿಸಿ	कम होने पर बचाएँ
+Always save	ಯಾವಾಗಲೂ ಉಳಿಸಿ	हमेशा बचाएँ
+Never save	ಉಳಿಸಬೇಡಿ	कभी न बचाएँ
+Saving uses a flat map without 3D buildings and moves it less often. The screen uses the most, so for the longest drives lock the phone and follow the voice.	ಉಳಿಸುವಾಗ 3D ಕಟ್ಟಡಗಳಿಲ್ಲದ ಸಮತಟ್ಟಾದ ನಕ್ಷೆ ಇರುತ್ತದೆ ಮತ್ತು ಅದು ಕಡಿಮೆ ಬಾರಿ ಚಲಿಸುತ್ತದೆ. ಪರದೆಯೇ ಹೆಚ್ಚು ಬ್ಯಾಟರಿ ಬಳಸುತ್ತದೆ, ಆದ್ದರಿಂದ ದೂರದ ಪ್ರಯಾಣದಲ್ಲಿ ಫೋನ್ ಲಾಕ್ ಮಾಡಿ ಧ್ವನಿಯನ್ನು ಅನುಸರಿಸಿ.	बचत में 3D इमारतों के बिना सपाट नक्शा रहता है और वह कम बार हिलता है। सबसे ज़्यादा बैटरी स्क्रीन लेती है, इसलिए लंबे सफ़र में फ़ोन लॉक करके आवाज़ सुनते हुए चलें।
+Battery is low, so the map is simpler now.	ಬ್ಯಾಟರಿ ಕಡಿಮೆ ಇದೆ, ಆದ್ದರಿಂದ ನಕ್ಷೆ ಸರಳವಾಗಿದೆ.	बैटरी कम है, इसलिए नक्शा सादा कर दिया है।
+Directions stopped, because the phone hasn’t moved for a long time.	ಫೋನ್ ಬಹಳ ಹೊತ್ತು ಚಲಿಸದ ಕಾರಣ ದಾರಿ ತೋರಿಸುವುದು ನಿಂತಿದೆ.	फ़ोन बहुत देर से हिला नहीं, इसलिए रास्ता बताना बंद हो गया।

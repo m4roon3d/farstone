@@ -10,6 +10,7 @@ android {
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "1.0.$versionCode"
         buildConfigField("String", "AREAS", "\"https://github.com/m4roon3d/farstone/releases/download/offline-maps/\"")
+        buildConfigField("int", "PARKED_MIN", "40")
     }
     signingConfigs {
         create("release") {
@@ -22,7 +23,7 @@ android {
     }
     buildTypes {
         release { isMinifyEnabled = false; if (System.getenv("ANDROID_KEYSTORE") != null) signingConfig = signingConfigs.getByName("release"); ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") } }
-        debug { applicationIdSuffix = ".debug"; System.getenv("FARSTONE_AREAS")?.let { buildConfigField("String", "AREAS", "\"$it\"") }; ndk { abiFilters += listOf("x86_64", "arm64-v8a") } }
+        debug { applicationIdSuffix = ".debug"; buildConfigField("int", "PARKED_MIN", "2"); System.getenv("FARSTONE_AREAS")?.let { buildConfigField("String", "AREAS", "\"$it\"") }; ndk { abiFilters += listOf("x86_64", "arm64-v8a") } }
     }
     buildFeatures { buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_21; targetCompatibility = JavaVersion.VERSION_21 }
