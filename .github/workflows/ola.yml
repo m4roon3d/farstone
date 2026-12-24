@@ -1,0 +1,12 @@
+name: Try Ola Maps
+on:
+  pull_request:
+    paths: ['tests/ola.mjs', '.github/workflows/ola.yml']
+permissions: { contents: read }
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/ola.mjs
+        env: { OLA_KEY: '${{ secrets.OLA_KEY }}' }
