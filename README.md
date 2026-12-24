@@ -26,6 +26,12 @@ A fast world map for the phone and desktop browser: search, routes, 3D navigatio
 - Live traffic from Ola Maps on your route, in arrival times and while driving, with a faster way offered when one opens up (India only; needs a free Ola Maps key)
 - Traffic lights on the map, with your usual wait at each one learned from your own drives
 - New directions within a few seconds of leaving the route
+- Smooth roads: the app feels bumps on your rides, warns of rough patches and shows a smoother way when there is one. Kept on the phone
+- Stay dry: the best time to leave to miss the rain, and the nearest cover
+- "Take the flyover" or "stay below the flyover", and a warning before narrow lanes in a car
+- DIGIPIN on every place in India, and in search
+- SOS: call 112, or text people you trust where you are
+- Trip history, kept only on the phone
 
 It has no reviews and no live signal countdowns; Bengaluru's signal timings aren't published openly.
 

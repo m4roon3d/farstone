@@ -33,7 +33,7 @@ const G = {
   green:'M12 21v-7M12 14c-4 0-6-2-6-5s3-6 6-6 6 3 6 6-2 5-6 5z',
   civic:'M5 20V6l7-3 7 3v14M4 20h16M9 9h.01M15 9h.01M9 13h.01M15 13h.01M12 20v-3',
   search:'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16 16l5 5', close:'M6 6l12 12M18 6L6 18', back:'M15 5l-7 7 7 7',
-  eye:'M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z', locate:'M12 3v3M12 18v3M3 12h3M18 12h3M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10z', layers:'M12 4l9 5-9 5-9-5zM3 14l9 5 9-5',
+  over:'M3 19h3c5 0 5-9 11-9h4M18 7l3 3-3 3M3 14h2M14 19h7', under:'M3 9h18M7 9v4M17 9v4M3 18h15M15 15l3 3-3 3', narrow:'M9 4v16M15 4v16M2 12h4M4.500 9.500 7 12l-2.500 2.500M22 12h-4M19.500 9.500 17 12l2.500 2.500', rough:'M2 16h3l2-4 3 6 3-9 3 8 2-3 1 2h3', post:'M4 6h16v12H4zM4 7l8 6 8-6', trips:'M5.500 16.500A8 8 0 1 0 4 11M4 5.500V11h5.500M12 8v4.500l3 2', sos:'M12 3l7.500 3v5.500c0 4.600-3 8-7.500 9.500-4.500-1.500-7.500-4.900-7.500-9.500V6zM12 8.500v7M8.500 12h7', eye:'M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z', locate:'M12 3v3M12 18v3M3 12h3M18 12h3M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10z', layers:'M12 4l9 5-9 5-9-5zM3 14l9 5 9-5',
   route:'M6 20a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM18 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6',
   home:'M4 11l8-7 8 7v9h-5v-5H9v5H4z', work:'M4 8h16v11H4zM9 8V5h6v3M4 13h16', star:'M12 4l2.500 5.200 5.500.8-4 4 1 5.700-5-2.800-5 2.800 1-5.700-4-4 5.500-.8z',
   clock:'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM12 8v4l3 2', share:'M12 15V4M8 8l4-4 4 4M5 13v6h14v-6', reach:'M12 11a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM8 8a5.600 5.600 0 0 0 0 8M16 8a5.600 5.600 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14',
@@ -99,6 +99,7 @@ function styleFor(mode, base, opts) {
   L.push({ id:'metroS', type:'circle', source:'metro', minzoom:11, filter:['==',['geometry-type'],'Point'], paint:{ 'circle-radius':['interpolate',['linear'],['zoom'],11,['case',['==',['get','x'],1],4,2.5],15,['case',['==',['get','x'],1],9,7]], 'circle-color':'#fff', 'circle-stroke-color':['case',['==',['get','x'],1],'#1f2152',['get','c']], 'circle-stroke-width':['interpolate',['linear'],['zoom'],11,1.5,15,3.5] } });
   L.push({ id:'routeC', type:'line', source:'route', layout:cap, paint:{ 'line-color':p.routeC, 'line-width':rw(1.5) } }, { id:'route', type:'line', source:'route', layout:cap, paint:{ 'line-color':p.route, 'line-width':rw(1) } });
   L.push({ id:'done', type:'line', source:'done', layout:cap, paint:{ 'line-color':p.done, 'line-width':rw(1.04) } });
+  L.push({ id:'feel', type:'line', source:'feel', minzoom:11, layout:{ 'line-cap':'round' }, paint:{ 'line-color':['match',['get','l'],2,dk?'#ff7a6b':'#c4281c',1,dk?'#ffb454':'#d97700',dk?'#5fd39a':'#1c8f5a'], 'line-width':['interpolate',['linear'],['zoom'],11,2,16,6], 'line-opacity':.85 } });
   L.push({ id:'slow', type:'line', source:'slow', layout:cap, paint:{ 'line-color':['match',['get','l'],3,'#7d1220',2,'#e02a1f','#f08200'], 'line-width':rw(1.02) } });
   L.push({ id:'legC', type:'line', source:'legs', filter:['==',['get','w'],0], layout:cap, paint:{ 'line-color':p.routeC, 'line-width':rw(1.35) } }, { id:'leg', type:'line', source:'legs', filter:['==',['get','w'],0], layout:cap, paint:{ 'line-color':['get','c'], 'line-width':rw(.9) } }, { id:'legW', type:'line', source:'legs', filter:['==',['get','w'],1], layout:cap, paint:{ 'line-color':['get','c'], 'line-width':rw(.55), 'line-dasharray':[.1,1.7] } });
   L.push({ id:'chev', type:'symbol', source:'route', minzoom:13, layout:{ 'symbol-placement':'line', 'symbol-spacing':90, 'icon-image':'chev-'+mode, 'icon-size':['interpolate',['linear'],['zoom'],13,.4,18,.8], 'icon-allow-overlap':true, 'icon-ignore-placement':true, 'icon-padding':0 } });
@@ -144,6 +145,6 @@ function styleFor(mode, base, opts) {
       sat:{ type:'raster', tileSize:256, maxzoom:18, tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], attribution:'Imagery © Esri, Maxar, Earthstar Geographics' },
       dem:{ type:'raster-dem', encoding:'terrarium', tileSize:256, maxzoom:13, tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], attribution:'Terrain: Mapzen, AWS Open Data' },
       dem3:{ type:'raster-dem', encoding:'terrarium', tileSize:256, maxzoom:12, tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'] },
-      reach:e, alts:e, route:{ ...e, tolerance:.2 }, done:e, slow:e, legs:e, manv:e, rule:e, ahead:e, metro:e, reports:e, lights:e, sun:e, hits:e, saved:e },
+      reach:e, alts:e, route:{ ...e, tolerance:.2 }, done:e, feel:e, slow:e, legs:e, manv:e, rule:e, ahead:e, metro:e, reports:e, lights:e, sun:e, hits:e, saved:e },
     layers:L };
 }

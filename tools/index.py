@@ -3,12 +3,12 @@
 usage: python3 tools/index.py OUT_DIR extract.osm.pbf [more.osm.pbf ...] [places.parquet]
 
 Writes, as plain JSON that the site serves as files:
-  cells/Y_X.json   everything named in one quarter-degree square, plus signals, cameras, speed breakers and the roads with a known speed limit
+  cells/Y_X.json   everything named in one quarter-degree square, plus signals, cameras, speed breakers, the roads with a known speed limit, flyovers and narrow lanes
   more/Y_X.json    businesses from Overture that OpenStreetMap lacks, in twentieth-degree squares, or wY_X.json for a quiet quarter-degree one
   names/abc.json   towns, villages, areas and landmarks anywhere, by the first three letters of each word
   index.json       which cells and name files exist, and when the data was made
 """
-import collections, json, math, pathlib, re, sys, time, unicodedata
+import array, collections, json, math, pathlib, re, sys, time, unicodedata
 import osmium
 
 STEP, FINE = 0.25, 0.05
@@ -35,6 +35,16 @@ def thin(p, tol=5):
         x, y = p[i][1] * c - ax, p[i][0] - ay; t = max(0, min(1, (x * bx + y * by) / l)) if l else 0; d = math.hypot(x - t * bx, y - t * by) * 111195
         if d > far: far, k = d, i
     return [p[0], p[-1]] if far <= tol else thin(p[:k + 1], tol)[:-1] + thin(p[k:], tol)
+
+def ahead(p, far):
+    """The point that lies so many metres along a line, and which way the line runs there."""
+    d = 0
+    for a, b in zip(p, p[1:]):
+        m = metres(a, b)
+        if m and d + m >= far or b is p[-1] and m:
+            u = min(1, (far - d) / m); return a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, math.degrees(math.atan2((b[1] - a[1]) * math.cos(math.radians(a[0])), b[0] - a[0]))
+        d += m
+    return None, None, 0
 
 KIND = {'coffee_shop': 'cafe', 'tea_room': 'cafe', 'fast_food_restaurant': 'fast_food', 'food_truck_stand': 'fast_food', 'food_court': 'food_court', 'food_stand': 'fast_food', 'ice_cream_shop': 'ice_cream', 'dessert_shop': 'ice_cream',
         'bank_or_credit_union': 'bank', 'credit_union': 'bank', 'gas_station': 'fuel', 'ev_charging_station': 'charging_station', 'drugstore': 'pharmacy', 'grocery_store': 'grocery', 'supermarket': 'supermarket', 'convenience_store': 'convenience',
@@ -88,7 +98,7 @@ class Reader(osmium.SimpleHandler):
         if not w.tags and not big: return
         pts = [(n.location.lat, n.location.lon) for n in w.nodes if n.location.valid()]
         if not pts: return
-        t = dict(w.tags); self.sink.limits(t, pts)
+        t = dict(w.tags); self.sink.limits(t, pts); self.sink.shape(t, pts)
         if t.get('highway') in ROADS: lat, lon = pts[len(pts) // 2]
         else: lat, lon = (min(p[0] for p in pts) + max(p[0] for p in pts)) / 2, (min(p[1] for p in pts) + max(p[1] for p in pts)) / 2
         if t: self.sink.add('W', w.id, t, lat, lon)
@@ -105,7 +115,7 @@ class Relations(osmium.SimpleHandler):
         if outer: self.ways[outer[0]].append((r.id, t))
 
 class Sink:
-    def __init__(self): self.cells = collections.defaultdict(lambda: {'r': [], 'h': collections.defaultdict(set), 'l': []}); self.km = collections.Counter(); self.names = collections.defaultdict(list); self.seen = set(); self.roads = {}; self.relDone = set(); self.n = 0
+    def __init__(self): self.cells = collections.defaultdict(lambda: {'r': [], 'h': collections.defaultdict(set), 'l': [], 'b': [], 'u': []}); self.over = []; self.beside = []; self.km = collections.Counter(); self.names = collections.defaultdict(list); self.seen = set(); self.roads = {}; self.relDone = set(); self.n = 0
     def cell(self, lat, lon): return math.floor(lat / STEP), math.floor(lon / STEP)
     def hazard(self, h, lat, lon):
         c = self.cell(lat, lon); self.cells[c]['h'][h].add((round((lat - c[0] * STEP) * 1e5), round((lon - c[1] * STEP) * 1e5)))
@@ -131,6 +141,46 @@ class Sink:
                     if len(run) > 1:
                         q = [(round((a - c[0] * STEP) * 1e5), round((o - c[1] * STEP) * 1e5)) for a, o in run]; self.cells[c]['l'] += [[v, d] + [x for p in q for x in p] for d, v in say]
                     run = []
+    def pack(self, c, pts): return [v for a, o in pts for v in (round((a - c[0] * STEP) * 1e5), round((o - c[1] * STEP) * 1e5))]
+    def shape(self, t, pts):
+        """Flyovers, the roads that could run beside one, and lanes too narrow for two cars."""
+        hw = t.get('highway', ''); road = hw.replace('_link', '')
+        if road not in ROADS or len(pts) < 2: return
+        one = t.get('oneway')
+        if one == '-1': pts = pts[::-1]
+        both = 0 if one in ('yes', '1', 'true', '-1') or t.get('junction') == 'roundabout' or road == 'motorway' else 1
+        layer = t.get('layer', '0')
+        if road in MAIN and t.get('bridge') in ('yes', 'viaduct') and layer in ('1', '2', '3', '4'): self.over.append((both, thin(pts, 1.5))); return
+        if (road in MAIN or 'service' in t.get('name', '').lower()) and not t.get('bridge') and not t.get('tunnel'): self.beside.append((both, array.array('f', [v for p in pts for v in p])))
+        w = re.match(r'^(\d+(?:\.\d+)?) ?m?$', t.get('width', '')); w = float(w[1]) if w else 0
+        if road in MAIN - {'tertiary'}: return
+        if 1.5 <= w <= 3.6 or t.get('narrow') == 'yes' or t.get('service') == 'alley' or (not w and t.get('lanes') == '1' and both and road != 'service'):
+            line = thin(pts, 2)
+            for c in {self.cell(*p) for p in line}: self.cells[c]['u'].append([round(w * 10) if 1.5 <= w <= 3.6 else 0] + self.pack(c, line))
+    def flyovers(self):
+        """A bridge counts as a flyover when a road runs beside its first stretch, so there is a choice to make. A bridge over a river has none."""
+        G = lambda la, lo: (int(la * 2000), int(lo * 2000)); ends = collections.defaultdict(list); got = [0] * len(self.over)
+        for i, (both, p) in enumerate(self.over):
+            for q in (p, p[::-1]) if both else (p,):
+                la, lo, h = ahead(q, 70)
+                if la is not None: ends[G(la, lo)].append((la, lo, h, i))
+        for both, a in self.beside:
+            for k in range(0, len(a) - 2, 2):
+                la, lo, lb, lp = a[k], a[k + 1], a[k + 2], a[k + 3]; d = metres((la, lo), (lb, lp))
+                if d < 1: continue
+                h = math.degrees(math.atan2((lp - lo) * math.cos(math.radians(la)), lb - la)); n = int(d / 25) + 1
+                for s in range(n + 1):
+                    y, x = la + (lb - la) * s / n, lo + (lp - lo) * s / n; g = G(y, x)
+                    for dy in (-1, 0, 1):
+                        for dx in (-1, 0, 1):
+                            for fy, fx, fh, i in ends.get((g[0] + dy, g[1] + dx), ()):
+                                if got[i]: continue
+                                t = abs((h - fh + 540) % 360 - 180); t = min(t, 180 - t) if both else t
+                                if t < 30 and 3 < metres((fy, fx), (y, x)) < 45: got[i] = 1
+        for (both, p), ok in zip(self.over, got):
+            for c in {self.cell(*q) for q in p}: self.cells[c]['b'].append([ok, both] + self.pack(c, p))
+        near = [ok for (both, p), ok in zip(self.over, got) if 12.85 < p[0][0] < 13.08 and 77.48 < p[0][1] < 77.75]
+        print(f'raised roads: {len(got):,}, of which flyovers with a road beside them {sum(got):,}; around Bengaluru {len(near)} and {sum(near)}')
     def add(self, typ, oid, t, lat, lon):
         d = describe(t)
         if not d or (typ, oid) in self.seen: return
@@ -213,7 +263,7 @@ class Sink:
             return best[0]
         for (y, x), c in self.cells.items():
             rows = sorted(c['r'], key=lambda r: -r[4]); kinds = sorted({r[1] for r in rows}); ki = {k: i for i, k in enumerate(kinds)}
-            j(out / 'cells' / f'{y}_{x}.json', {'k': kinds, 'n': [r[0] for r in rows], 't': [ki[r[1]] for r in rows], 'a': [r[2] for r in rows], 'o': [r[3] for r in rows], 'w': [r[4] for r in rows], 'i': [r[5] for r in rows], 'x': {i: r[6] for i, r in enumerate(rows) if r[6]}, 'h': {k: [v for p in sorted(s) for v in p] for k, s in c['h'].items()}, **({'l': c['l']} if c['l'] else {})})
+            j(out / 'cells' / f'{y}_{x}.json', {'k': kinds, 'n': [r[0] for r in rows], 't': [ki[r[1]] for r in rows], 'a': [r[2] for r in rows], 'o': [r[3] for r in rows], 'w': [r[4] for r in rows], 'i': [r[5] for r in rows], 'x': {i: r[6] for i, r in enumerate(rows) if r[6]}, 'h': {k: [v for p in sorted(s) for v in p] for k, s in c['h'].items()}, **{k: c[k] for k in 'lbu' if c[k]}})
         for word, rows in self.names.items():
             rows.sort(key=lambda r: -r[4]); j(out / 'names' / f'{word}.json', [[r[0], r[1], r[2], r[3], r[4], r[5], '' if r[1] in ('city', 'state') else near(r[2], r[3], r[0]), r[6]] for r in rows[:6000]])
         j(out / 'index.json', {'made': time.strftime('%Y-%m-%d'), 'places': self.n, 'cells': sorted(f'{y}_{x}' for y, x in self.cells), 'names': sorted(self.names), 'more': {y: sorted(x) for y, x in getattr(self, 'fine', {}).items()}, 'wide': sorted(getattr(self, 'wide', []))})
@@ -222,6 +272,7 @@ def main():
     out = pathlib.Path(sys.argv[1]); sink = Sink()
     for f in [a for a in sys.argv[2:] if not a.endswith('.parquet')]:
         t = time.time(); rel = Relations(); rel.apply_file(f); r = Reader(sink); r.rel = rel.ways; r.apply_file(f, locations=True, idx='flex_mem'); print(f, f'{sink.n:,} places so far', f'{time.time() - t:.0f}s', flush=True)
+    sink.flyovers(); print('narrow lanes:', f"{sum(len(c['u']) for c in sink.cells.values()):,}")
     if not sink.n: sys.exit('No places found; not writing an empty index.')
     for f in [a for a in sys.argv[2:] if a.endswith('.parquet')]: sink.more(f, out)
     for (place, road, k), m in sorted(sink.km.items()):

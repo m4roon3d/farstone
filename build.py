@@ -1,6 +1,6 @@
 import hashlib,json,os,pathlib,re,shutil
 s=pathlib.Path(__file__).parent/'src';r=lambda f:(s/f).read_text()
-js='\n'.join(r(f) for f in ['0-app.js','0-themes.js','1-style.js','2-core.js','2a-lang.js','3-ui.js','3a-local.js','3b-transit.js','3c-learn.js','3d-sync.js','3e-near.js','3f-mine.js','3g-light.js','3h-trip.js','3i-metro.js','3j-packs.js','3k-traffic.js','3l-eco.js','3m-limit.js','3n-car.js','3o-hear.js','3p-update.js','4-map.js'])
+js='\n'.join(r(f) for f in ['0-app.js','0-themes.js','1-style.js','2-core.js','2a-lang.js','3-ui.js','3a-local.js','3b-transit.js','3c-learn.js','3d-sync.js','3e-near.js','3f-mine.js','3g-light.js','3h-trip.js','3i-metro.js','3j-packs.js','3k-traffic.js','3l-eco.js','3m-limit.js','3n-car.js','3o-hear.js','3p-update.js','3q-ways.js','3r-feel.js','3s-dry.js','3t-rides.js','3u-help.js','4-map.js'])
 ML='6.23.1';js=js.replace('__ML__',ML).replace('__MW__',hashlib.sha256((ML+r('map-worker.mjs')).encode()).hexdigest()[:8])
 words=[l.split('\t') for l in r('words.tsv').splitlines() if l.strip() and not l.startswith('#')]
 bad=[w for w in words if len(w)!=3 or any(set(re.findall(r'\{\d\}',w[0]))!=set(re.findall(r'\{\d\}',x)) for x in w[1:])]

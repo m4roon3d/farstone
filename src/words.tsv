@@ -623,3 +623,77 @@ The update didn’t install. Tap to try again.	ನವೀಕರಣ ಆಗಲಿ�
 Appears only where OpenStreetMap has the road’s limit: most expressways, but few smaller roads. Always follow the signs.	ಓಪನ್‌ಸ್ಟ್ರೀಟ್‌ಮ್ಯಾಪ್‌ನಲ್ಲಿ ಮಿತಿ ಇರುವ ರಸ್ತೆಗಳಲ್ಲಿ ಮಾತ್ರ ಕಾಣಿಸುತ್ತದೆ: ಹೆಚ್ಚಿನ ಎಕ್ಸ್‌ಪ್ರೆಸ್‌ವೇಗಳು, ಆದರೆ ಕೆಲವೇ ಸಣ್ಣ ರಸ್ತೆಗಳು. ಯಾವಾಗಲೂ ಫಲಕಗಳನ್ನು ಪಾಲಿಸಿ.	केवल वहीं दिखती है जहाँ ओपनस्ट्रीटमैप में सड़क की सीमा दर्ज है: ज़्यादातर एक्सप्रेसवे, पर कम ही छोटी सड़कें। हमेशा सड़क के बोर्ड मानें।
 Street View	ಸ್ಟ್ರೀಟ್ ವ್ಯೂ	स्ट्रीट व्यू
 Opens Google Maps	Google Maps ತೆರೆಯುತ್ತದೆ	Google Maps खुलेगा
+Take the flyover	ಫ್ಲೈಓವರ್ ಮೇಲೆ ಹೋಗಿ	फ्लाईओवर पर चढ़ें
+Stay below the flyover	ಫ್ಲೈಓವರ್ ಕೆಳಗಿನ ರಸ್ತೆಯಲ್ಲೇ ಹೋಗಿ	फ्लाईओवर के नीचे वाली सड़क पर रहें
+Narrow lane ahead	ಮುಂದೆ ಕಿರಿದಾದ ರಸ್ತೆ ಇದೆ	आगे सँकरी गली है
+Narrow lane ahead, about {0} m wide	ಮುಂದೆ ಸುಮಾರು {0} ಮೀ ಅಗಲದ ಕಿರಿದಾದ ರಸ್ತೆ ಇದೆ	आगे क़रीब {0} मीटर चौड़ी सँकरी गली है
+{0} by flyover	ಫ್ಲೈಓವರ್ ಮೇಲೆ {0}	{0} फ्लाईओवर पर
+{0} of narrow lanes	{0} ಕಿರಿದಾದ ರಸ್ತೆ	{0} सँकरी गलियाँ
+Narrow lanes	ಕಿರಿದಾದ ರಸ್ತೆಗಳು	सँकरी गलियाँ
+Smooth road	ನಯವಾದ ರಸ್ತೆ	समतल सड़क
+{0} of rough road	{0} ಒರಟು ರಸ್ತೆ	{0} ख़राब सड़क
+There’s a smoother way	ಇದಕ್ಕಿಂತ ನಯವಾದ ದಾರಿ ಇದೆ	इससे समतल रास्ता है
+{0} longer, with {1} less rough road	{0} ಹೆಚ್ಚು, ಆದರೆ {1} ಕಡಿಮೆ ಒರಟು ರಸ್ತೆ	{0} ज़्यादा, पर {1} कम ख़राब सड़क
+About as quick, with {0} less rough road	ಸಮಯ ಹೆಚ್ಚುಕಡಿಮೆ ಅಷ್ಟೇ, {0} ಕಡಿಮೆ ಒರಟು ರಸ್ತೆ	समय लगभग उतना ही, {0} कम ख़राब सड़क
+Show	ತೋರಿಸಿ	दिखाएँ
+A smooth ride	ನಯವಾದ ಪ್ರಯಾಣ	आरामदायक सफ़र
+{0} of rough road felt	{0} ಒರಟು ರಸ್ತೆ ಸಿಕ್ಕಿತು	{0} ख़राब सड़क मिली
+Felt over {0}. farstone uses it to find you smoother roads.	{0} ದೂರದಲ್ಲಿ ಅಳೆದದ್ದು. ನಯವಾದ ರಸ್ತೆ ಹುಡುಕಲು farstone ಇದನ್ನು ಬಳಸುತ್ತದೆ.	{0} की दूरी पर मापा गया। farstone इससे समतल रास्ते ढूँढता है।
+Smooth roads	ನಯವಾದ ರಸ್ತೆಗಳು	समतल सड़कें
+Feel the road on my rides	ನನ್ನ ಪ್ರಯಾಣದಲ್ಲಿ ರಸ್ತೆಯ ಸ್ಥಿತಿ ಅಳೆಯಿರಿ	मेरे सफ़र में सड़क की हालत मापें
+Uses the phone’s motion sensor during a drive, in a pocket or on a mount. Stays on this phone.	ಪ್ರಯಾಣದಲ್ಲಿ ಫೋನಿನ ಚಲನೆ ಸೆನ್ಸರ್ ಬಳಸುತ್ತದೆ, ಜೇಬಿನಲ್ಲಿರಲಿ ಅಥವಾ ಮೌಂಟ್‌ನಲ್ಲಿರಲಿ. ಈ ಫೋನಿನಲ್ಲೇ ಇರುತ್ತದೆ.	सफ़र में फ़ोन का मोशन सेंसर इस्तेमाल करता है, जेब में हो या माउंट पर। इसी फ़ोन पर रहता है।
+{0} km of road felt so far. Rough means rougher than the roads you usually ride.	ಇದುವರೆಗೆ {0} ಕಿಮೀ ರಸ್ತೆ ಅಳೆಯಲಾಗಿದೆ. ಒರಟು ಎಂದರೆ ನೀವು ಸಾಮಾನ್ಯವಾಗಿ ಹೋಗುವ ರಸ್ತೆಗಳಿಗಿಂತ ಒರಟು.	अब तक {0} किमी सड़क मापी गई। ख़राब यानी आपकी रोज़ की सड़कों से ज़्यादा ख़राब।
+Nothing felt yet. It starts with your next drive.	ಇನ್ನೂ ಏನೂ ಅಳೆದಿಲ್ಲ. ಮುಂದಿನ ಪ್ರಯಾಣದಿಂದ ಶುರುವಾಗುತ್ತದೆ.	अभी कुछ नहीं मापा गया। अगले सफ़र से शुरू होगा।
+Forget road surfaces	ರಸ್ತೆ ಸ್ಥಿತಿ ಮಾಹಿತಿ ಅಳಿಸಿ	सड़कों की हालत भूल जाएँ
+Road surfaces forgotten	ರಸ್ತೆ ಸ್ಥಿತಿ ಮಾಹಿತಿ ಅಳಿಸಲಾಗಿದೆ	सड़कों की हालत मिटा दी गई
+Rough patch	ಒರಟು ರಸ್ತೆ	ख़राब सड़क
+Road surface	ರಸ್ತೆಯ ಸ್ಥಿತಿ	सड़क की हालत
+Green is smooth, orange and red are rough, from your own rides	ಹಸಿರು ನಯ, ಕಿತ್ತಳೆ ಮತ್ತು ಕೆಂಪು ಒರಟು, ನಿಮ್ಮ ಪ್ರಯಾಣಗಳಿಂದ	हरा समतल है, नारंगी और लाल ख़राब, आपके अपने सफ़र से
+Leave before {0} to stay dry	ನೆನೆಯದಿರಲು {0} ಒಳಗೆ ಹೊರಡಿ	भीगने से बचने के लिए {0} से पहले निकलें
+Leave now to stay dry	ನೆನೆಯದಿರಲು ಈಗಲೇ ಹೊರಡಿ	भीगने से बचने के लिए अभी निकलें
+Rain is forecast on the way soon after.	ಆಮೇಲೆ ದಾರಿಯಲ್ಲಿ ಮಳೆ ಬರುವ ಮುನ್ಸೂಚನೆ ಇದೆ.	उसके बाद रास्ते में बारिश का अनुमान है।
+Leave at {0} to miss most of the rain	ಹೆಚ್ಚಿನ ಮಳೆ ತಪ್ಪಿಸಲು {0} ಕ್ಕೆ ಹೊರಡಿ	ज़्यादातर बारिश से बचने के लिए {0} पर निकलें
+Leave at {0} to stay dry	ನೆನೆಯದಿರಲು {0} ಕ್ಕೆ ಹೊರಡಿ	भीगने से बचने के लिए {0} पर निकलें
+Leaving now means about {0} in the rain.	ಈಗ ಹೊರಟರೆ ಸುಮಾರು {0} ಮಳೆಯಲ್ಲಿ ಹೋಗಬೇಕು.	अभी निकले तो क़रीब {0} बारिश में रहेंगे।
+About {0} of rain on the way	ದಾರಿಯಲ್ಲಿ ಸುಮಾರು {0} ಮಳೆ	रास्ते में क़रीब {0} बारिश
+No drier time in the next two hours.	ಮುಂದಿನ ಎರಡು ಗಂಟೆಗಳಲ್ಲಿ ಮಳೆ ಕಡಿಮೆಯಾಗುವ ಸಮಯವಿಲ್ಲ.	अगले दो घंटों में इससे सूखा समय नहीं है।
+This is a forecast, and short showers can surprise it.	ಇದು ಮುನ್ಸೂಚನೆ ಮಾತ್ರ, ಸಣ್ಣ ಮಳೆ ಇದಕ್ಕೆ ಗೊತ್ತಾಗದೆ ಬರಬಹುದು.	यह सिर्फ़ अनुमान है, छोटी बौछारें इससे छूट सकती हैं।
+Nearest cover	ಹತ್ತಿರದ ಆಸರೆ	पास की छत
+Cover from rain	ಮಳೆಯಿಂದ ಆಸರೆ	बारिश से बचने की जगह
+Rain is likely in about {0} minutes	ಸುಮಾರು {0} ನಿಮಿಷದಲ್ಲಿ ಮಳೆ ಬರಬಹುದು	क़रीब {0} मिनट में बारिश हो सकती है
+Trips	ಪ್ರಯಾಣಗಳು	सफ़र
+Your trips	ನಿಮ್ಮ ಪ್ರಯಾಣಗಳು	आपके सफ़र
+Kept only on this phone	ಈ ಫೋನಿನಲ್ಲಿ ಮಾತ್ರ ಇರುತ್ತದೆ	सिर्फ़ इसी फ़ोन पर रहता है
+this month	ಈ ತಿಂಗಳು	इस महीने
+covered	ದೂರ	दूरी
+on the road	ಸಮಯ	समय
+Delete all trips	ಎಲ್ಲಾ ಪ್ರಯಾಣಗಳನ್ನು ಅಳಿಸಿ	सभी सफ़र मिटाएँ
+Your trips show here after your next drive.	ಮುಂದಿನ ಪ್ರಯಾಣದ ನಂತರ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.	अगले सफ़र के बाद यहाँ दिखेंगे।
+Trip history is off. You can turn it on in Settings.	ಪ್ರಯಾಣ ಇತಿಹಾಸ ಆಫ್ ಆಗಿದೆ. ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಆನ್ ಮಾಡಬಹುದು.	सफ़र का इतिहास बंद है। सेटिंग्स में चालू कर सकते हैं।
+km/h at most	ಗರಿಷ್ಠ ಕಿಮೀ/ಗಂ	किमी/घं अधिकतम
+Go there again	ಮತ್ತೆ ಅಲ್ಲಿಗೆ ಹೋಗಿ	वहाँ फिर जाएँ
+Delete this trip	ಈ ಪ್ರಯಾಣ ಅಳಿಸಿ	यह सफ़र मिटाएँ
+Trip deleted	ಪ್ರಯಾಣ ಅಳಿಸಲಾಗಿದೆ	सफ़र मिटाया गया
+This can’t be undone. Tap again to delete every trip.	ಇದನ್ನು ಹಿಂತಿರುಗಿಸಲಾಗದು. ಎಲ್ಲವನ್ನೂ ಅಳಿಸಲು ಮತ್ತೆ ಒತ್ತಿ.	इसे वापस नहीं लाया जा सकता। सब मिटाने के लिए फिर दबाएँ।
+All trips deleted	ಎಲ್ಲಾ ಪ್ರಯಾಣಗಳನ್ನು ಅಳಿಸಲಾಗಿದೆ	सभी सफ़र मिटाए गए
+End of that trip	ಆ ಪ್ರಯಾಣದ ಕೊನೆ	उस सफ़र का अंत
+Trip history	ಪ್ರಯಾಣ ಇತಿಹಾಸ	सफ़र का इतिहास
+Keep my trips	ನನ್ನ ಪ್ರಯಾಣಗಳನ್ನು ಉಳಿಸಿ	मेरे सफ़र सहेजें
+Where you went, and when. Stays on this phone, and isn’t synced.	ಎಲ್ಲಿಗೆ, ಯಾವಾಗ ಹೋದಿರಿ ಎಂಬುದು. ಈ ಫೋನಿನಲ್ಲೇ ಇರುತ್ತದೆ, ಸಿಂಕ್ ಆಗುವುದಿಲ್ಲ.	आप कहाँ और कब गए। इसी फ़ोन पर रहता है, सिंक नहीं होता।
+DIGIPIN copied	DIGIPIN ನಕಲಿಸಲಾಗಿದೆ	DIGIPIN कॉपी हुआ
+112 reaches police, ambulance and fire anywhere in India	112 ಭಾರತದ ಎಲ್ಲಿಂದಲಾದರೂ ಪೊಲೀಸ್, ಆಂಬ್ಯುಲೆನ್ಸ್ ಮತ್ತು ಅಗ್ನಿಶಾಮಕ ದಳಕ್ಕೆ ತಲುಪುತ್ತದೆ	112 से भारत में कहीं भी पुलिस, एम्बुलेंस और दमकल मिलती है
+Call 112	112 ಗೆ ಕರೆ ಮಾಡಿ	112 पर कॉल करें
+Text {0}	{0} ಗೆ SMS ಕಳುಹಿಸಿ	{0} को SMS भेजें
+You are here	ನೀವು ಇಲ್ಲಿದ್ದೀರಿ	आप यहाँ हैं
+Send my location another way	ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಸ್ಥಳ ಕಳುಹಿಸಿ	किसी और तरीके से लोकेशन भेजें
+Finding where you are. You can call without waiting.	ನೀವಿರುವ ಸ್ಥಳ ಹುಡುಕುತ್ತಿದೆ. ಕಾಯದೆ ಕರೆ ಮಾಡಬಹುದು.	आपकी जगह ढूँढ रहे हैं। बिना रुके कॉल कर सकते हैं।
+Nearest help	ಹತ್ತಿರದ ಸಹಾಯ	सबसे पास की मदद
+People to text	SMS ಕಳುಹಿಸಬೇಕಾದವರು	जिन्हें SMS भेजना है
+Name	ಹೆಸರು	नाम
+Phone number	ಫೋನ್ ನಂಬರ್	फ़ोन नंबर
+Remove	ತೆಗೆದುಹಾಕಿ	हटाएँ
+These numbers stay on this phone. The text opens ready to send, so you still press send yourself, and normal charges apply.	ಈ ನಂಬರ್‌ಗಳು ಈ ಫೋನಿನಲ್ಲೇ ಇರುತ್ತವೆ. SMS ಸಿದ್ಧವಾಗಿ ತೆರೆಯುತ್ತದೆ, ಕಳುಹಿಸು ಒತ್ತುವುದು ನೀವೇ. ಸಾಮಾನ್ಯ ಶುಲ್ಕ ಅನ್ವಯಿಸುತ್ತದೆ.	ये नंबर इसी फ़ोन पर रहते हैं। SMS तैयार खुलता है, भेजें आपको ही दबाना है। सामान्य शुल्क लगेगा।
+I need help. Please call me or come here.	ನನಗೆ ಸಹಾಯ ಬೇಕು. ದಯವಿಟ್ಟು ಕರೆ ಮಾಡಿ ಅಥವಾ ಇಲ್ಲಿಗೆ ಬನ್ನಿ.	मुझे मदद चाहिए। कृपया कॉल करें या यहाँ आएँ।
+Enter a phone number.	ಫೋನ್ ನಂಬರ್ ಬರೆಯಿರಿ.	फ़ोन नंबर लिखें।
+Copied. Paste it into any message.	ನಕಲಿಸಲಾಗಿದೆ. ಯಾವುದೇ ಸಂದೇಶದಲ್ಲಿ ಅಂಟಿಸಿ.	कॉपी हुआ। किसी भी संदेश में चिपकाएँ।
+Weather is from	ಹವಾಮಾನ ಮಾಹಿತಿ	मौसम की जानकारी
