@@ -1,0 +1,14 @@
+// Plans real drives in Bengaluru with real traffic: the built page, the real server code, the real services.
+import { chromium } from 'playwright'; import { Miniflare } from 'miniflare'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+// usage: npm i playwright miniflare@4.20260730.0; FARSTONE_API=http://localhost:8790 python3 build.py; OLA_KEY=… node tests/ola.mjs
+if (!process.env.OLA_KEY) { console.log('No OLA_KEY secret'); process.exit(1); }
+const mf=new Miniflare({ modules:true, scriptPath:'server/worker.js', compatibilityDate:'2026-08-01', port:8790, bindings:{ OLA_KEY:process.env.OLA_KEY.trim(), ORIGINS:'http://localhost:8123' }, durableObjects:{ BOX:{ className:'Box', useSQLite:true }, SPEEDS:{ className:'Speeds', useSQLite:true }, AREA:{ className:'Area', useSQLite:true } } }); await mf.ready;
+const T={ '.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.json':'application/json' };
+http.createServer((q,r)=>{ const f=path.join('site',decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/,'/index.html')); if (!fs.existsSync(f)||fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200,{ 'content-type':T[path.extname(f)]||'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(8123);
+const b=await chromium.launch({ args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] });
+const from=[12.9352,77.6245], to=[['Majestic',12.9767,77.5713],['Whitefield',12.9698,77.7500],['Rameshwaram Cafe',12.9784,77.6408]]; let n=0;
+for (const [name,la,lo] of to) { const c=await b.newContext({ viewport:{ width:412, height:880 }, deviceScaleFactor:1, geolocation:{ latitude:from[0], longitude:from[1], accuracy:8 }, permissions:['geolocation'], timezoneId:'Asia/Kolkata' }), g=await c.newPage(), E=[], calls=[]; g.on('pageerror',e=>E.push(e.message)); g.on('response',async r=>{ if (/v1\/traffic|\/route/.test(r.url())) calls.push([r.url().replace(/^https?:\/\//,'').split('?')[0].slice(0,50),r.status(),Math.round(r.request().timing().responseEnd)]); });
+  await g.goto(`http://localhost:8123/#p=${la},${lo},${encodeURIComponent(name)}`); await g.waitForTimeout(7000); await g.click('[data-act=dir]'); await g.waitForSelector('[data-act=start]',{ timeout:30000 }).catch(()=>{}); await g.waitForTimeout(9000);
+  console.log(`\n== ${name}\n${(await g.innerText('#body')).replace(/\s+/g,' ').slice(0,700)}\ncalls ${JSON.stringify(calls)}\ncredit ${(await g.innerText('.maplibregl-ctrl-attrib').catch(()=>'-')).replace(/\s+/g,' ')}\nerrors ${JSON.stringify(E.slice(0,3))}`);
+  const s=(await g.screenshot({ type:'jpeg', quality:60 })).toString('base64'); n++; for (let i=0;i<s.length;i+=6000) console.log(`@@${n}-${name.replace(/ /g,'')}@@${s.slice(i,i+6000)}`); await c.close(); }
+await b.close(); await mf.dispose(); process.exit(0);

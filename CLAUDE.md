@@ -8,8 +8,10 @@ Name is always lowercase. Plain JavaScript in `src/`, joined by `build.py`; no f
 - `2a-lang.js` and `words.tsv` (English, Kannada, Hindi). Write new text in English in the views, then add a line to `words.tsv`. Put names and people's text in `bdi()` or `who()` so they are never translated; use `T$('… {0}')` for sentences with values. Directions are written per language in `TURN`
 - `3i-metro.js` plans Namma Metro on the phone from `metro.json`, packed by `tools/metro.py`
 - `map-worker.mjs` starts the map engine's worker and keeps joined Kannada letters together. The engine version is `ML` in `build.py`
-- `server/worker.js` Cloudflare Worker; test with `server/test.mjs`. It must never receive readable saved places, notes, lists or trips. The only readable places it holds are road reports and listing fixes that someone chose to make public, and readers ask by 25 km square
+- `server/worker.js` Cloudflare Worker; test with `server/test.mjs`. It must never receive readable saved places, notes, lists or trips. The only readable places it holds are road reports and listing fixes that someone chose to make public, and readers ask by 25 km square. The one exception on trips is `/v1/traffic`: it sees a drive's start, end and a few points, hands them to Ola Maps, and must never store or log them
 - `android/` is the Android app: a web view on the site's own address, answered from the app's files and offline areas by `Web.kt`. `0-app.js` maps its `FS` bridge onto the browser's own calls, so the rest of `src/` rarely needs `if (App)`; `3j-packs.js` is the offline screen. No Google libraries
+- `3k-traffic.js`: `Flow` is live traffic along a route from Ola Maps, through the server's `/v1/traffic`; `Lights` is signals and learned waits. Ola's terms: credit "Ola Maps" and the ODbL wherever its data shows, and never feed it into `Learn`
+- Use `later()` or `pause()` instead of `setTimeout` for anything a locked drive depends on; they also run on GPS fixes
 - `tools/offline.py` cuts the offline areas; `tests/phone.mjs` drives the app on an emulator in the pull request
 - Must stay open source and non-commercial while it uses Transitous
 - Original design only: no other map product's artwork, names or layout

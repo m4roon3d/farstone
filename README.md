@@ -23,7 +23,11 @@ A fast world map for the phone and desktop browser: search, routes, 3D navigatio
 - Listings can be marked closed or wrong, and go for everyone once two people agree
 - Sync between devices with a private code, and live trip links. Both are encrypted on the device
 
-It has no live traffic or reviews.
+- Live traffic from Ola Maps on your route, in arrival times and while driving, with a faster way offered when one opens up (India only; needs a free Ola Maps key)
+- Traffic lights on the map, with your usual wait at each one learned from your own drives
+- New directions within a few seconds of leaving the route
+
+It has no reviews and no live signal countdowns; Bengaluru's signal timings aren't published openly.
 
 ## Build
     python3 build.py    # writes site/
@@ -41,6 +45,9 @@ No packages to install. Source is in `src/`; `build.py` joins it into one page.
 
 ## Server
 `server/` is a small Cloudflare Worker for sync, trip links and shared speeds. The deploy workflow publishes it when the repo has a `CLOUDFLARE_API_TOKEN` secret (Workers Scripts: Edit). Without it the app hides those features.
+
+### Live traffic
+Add a repository secret called `OLA_KEY` with an API key from a free [Ola Maps](https://maps.olakrutrim.com) account, then run the Deploy site workflow. For a drive in India, the phone sends its start, end and a few points between to farstone's server, which passes them to Ola Maps, stores and logs nothing, and stops at 90,000 requests a month, inside Ola's free 100,000. People can turn it off under Map. Without the key the app hides traffic.
 
 ## Data and services
 Map tiles: OpenFreeMap, OpenMapTiles, OpenStreetMap contributors (ODbL). Search: Photon, Nominatim. Routing: FOSSGIS Valhalla and OSRM. Places: Overpass. Timetables: Transitous and its sources; open-source, non-commercial use only. Namma Metro: [bmrcl-gtfs](https://github.com/Vonter/bmrcl-gtfs) (ODbL), from BMRCL's published timings and OpenStreetMap; a few end-to-end trains it drops are restored from those timings. Weather: Open-Meteo, MET Norway. Imagery: Esri. Terrain: Mapzen on AWS. Descriptions: Wikipedia. Map engine: MapLibre GL JS.

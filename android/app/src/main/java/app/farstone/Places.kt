@@ -4,12 +4,16 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
+import android.location.GnssStatus
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
 import android.os.Looper
+import org.json.JSONArray
+import org.json.JSONObject
 
 /** Where the phone is. Runs while the app is open, and on through a drive when the screen is off. */
 class Places(private val c: Context) : LocationListener {
@@ -25,10 +29,15 @@ class Places(private val c: Context) : LocationListener {
         val have = m.allProviders; val use = buildList { if (Build.VERSION.SDK_INT >= 31 && LocationManager.FUSED_PROVIDER in have) add(LocationManager.FUSED_PROVIDER); if (LocationManager.GPS_PROVIDER in have) add(LocationManager.GPS_PROVIDER); if (isEmpty() || size == 1 && this[0] == LocationManager.GPS_PROVIDER) if (LocationManager.NETWORK_PROVIDER in have) add(LocationManager.NETWORK_PROVIDER) }
         var any = false
         for (p in use) runCatching { m.requestLocationUpdates(p, 1000L, 0f, this, Looper.getMainLooper()); any = true }
+        if (any) runCatching { m.registerGnssStatusCallback(heard, Handler(Looper.getMainLooper())) }
         on = any; use.mapNotNull { runCatching { m.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }?.let { if (System.currentTimeMillis() - it.time < 120_000) hear?.invoke(it) }
         return any
     }
-    fun stop() { if (on) { m.removeUpdates(this); on = false } }
+    fun stop() { if (on) { m.removeUpdates(this); m.unregisterGnssStatusCallback(heard); on = false } }
+    /** Satellites by system, as [used, in view]. The phone's chip decides which to use; NavIC joins in by itself where the chip has it. */
+    @Volatile private var sky: Map<Int, IntArray> = emptyMap(); @Volatile private var skyAt = 0L
+    private val heard = object : GnssStatus.Callback() { override fun onSatelliteStatusChanged(s: GnssStatus) { val n = HashMap<Int, IntArray>(); for (i in 0 until s.satelliteCount) { if (s.getCn0DbHz(i) <= 0f) continue; val a = n.getOrPut(s.getConstellationType(i)) { IntArray(2) }; a[1]++; if (s.usedInFix(i)) a[0]++ }; sky = n; skyAt = System.currentTimeMillis() } }
+    fun heard(): JSONObject { val o = JSONObject().put("at", if (System.currentTimeMillis() - skyAt < 30_000) 1 else -1); for ((k, t) in listOf("gps" to 1, "glonass" to 3, "qzss" to 4, "beidou" to 5, "galileo" to 6, "navic" to 7)) sky[t]?.let { o.put(k, JSONArray(it.toList())) }; return o }
     override fun onLocationChanged(l: Location) {
         // satellites are better than guesses from masts, for as long as they keep coming
         val now = System.currentTimeMillis(); val sat = l.provider == LocationManager.GPS_PROVIDER
