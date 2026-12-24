@@ -1,5 +1,6 @@
 // Plans real drives in Bengaluru with real traffic: the built page, the real server code, the real services.
 import { chromium } from 'playwright'; import { Miniflare } from 'miniflare'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+// usage: npm i playwright miniflare@4.20260730.0; FARSTONE_API=http://localhost:8790 python3 build.py; OLA_KEY=… node tests/ola.mjs
 if (!process.env.OLA_KEY) { console.log('No OLA_KEY secret'); process.exit(1); }
 const mf=new Miniflare({ modules:true, scriptPath:'server/worker.js', compatibilityDate:'2026-08-01', port:8790, bindings:{ OLA_KEY:process.env.OLA_KEY.trim(), ORIGINS:'http://localhost:8123' }, durableObjects:{ BOX:{ className:'Box', useSQLite:true }, SPEEDS:{ className:'Speeds', useSQLite:true }, AREA:{ className:'Area', useSQLite:true } } }); await mf.ready;
 const T={ '.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.json':'application/json' };
