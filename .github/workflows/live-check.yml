@@ -9,6 +9,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm i --no-save playwright && npx playwright install --with-deps chromium
-      - run: node tests/live.mjs
+      - run: python3 build.py
+        env: { FARSTONE_API: 'https://farstone-api.ramanan-srinivasan.workers.dev' }
+      - run: LOCAL=site node tests/live.mjs
+      - run: LOCAL=site POOR=1 node tests/live.mjs
       - if: always()
-        run: for f in live-*.png; do convert "$f" -resize 45% -quality 60 /tmp/s.jpg && base64 -w 3000 /tmp/s.jpg | sed "s|^|@@${f%.png}@@|"; done
+        run: sudo apt-get -qq install -y imagemagick >/dev/null; for f in live-*.png; do convert "$f" -resize 45% -quality 60 /tmp/s.jpg && base64 -w 3000 /tmp/s.jpg | sed "s|^|@@${f%.png}@@|"; done
