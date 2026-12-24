@@ -1,0 +1,12 @@
+name: Street photo check (temporary)
+on: { push: { branches: [street-check] } }
+permissions: { contents: read }
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/sv.mjs
+        env: { OLA_KEY: "${{ secrets.OLA_KEY }}" }
+      - run: tar cz -C out . | openssl smime -encrypt -binary -aes256 -outform DER tests/sv-cert.pem | base64 -w 3000 | sed 's/^/@@SV@@/'
+        shell: bash
