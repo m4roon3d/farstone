@@ -4,8 +4,8 @@ usage: python3 android/bundle.py        after python3 build.py
 """
 import hashlib, io, json, pathlib, re, shutil, tarfile, urllib.request
 root = pathlib.Path(__file__).parent.parent; site = root / 'site'; out = root / 'android/app/src/main/assets'
-NPM = {'maplibre-gl': re.search(r"ML='([\d.]+)'", (root / 'build.py').read_text())[1], '@fontsource/overpass': '5.3.1', '@fontsource/anek-kannada': '5.3.1', '@fontsource/anek-devanagari': '5.3.1'}
-GLYPHS = [(f, r) for f in ('Noto Sans Regular', 'Noto Sans Bold', 'Noto Sans Italic') for r in ('0-255', '256-511', '512-767', '7680-7935', '8192-8447', '2304-2559', '3200-3455', '3072-3327')]
+NPM = {'maplibre-gl': re.search(r"ML='([\d.]+)'", (root / 'build.py').read_text())[1], '@fontsource-variable/google-sans': '5.3.5'}
+GLYPHS = [(f, r) for f in ('Noto Sans Regular', 'Noto Sans Italic') for r in ('512-767', '2304-2559', '3200-3455', '3072-3327')]
 
 def get(url):
     with urllib.request.urlopen(urllib.request.Request(url, headers={'user-agent': 'farstone-build'}), timeout=60) as r: return r.read()
@@ -21,15 +21,14 @@ def main():
     for f in ('index.html', 'search.js', 'map-worker.mjs', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'data/metro.json'): put('site/' + f, (site / f).read_bytes())
     t = package('maplibre-gl', NPM['maplibre-gl'])
     for f in ('maplibre-gl.mjs', 'maplibre-gl-shared.mjs', 'maplibre-gl-worker.mjs', 'maplibre-gl.css'): put('engine/' + f, t.extractfile('package/dist/' + f).read())
-    for pkg, family, subsets in (('overpass', 'Overpass', ('latin', 'latin-ext')), ('anek-kannada', 'Anek Kannada', ('kannada',)), ('anek-devanagari', 'Anek Devanagari', ('devanagari',))):
-        t = package('@fontsource/' + pkg, NPM['@fontsource/' + pkg]); css = ''
-        for w in (500, 700, 800):
-            c = t.extractfile(f'package/{w}.css').read().decode()
-            for sub in subsets:
-                n = f'{pkg}-{sub}-{w}-normal.woff2'; put('type/' + n, t.extractfile('package/files/' + n).read())
-                rng = re.search(re.escape(n) + r'.*?unicode-range:\s*([^;]+);', c, re.S)
-                css += f"@font-face{{font-family:'{family}';font-weight:{w};font-display:block;src:url(https://fonts.gstatic.com/{n}) format('woff2');{'unicode-range:' + rng[1] if rng else ''}}}\n"
-        put(f'type/{pkg}.css', css.encode())
+    # Google Sans, one file per script with every weight in it (SIL Open Font License)
+    pkg = '@fontsource-variable/google-sans'; t = package(pkg, NPM[pkg]); c = t.extractfile('package/opsz.css').read().decode(); css = ''
+    for sub in ('latin', 'latin-ext', 'kannada', 'devanagari'):
+        n = f'google-sans-{sub}-opsz-normal.woff2'; put('type/' + n, t.extractfile('package/files/' + n).read())
+        rng = re.search(re.escape(n) + r'.*?unicode-range:\s*([^;]+);', c, re.S)[1]
+        css += f"@font-face{{font-family:'Google Sans';font-weight:400 700;font-display:block;src:url(https://fonts.gstatic.com/{n}) format('woff2');unicode-range:{rng}}}\n"
+    put('type/google-sans.css', css.encode()); put('type/LICENSE.txt', t.extractfile('package/LICENSE').read())
+    for p in sorted(p for p in (site / 'lettering').rglob('*') if p.is_file()): put('site/' + str(p.relative_to(site)), p.read_bytes())
     n = 0
     for f, r in GLYPHS:
         try: put(f'fonts/{f}/{r}.pbf', get(f'https://tiles.openfreemap.org/fonts/{f.replace(" ", "%20")}/{r}.pbf')); n += 1

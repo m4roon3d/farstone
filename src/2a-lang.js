@@ -12,7 +12,7 @@ const tr=(()=>{ if (LANG==='en') return s=>s; const col=LANG==='kn'?1:2, M=new M
   return s=>{ if (!/[A-Za-z]{2}/.test(s)) return s; let r=C.get(s); if (r!==undefined) return r; r=one(s); if (r===null&&s.includes(', ')) { const p=s.split(', '), q=p.map(x=>one(x)); if (q.some(x=>x!==null)) r=q.map((x,i)=>x??p[i]).join(', '); } if (r===null) { window.MISS?.add(s); r=s; } if (C.size>3000) C.clear(); C.set(s,r); return r; }; })();
 /* a sentence with names or other markup in it: T$('{0} leaves {1}', …) */
 const T$=(s,...a)=>(LANG==='en'?s:tr(s)).replace(/\{(\d)\}/g,(_,k)=>a[k]??'');
-if (LANG!=='en') { const f=LANG==='kn'?'Anek+Kannada':'Anek+Devanagari', l=document.createElement('link'); l.rel='stylesheet'; l.href=`https://fonts.googleapis.com/css2?family=${f}:wght@500;700;800&display=swap`; document.head.append(l);
+if (LANG!=='en') {
   const AT=['aria-label','placeholder'], put=n=>{ if (n.nodeType===3) { const p=n.parentElement; if (!p||p.closest('bdi,script,style,textarea,.maplibregl-control-container')) return; const v=n.nodeValue, s=v.trim().replace(/,$/,''); if (!s) return; const t=tr(s); if (t!==s) n.nodeValue=v.replace(s,()=>t); } else if (n.nodeType===1&&!n.matches('bdi,script,style')) { for (const a of AT) if (n.hasAttribute(a)) { const v=n.getAttribute(a), t=tr(v); if (t!==v) n.setAttribute(a,t); } n.childNodes.forEach(put); } };
   put(document.body); new MutationObserver(l=>{ for (const m of l) if (m.type==='childList') m.addedNodes.forEach(put); else put(m.target); }).observe(document.body,{ childList:true, subtree:true, characterData:true }); }
 /* turns, written for each language rather than word for word */

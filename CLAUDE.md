@@ -16,6 +16,7 @@ Name is always lowercase. Plain JavaScript in `src/`, joined by `build.py`; no f
 - `3n-car.js` where I parked. It stays on the phone: never sync, share or send it
 - `3o-hear.js`: `Hear` is voice search (`read()` turns a sentence into a wish), `Quick(k)` opens `#g=home`, `work`, `last`, `car` or `mic`, `Short` fills the icon's long-press menu. The app uses the phone's own speech prompt, so it never asks for the microphone
 - `3p-update.js` and `Updater.kt` install a new release from inside the app. It must come from this repo's releases and match the sha256 GitHub gives for the file; Android asks before installing
+- Type: Google Sans in the interface (400 and 500 only) and Roboto on the map (medium for roads and areas, regular for places), both under the SIL Open Font License. `src/lettering` holds Roboto as map letters, made by `tools/lettering.py`; `lettering()` in `4-map.js` sends every other script to the map service's Noto letters
 - Use `later()` or `pause()` instead of `setTimeout` for anything a locked drive depends on; they also run on GPS fixes
 - `tools/offline.py` cuts the offline areas; `tests/phone.mjs` drives the app on an emulator in the pull request
 - Must stay open source and non-commercial while it uses Transitous

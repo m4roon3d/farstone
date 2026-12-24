@@ -13,10 +13,13 @@ function paint(id) { /* map symbols are drawn on demand, so there is no sprite t
   if (k==='ah') return mk(48,48,x=>{ x.fillStyle=a==='signal'?'#fff':a==='closed'||a==='crash'?'#ff8f7a':a==='water'?'#9fd8f5':a==='police'?'#c9c6ff':'#ffd042'; x.strokeStyle='#1f2152'; x.lineWidth=3; x.beginPath(); x.roundRect(3,3,42,42,13); x.fill(); x.stroke(); glyph(x,a,'#1f2152',24,24,1.15,2.4); });
 }
 let tilesOK=false, tileErr=0;
+/* Roboto's letters come with farstone. Every other script keeps the map service's Noto letters */
+const OWN=new Set(['0-255','256-511','768-1023','1024-1279','7680-7935','8192-8447']);
+function lettering(url) { const m=url.match(/\/fonts\/Roboto(?: |%20)(Regular|Medium|Italic)\/(\d+-\d+)\.pbf/); return !m?undefined:{ url:OWN.has(m[2])&&/^https?:/.test(location.protocol)?new URL(`lettering/Roboto%20${m[1]}/${m[2]}.pbf`,location.href).href:`https://tiles.openfreemap.org/fonts/Noto%20Sans%20${m[1]==='Medium'?'Regular':m[1]}/${m[2]}.pbf` }; }
 function initMap() {
   const L=location.hash.match(/^#(-?[\d.]+),(-?[\d.]+),([\d.]+)/), P=location.hash.match(/^#p=(-?[\d.]+),(-?[\d.]+),?(.*)/), tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'', last=store.get('view',null);
   const c=P?{ center:[+P[2],+P[1]], zoom:15 }:L?{ center:[+L[2],+L[1]], zoom:+L[3] }:last||(/Calcutta|Kolkata/.test(tz)?{ center:[79.5,21.5], zoom:3.7 }:{ center:[-new Date().getTimezoneOffset()/4,25], zoom:2.2 });
-  try { map=new maplibregl.Map({ container:'map', style:styleFor(night?'night':'day',S.base,opts()), ...c, maxPitch:75, attributionControl:false, fadeDuration:140, pixelRatio:Math.min(devicePixelRatio||1,2.5), refreshExpiredTiles:false, cancelPendingTileRequestsWhileZooming:true, hash:false }); }
+  try { map=new maplibregl.Map({ container:'map', transformRequest:lettering, style:styleFor(night?'night':'day',S.base,opts()), ...c, maxPitch:75, attributionControl:false, fadeDuration:140, pixelRatio:Math.min(devicePixelRatio||1,2.5), refreshExpiredTiles:false, cancelPendingTileRequestsWhileZooming:true, hash:false }); }
   catch { return boot('This browser can’t draw the map. Turn on hardware acceleration or try Chrome.'); }
   map.addControl(new maplibregl.AttributionControl({ compact:true }),'bottom-left'); map.addControl(new maplibregl.ScaleControl({ maxWidth:80 }),'bottom-left');
   map.setMissingStyleImageResolver(id=>{ if (id&&!map.hasImage(id)) { const i=paint(id); if (i) map.addImage(id,...i); } });
