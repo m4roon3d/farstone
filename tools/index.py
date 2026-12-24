@@ -3,7 +3,7 @@
 usage: python3 tools/index.py OUT_DIR extract.osm.pbf [more.osm.pbf ...] [places.parquet]
 
 Writes, as plain JSON that the site serves as files:
-  cells/Y_X.json   everything named in one quarter-degree square, plus signals, cameras and speed breakers
+  cells/Y_X.json   everything named in one quarter-degree square, plus signals, cameras, speed breakers and the roads with a known speed limit
   more/Y_X.json    businesses from Overture that OpenStreetMap lacks, in twentieth-degree squares, or wY_X.json for a quiet quarter-degree one
   names/abc.json   towns, villages, areas and landmarks anywhere, by the first three letters of each word
   index.json       which cells and name files exist, and when the data was made
@@ -20,6 +20,21 @@ ROADS = {'motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential',
 PLACES = {'city': 100, 'town': 80, 'suburb': 60, 'village': 45, 'quarter': 45, 'neighbourhood': 40, 'locality': 25, 'hamlet': 25, 'island': 50, 'state': 95, 'district': 70}
 WEIGHT = {'peak': 40, 'hill': 40, 'castle': 44, 'fort': 44, 'waterfall': 44, 'beach': 44, 'viewpoint': 38, 'monument': 40, 'zoo': 45, 'theme_park': 45, 'dam': 40, 'aerodrome': 70, 'station': 55, 'university': 45, 'hospital': 42, 'mall': 45, 'attraction': 45, 'museum': 45, 'college': 32, 'park': 32, 'stadium': 42, 'bus_station': 48, 'hotel': 28, 'place_of_worship': 24, 'road': 18, 'bus_stop': 10, 'atm': 8, 'parking': 6, 'toilets': 6}
 HAZARD = {'traffic_signals': 's', 'speed_camera': 'c'}
+MAIN = {'motorway', 'trunk', 'primary', 'secondary', 'tertiary'}
+def kmh(v):
+    """A tagged speed limit in km/h, or 0 when it isn't a plain, believable number."""
+    m = re.match(r'^(\d{1,3})(?: ?(km/h|kmh|kph|mph))?$', (v or '').strip())
+    n = round(int(m[1]) * (1.609 if m[2] == 'mph' else 1)) if m else 0
+    return n if 10 <= n <= 140 and (n % 5 == 0 or m[2] == 'mph') else 0  # signs in India come in fives
+def metres(a, b): return math.hypot(b[0] - a[0], (b[1] - a[1]) * math.cos(math.radians(a[0]))) * 111195
+def thin(p, tol=5):
+    """The same line with fewer points, never more than tol metres off."""
+    if len(p) < 3: return p
+    c = math.cos(math.radians(p[0][0])); ax, ay = p[0][1] * c, p[0][0]; bx, by = p[-1][1] * c - ax, p[-1][0] - ay; l = bx * bx + by * by; far, k = 0, 0
+    for i in range(1, len(p) - 1):
+        x, y = p[i][1] * c - ax, p[i][0] - ay; t = max(0, min(1, (x * bx + y * by) / l)) if l else 0; d = math.hypot(x - t * bx, y - t * by) * 111195
+        if d > far: far, k = d, i
+    return [p[0], p[-1]] if far <= tol else thin(p[:k + 1], tol)[:-1] + thin(p[k:], tol)
 
 KIND = {'coffee_shop': 'cafe', 'tea_room': 'cafe', 'fast_food_restaurant': 'fast_food', 'food_truck_stand': 'fast_food', 'food_court': 'food_court', 'food_stand': 'fast_food', 'ice_cream_shop': 'ice_cream', 'dessert_shop': 'ice_cream',
         'bank_or_credit_union': 'bank', 'credit_union': 'bank', 'gas_station': 'fuel', 'ev_charging_station': 'charging_station', 'drugstore': 'pharmacy', 'grocery_store': 'grocery', 'supermarket': 'supermarket', 'convenience_store': 'convenience',
@@ -73,7 +88,7 @@ class Reader(osmium.SimpleHandler):
         if not w.tags and not big: return
         pts = [(n.location.lat, n.location.lon) for n in w.nodes if n.location.valid()]
         if not pts: return
-        t = dict(w.tags)
+        t = dict(w.tags); self.sink.limits(t, pts)
         if t.get('highway') in ROADS: lat, lon = pts[len(pts) // 2]
         else: lat, lon = (min(p[0] for p in pts) + max(p[0] for p in pts)) / 2, (min(p[1] for p in pts) + max(p[1] for p in pts)) / 2
         if t: self.sink.add('W', w.id, t, lat, lon)
@@ -90,10 +105,32 @@ class Relations(osmium.SimpleHandler):
         if outer: self.ways[outer[0]].append((r.id, t))
 
 class Sink:
-    def __init__(self): self.cells = collections.defaultdict(lambda: {'r': [], 'h': collections.defaultdict(set)}); self.names = collections.defaultdict(list); self.seen = set(); self.roads = {}; self.relDone = set(); self.n = 0
+    def __init__(self): self.cells = collections.defaultdict(lambda: {'r': [], 'h': collections.defaultdict(set), 'l': []}); self.km = collections.Counter(); self.names = collections.defaultdict(list); self.seen = set(); self.roads = {}; self.relDone = set(); self.n = 0
     def cell(self, lat, lon): return math.floor(lat / STEP), math.floor(lon / STEP)
     def hazard(self, h, lat, lon):
         c = self.cell(lat, lon); self.cells[c]['h'][h].add((round((lat - c[0] * STEP) * 1e5), round((lon - c[1] * STEP) * 1e5)))
+    def limits(self, t, pts):
+        """Keeps the line of a road whose speed limit is tagged: limit, which way it applies (0 both, 1 along the line, 2 against it), then the points."""
+        road = t.get('highway', '').replace('_link', '')
+        if road not in ROADS or len(pts) < 2: return
+        both, on, back = (kmh(t.get(k)) for k in ('maxspeed', 'maxspeed:forward', 'maxspeed:backward')); one = t.get('oneway')
+        if one == '-1': pts = pts[::-1]
+        say = [(1, both or on)] if one in ('yes', '1', 'true', '-1') or t.get('junction') == 'roundabout' or road == 'motorway' else [(0, both)] if both and not on and not back else [(1, on or both), (2, back or both)]
+        say = [(d, v) for d, v in say if v]
+        if road in MAIN:
+            m = sum(metres(a, b) for a, b in zip(pts, pts[1:])) / 1000; mid = pts[len(pts) // 2]
+            for place in ['all'] + ['Bengaluru'] * (12.85 < mid[0] < 13.08 and 77.48 < mid[1] < 77.75):
+                for r in (road, 'main'): self.km[place, r, 0] += m; self.km[place, r, 1] += m if say else 0
+        if not say: return
+        line = thin(pts); cell = [self.cell(*p) for p in line]
+        for c in set(cell):
+            run = []
+            for i in range(len(line) + 1):  # each stretch that touches this square, with the points just outside it
+                if i < len(line) and (cell[i] == c or (i and cell[i - 1] == c) or (i + 1 < len(line) and cell[i + 1] == c)): run.append(line[i])
+                elif run:
+                    if len(run) > 1:
+                        q = [(round((a - c[0] * STEP) * 1e5), round((o - c[1] * STEP) * 1e5)) for a, o in run]; self.cells[c]['l'] += [[v, d] + [x for p in q for x in p] for d, v in say]
+                    run = []
     def add(self, typ, oid, t, lat, lon):
         d = describe(t)
         if not d or (typ, oid) in self.seen: return
@@ -176,7 +213,7 @@ class Sink:
             return best[0]
         for (y, x), c in self.cells.items():
             rows = sorted(c['r'], key=lambda r: -r[4]); kinds = sorted({r[1] for r in rows}); ki = {k: i for i, k in enumerate(kinds)}
-            j(out / 'cells' / f'{y}_{x}.json', {'k': kinds, 'n': [r[0] for r in rows], 't': [ki[r[1]] for r in rows], 'a': [r[2] for r in rows], 'o': [r[3] for r in rows], 'w': [r[4] for r in rows], 'i': [r[5] for r in rows], 'x': {i: r[6] for i, r in enumerate(rows) if r[6]}, 'h': {k: [v for p in sorted(s) for v in p] for k, s in c['h'].items()}})
+            j(out / 'cells' / f'{y}_{x}.json', {'k': kinds, 'n': [r[0] for r in rows], 't': [ki[r[1]] for r in rows], 'a': [r[2] for r in rows], 'o': [r[3] for r in rows], 'w': [r[4] for r in rows], 'i': [r[5] for r in rows], 'x': {i: r[6] for i, r in enumerate(rows) if r[6]}, 'h': {k: [v for p in sorted(s) for v in p] for k, s in c['h'].items()}, **({'l': c['l']} if c['l'] else {})})
         for word, rows in self.names.items():
             rows.sort(key=lambda r: -r[4]); j(out / 'names' / f'{word}.json', [[r[0], r[1], r[2], r[3], r[4], r[5], '' if r[1] in ('city', 'state') else near(r[2], r[3], r[0]), r[6]] for r in rows[:6000]])
         j(out / 'index.json', {'made': time.strftime('%Y-%m-%d'), 'places': self.n, 'cells': sorted(f'{y}_{x}' for y, x in self.cells), 'names': sorted(self.names), 'more': {y: sorted(x) for y, x in getattr(self, 'fine', {}).items()}, 'wide': sorted(getattr(self, 'wide', []))})
@@ -187,6 +224,8 @@ def main():
         t = time.time(); rel = Relations(); rel.apply_file(f); r = Reader(sink); r.rel = rel.ways; r.apply_file(f, locations=True, idx='flex_mem'); print(f, f'{sink.n:,} places so far', f'{time.time() - t:.0f}s', flush=True)
     if not sink.n: sys.exit('No places found; not writing an empty index.')
     for f in [a for a in sys.argv[2:] if a.endswith('.parquet')]: sink.more(f, out)
+    for (place, road, k), m in sorted(sink.km.items()):
+        if not k: print(f'speed limits, {place}, {road}: known on {sink.km[place, road, 1]:,.0f} of {m:,.0f} km, {100 * sink.km[place, road, 1] / max(m, .001):.1f}%')
     sink.write(out); size = sum(p.stat().st_size for p in out.rglob('*.json')); print(f'{sink.n:,} places, {len(sink.cells):,} squares, {len(sink.names):,} name files, {size / 1e6:.0f} MB')
 
 if __name__ == '__main__': main()
