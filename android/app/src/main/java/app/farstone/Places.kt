@@ -37,7 +37,10 @@ class Places(private val c: Context) : LocationListener {
     /** Satellites by system, as [used, in view]. The phone's chip decides which to use; NavIC joins in by itself where the chip has it. */
     @Volatile private var sky: Map<Int, IntArray> = emptyMap(); @Volatile private var skyAt = 0L
     private val heard = object : GnssStatus.Callback() { override fun onSatelliteStatusChanged(s: GnssStatus) { val n = HashMap<Int, IntArray>(); for (i in 0 until s.satelliteCount) { if (s.getCn0DbHz(i) <= 0f) continue; val a = n.getOrPut(s.getConstellationType(i)) { IntArray(2) }; a[1]++; if (s.usedInFix(i)) a[0]++ }; sky = n; skyAt = System.currentTimeMillis() } }
-    fun heard(): JSONObject { val o = JSONObject().put("at", if (System.currentTimeMillis() - skyAt < 30_000) 1 else -1); for ((k, t) in listOf("gps" to 1, "glonass" to 3, "qzss" to 4, "beidou" to 5, "galileo" to 6, "navic" to 7)) sky[t]?.let { o.put(k, JSONArray(it.toList())) }; return o }
+    /* whether the phone says its chip can use NavIC: 1 yes, 0 no, null when it doesn't say */
+    private var navic: Int? = null
+    private fun chip(): Int? { if (navic == null && Build.VERSION.SDK_INT >= 34) navic = runCatching { m.gnssCapabilities.gnssSignalTypes.map { it.constellationType } }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { if (GnssStatus.CONSTELLATION_IRNSS in it) 1 else 0 }; return navic }
+    fun heard(): JSONObject { val o = JSONObject().put("at", if (System.currentTimeMillis() - skyAt < 30_000) 1 else -1); for ((k, t) in listOf("gps" to 1, "glonass" to 3, "qzss" to 4, "beidou" to 5, "galileo" to 6, "navic" to 7)) sky[t]?.let { o.put(k, JSONArray(it.toList())) }; chip()?.let { o.put("chip", it) }; return o }
     override fun onLocationChanged(l: Location) {
         // satellites are better than guesses from masts, for as long as they keep coming
         val now = System.currentTimeMillis(); val sat = l.provider == LocationManager.GPS_PROVIDER

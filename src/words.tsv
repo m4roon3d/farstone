@@ -569,9 +569,6 @@ QZSS, Japan	QZSS, ಜಪಾನ್	QZSS, जापान
 {0} of {1} in use	{1}ರಲ್ಲಿ {0} ಬಳಕೆಯಲ್ಲಿ	{1} में से {0} इस्तेमाल में
 Waiting for the satellites. This needs a clear view of the sky.	ಉಪಗ್ರಹಗಳಿಗಾಗಿ ಕಾಯುತ್ತಿದೆ. ತೆರೆದ ಆಕಾಶ ಬೇಕು.	उपग्रहों का इंतज़ार है। खुला आसमान चाहिए।
 NavIC is helping to find you now, with {0} satellites.	ಈಗ ನಾವಿಕ್‌ನ {0} ಉಪಗ್ರಹಗಳು ನಿಮ್ಮ ಸ್ಥಳ ಹುಡುಕಲು ನೆರವಾಗುತ್ತಿವೆ.	अभी नाविक के {0} उपग्रह आपकी जगह खोजने में मदद कर रहे हैं।
-This phone hears NavIC, but isn’t using it at the moment.	ಈ ಫೋನ್‌ಗೆ ನಾವಿಕ್ ಸಿಗುತ್ತಿದೆ, ಆದರೆ ಈಗ ಬಳಸುತ್ತಿಲ್ಲ.	इस फ़ोन को नाविक मिल रहा है, पर अभी इस्तेमाल नहीं हो रहा।
-This phone can use NavIC. None of its satellites are in view right now.	ಈ ಫೋನ್ ನಾವಿಕ್ ಬಳಸಬಲ್ಲದು. ಈಗ ಅದರ ಉಪಗ್ರಹಗಳು ಕಾಣುತ್ತಿಲ್ಲ.	यह फ़ोन नाविक इस्तेमाल कर सकता है। अभी उसका कोई उपग्रह नहीं दिख रहा।
-This phone isn’t hearing NavIC. It needs a chip that supports it and a clear sky.	ಈ ಫೋನ್‌ಗೆ ನಾವಿಕ್ ಸಿಗುತ್ತಿಲ್ಲ. ಅದಕ್ಕೆ ನಾವಿಕ್ ಇರುವ ಚಿಪ್ ಮತ್ತು ತೆರೆದ ಆಕಾಶ ಬೇಕು.	इस फ़ोन को नाविक नहीं मिल रहा। इसके लिए नाविक वाली चिप और खुला आसमान चाहिए।
 Your phone picks the satellites and mixes them for the best fix. Apps can’t choose.	ಅತ್ಯುತ್ತಮ ಸ್ಥಳಕ್ಕಾಗಿ ಫೋನೇ ಉಪಗ್ರಹಗಳನ್ನು ಆರಿಸಿ ಬೆರೆಸುತ್ತದೆ. ಆ್ಯಪ್‌ಗಳು ಆರಿಸಲಾಗದು.	सबसे सही जगह के लिए फ़ोन ही उपग्रह चुनकर मिलाता है। ऐप नहीं चुन सकते।
 Speed breaker ahead	ಮುಂದೆ ಹಂಪ್ ಇದೆ	आगे स्पीड ब्रेकर है
 For traffic on a drive, the start, the end and a few points between go to Ola Maps through farstone’s server, which keeps nothing. Turn off Live traffic in Map to stop this.	ಡ್ರೈವ್‌ನ ಟ್ರಾಫಿಕ್ ತಿಳಿಯಲು, ಆರಂಭ, ಕೊನೆ ಮತ್ತು ನಡುವಿನ ಕೆಲವು ಜಾಗಗಳು farstone ಸರ್ವರ್ ಮೂಲಕ Ola Maps ಗೆ ಹೋಗುತ್ತವೆ. ಸರ್ವರ್ ಏನನ್ನೂ ಇಟ್ಟುಕೊಳ್ಳುವುದಿಲ್ಲ. ಇದನ್ನು ನಿಲ್ಲಿಸಲು ನಕ್ಷೆ ಪುಟದಲ್ಲಿ ಈಗಿನ ಟ್ರಾಫಿಕ್ ಆಫ್ ಮಾಡಿ.	ड्राइव का ट्रैफ़िक जानने के लिए शुरुआत, अंत और बीच की कुछ जगहें farstone के सर्वर से होकर Ola Maps को जाती हैं। सर्वर कुछ नहीं रखता। इसे रोकने के लिए नक्शा पेज में अभी का ट्रैफ़िक बंद करें।
@@ -582,3 +579,9 @@ On	ಆನ್	चालू
 Off	ಆಫ್	बंद
 On for drives	ಪ್ರಯಾಣಕ್ಕೆ ಆನ್	सफ़र में चालू
 Traffic shows on your route once you ask for driving directions.	ವಾಹನದ ದಾರಿ ಕೇಳಿದಾಗ ಟ್ರಾಫಿಕ್ ನಿಮ್ಮ ದಾರಿಯಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.	गाड़ी का रास्ता पूछने पर ट्रैफ़िक आपके रास्ते पर दिखेगा।
+This phone supports NavIC.	ಈ ಫೋನ್‌ನಲ್ಲಿ ನಾವಿಕ್ ಇದೆ.	इस फ़ोन में नाविक है।
+This phone doesn’t list NavIC among the systems it supports.	ಈ ಫೋನ್ ತನ್ನ ಪಟ್ಟಿಯಲ್ಲಿ ನಾವಿಕ್ ತೋರಿಸುತ್ತಿಲ್ಲ.	यह फ़ोन अपनी सूची में नाविक नहीं दिखाता।
+It hears NavIC, but isn’t using it at the moment.	ನಾವಿಕ್ ಸಿಗುತ್ತಿದೆ, ಆದರೆ ಈಗ ಬಳಸುತ್ತಿಲ್ಲ.	नाविक मिल रहा है, पर अभी इस्तेमाल नहीं हो रहा।
+None of its satellites are reaching the phone right now.	ಅದರ ಯಾವ ಉಪಗ್ರಹವೂ ಈಗ ಫೋನ್‌ಗೆ ಸಿಗುತ್ತಿಲ್ಲ.	उसका कोई उपग्रह अभी फ़ोन को नहीं मिल रहा।
+No satellites are in use right now, from any country. That’s normal indoors. Go outside, wait a minute and look again.	ಈಗ ಯಾವ ದೇಶದ ಉಪಗ್ರಹವೂ ಬಳಕೆಯಲ್ಲಿಲ್ಲ. ಒಳಾಂಗಣದಲ್ಲಿ ಇದು ಸಹಜ. ಹೊರಗೆ ಹೋಗಿ, ಒಂದು ನಿಮಿಷ ಕಾದು ಮತ್ತೆ ನೋಡಿ.	अभी किसी भी देश का उपग्रह इस्तेमाल में नहीं है। घर के अंदर यह सामान्य है। बाहर जाकर एक मिनट रुकें और फिर देखें।
+None in view	ಯಾವುದೂ ಕಾಣುತ್ತಿಲ್ಲ	कोई नहीं दिख रहा
