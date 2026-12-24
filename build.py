@@ -21,7 +21,7 @@ h=f'''<!DOCTYPE html>
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="preconnect" href="https://photon.komoot.io" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:opsz,wght@17..18,400..700&display=swap">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/maplibre-gl@{ML}/dist/maplibre-gl.mjs">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@{ML}/dist/maplibre-gl.css">
 <style>
@@ -41,6 +41,7 @@ v=hashlib.sha256(h.encode()).hexdigest()[:10]
 (o/'sw.js').write_text(r('sw.js').replace('__VERSION__',v))
 shutil.copy(s/'search.js',o/'search.js')
 (o/'map-worker.mjs').write_text(r('map-worker.mjs').replace('__ML__',ML))
+shutil.copytree(s/'lettering',o/'lettering',dirs_exist_ok=True)
 (o/'data').mkdir(exist_ok=True);shutil.copy(s/'metro.json',o/'data/metro.json')
 if (s.parent/'index').is_dir(): shutil.copytree(s.parent/'index',o/'data',dirs_exist_ok=True)
 for f in ['manifest.webmanifest','icon-192.png','icon-512.png']: shutil.copy(s/f,o/f)
