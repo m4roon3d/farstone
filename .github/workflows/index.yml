@@ -28,7 +28,7 @@ jobs:
           [ "${{ github.event_name }}" = pull_request ] && zones=southern
           for z in $zones; do
             curl -fsSL --retry 8 --retry-delay 20 --retry-all-errors -o big.pbf "https://download.geofabrik.de/asia/india/$z-zone/$z-zone-latest.osm.pbf"
-            osmium tags-filter -o "x/$z.osm.pbf" big.pbf nwr/name nwr/name:en nwr/amenity=fuel,atm,toilets,charging_station,parking,pharmacy,police,hospital,bank n/highway=traffic_signals,speed_camera n/traffic_calming n/barrier=toll_booth
+            osmium tags-filter -o "x/$z.osm.pbf" big.pbf nwr/name nwr/name:en nwr/amenity=fuel,atm,toilets,charging_station,parking,pharmacy,police,hospital,bank n/highway=traffic_signals,speed_camera n/traffic_calming n/barrier=toll_booth w/maxspeed w/maxspeed:forward w/maxspeed:backward w/highway=motorway,trunk,primary,secondary,tertiary
             rm big.pbf; ls -la x
           done
       - name: Download business listings
