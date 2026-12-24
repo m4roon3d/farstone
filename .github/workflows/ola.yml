@@ -9,6 +9,6 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - run: npm i --silent --no-save playwright miniflare && npx playwright install --with-deps chromium >/dev/null && FARSTONE_API=http://localhost:8790 python3 build.py
+      - run: npm i --silent --no-save playwright miniflare@4.20260730.0 && npx playwright install --with-deps chromium >/dev/null && FARSTONE_API=http://localhost:8790 python3 build.py
       - run: node tests/ola.mjs
         env: { OLA_KEY: '${{ secrets.OLA_KEY }}' }

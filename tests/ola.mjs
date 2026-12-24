@@ -1,7 +1,7 @@
 // Plans real drives in Bengaluru with real traffic: the built page, the real server code, the real services.
 import { chromium } from 'playwright'; import { Miniflare } from 'miniflare'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 if (!process.env.OLA_KEY) { console.log('No OLA_KEY secret'); process.exit(1); }
-const mf=new Miniflare({ modules:true, scriptPath:'server/worker.js', compatibilityDate:'2026-01-01', port:8790, bindings:{ OLA_KEY:process.env.OLA_KEY.trim(), ORIGINS:'http://localhost:8123' }, durableObjects:{ BOX:{ className:'Box', useSQLite:true }, SPEEDS:{ className:'Speeds', useSQLite:true }, AREA:{ className:'Area', useSQLite:true } } }); await mf.ready;
+const mf=new Miniflare({ modules:true, scriptPath:'server/worker.js', compatibilityDate:'2026-08-01', port:8790, bindings:{ OLA_KEY:process.env.OLA_KEY.trim(), ORIGINS:'http://localhost:8123' }, durableObjects:{ BOX:{ className:'Box', useSQLite:true }, SPEEDS:{ className:'Speeds', useSQLite:true }, AREA:{ className:'Area', useSQLite:true } } }); await mf.ready;
 const T={ '.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.json':'application/json' };
 http.createServer((q,r)=>{ const f=path.join('site',decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/,'/index.html')); if (!fs.existsSync(f)||fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200,{ 'content-type':T[path.extname(f)]||'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(8123);
 const b=await chromium.launch({ args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] });
