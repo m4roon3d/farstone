@@ -94,7 +94,6 @@ function styleFor(mode, base, opts) {
   /* app overlays */
   L.push({ id:'reach', type:'fill', source:'reach', paint:{ 'fill-color':p.route, 'fill-opacity':.16 } }, { id:'reachL', type:'line', source:'reach', paint:{ 'line-color':p.route, 'line-width':2 } });
   const rw = k => Z(5,3*k,10,5*k,14,7.5*k,16,11*k,18,20*k), cap = { 'line-cap':'round','line-join':'round' };
-  L.push({ id:'flowC', type:'line', source:'flow', minzoom:10, layout:cap, paint:{ 'line-color':p.land, 'line-width':Z(10,2.6,14,5.2,17,9), 'line-offset':['interpolate',['linear'],['zoom'],12,0,15,-3,18,-8] } }, { id:'flow', type:'line', source:'flow', minzoom:10, layout:{ ...cap, 'line-sort-key':['get','l'] }, paint:{ 'line-color':['match',['get','l'],3,'#7d1220',2,'#e02a1f','#f08200'], 'line-width':Z(10,1.6,14,3.4,17,6), 'line-offset':['interpolate',['linear'],['zoom'],12,0,15,-3,18,-8] } });
   L.push({ id:'altC', type:'line', source:'alts', layout:cap, paint:{ 'line-color':p.altC, 'line-width':rw(1.25) } }, { id:'alt', type:'line', source:'alts', layout:cap, paint:{ 'line-color':p.alt, 'line-width':rw(.85) } });
   L.push({ id:'metroC', type:'line', source:'metro', minzoom:9, filter:['==',['geometry-type'],'LineString'], layout:cap, paint:{ 'line-color':p.land, 'line-width':['interpolate',['linear'],['zoom'],9,2.5,14,7,17,10] } }, { id:'metro', type:'line', source:'metro', minzoom:9, filter:['==',['geometry-type'],'LineString'], layout:cap, paint:{ 'line-color':['get','c'], 'line-width':['interpolate',['linear'],['zoom'],9,1.5,14,4.5,17,6] } });
   L.push({ id:'metroS', type:'circle', source:'metro', minzoom:11, filter:['==',['geometry-type'],'Point'], paint:{ 'circle-radius':['interpolate',['linear'],['zoom'],11,['case',['==',['get','x'],1],4,2.5],15,['case',['==',['get','x'],1],9,7]], 'circle-color':'#fff', 'circle-stroke-color':['case',['==',['get','x'],1],'#1f2152',['get','c']], 'circle-stroke-width':['interpolate',['linear'],['zoom'],11,1.5,15,3.5] } });
@@ -145,6 +144,6 @@ function styleFor(mode, base, opts) {
       sat:{ type:'raster', tileSize:256, maxzoom:18, tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], attribution:'Imagery © Esri, Maxar, Earthstar Geographics' },
       dem:{ type:'raster-dem', encoding:'terrarium', tileSize:256, maxzoom:13, tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], attribution:'Terrain: Mapzen, AWS Open Data' },
       dem3:{ type:'raster-dem', encoding:'terrarium', tileSize:256, maxzoom:12, tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'] },
-      reach:e, alts:e, route:{ ...e, tolerance:.2 }, done:e, slow:e, legs:e, manv:e, rule:e, ahead:e, metro:e, reports:e, flow:e, lights:e, sun:e, hits:e, saved:e },
+      reach:e, alts:e, route:{ ...e, tolerance:.2 }, done:e, slow:e, legs:e, manv:e, rule:e, ahead:e, metro:e, reports:e, lights:e, sun:e, hits:e, saved:e },
     layers:L };
 }

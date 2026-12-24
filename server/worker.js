@@ -3,8 +3,8 @@
    /v1/speeds   anonymous averages of how much slower than expected a stretch of road is, by time of week.
    /v1/area     what people chose to tell everyone about a roughly 25 km square: road trouble, and listings that are wrong.
                 Asking for a square is the only thing a reader reveals. A reporter's mark is a hash that differs per square, so reports can't be joined up.
-   /v1/traffic  slow and closed roads in one such square, straight from HERE. Nothing is kept or shared between people, as HERE's terms ask.
-                It needs the HERE_KEY secret, and stops at a monthly count so it can't cost anything. */
+   /v1/traffic  live traffic along a drive, from Ola Maps. This is the one place that sees where a drive starts and ends: it hands them on, answers, and
+                stores and logs none of it. It needs the OLA_KEY secret, and stops at a monthly count so it can't cost anything. */
 import { DurableObject } from 'cloudflare:workers';
 
 const ORIGINS = [/^https:\/\/m4roon3d\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
@@ -12,8 +12,9 @@ const ID = /^[a-f0-9]{32}$/, OWNER = /^[a-f0-9]{64}$/, KEY = /^[a-z]:-?\d{1,6}:-
 const LIFE = { sync: 400 * 864e5, trip: 12 * 36e5 }, MOST = { sync: 400_000, trip: 4_000 };
 /* road trouble: how long a report lasts without anyone confirming it (minutes), and how close two must be to be the same one (metres) */
 const ROAD = { pothole: [60 * 1440, 35], water: [480, 150], closed: [1440, 80], police: [120, 150], crash: [150, 150], jam: [60, 300] };
-/* HERE gives 5,000 answers a month for nothing */
-const TRAFFIC = { month: 4800, day: 600 };
+/* Ola Maps gives 100,000 answers a month for nothing */
+const TRAFFIC = { month: 90000, day: 6000 };
+const inIndia = (la, lo) => typeof la === 'number' && typeof lo === 'number' && la > 6 && la < 37.5 && lo > 68 && lo < 97.5;
 const SQ = /^-?\d{1,3}_-?\d{1,3}$/, WHO = /^[a-f0-9]{32}$/, PLACE = /^-?\d{1,2}\.\d{4},-?\d{1,3}\.\d{4},[a-f0-9]{8}$/, WRONG = ['closed', 'gone', 'dup', 'kind', 'ok'];
 const square = (lat, lon) => Math.floor(lat / .25) + '_' + Math.floor(lon / .25), onEarth = (la, lo) => typeof la === 'number' && typeof lo === 'number' && Math.abs(la) <= 85 && Math.abs(lo) <= 180;
 const say = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -50,13 +51,15 @@ async function route(req, env) {
   }
   const area = sq => env.AREA.get(env.AREA.idFromName(sq));
   if (u.pathname === '/v1/area' && req.method === 'GET') { const sq = [...new Set((u.searchParams.get('s') || '').split(','))].filter(x => SQ.test(x)).slice(0, 24), all = await Promise.all(sq.map(x => area(x).read())), o = {}; sq.forEach((x, i) => o[x] = all[i]); return say(o); }
-  if (u.pathname === '/v1/traffic' && req.method === 'GET') {
-    if (!env.HERE_KEY) return say({ error: 'off' }, 404);
-    const sq = u.searchParams.get('s') || ''; if (!SQ.test(sq)) return say({ error: 'shape' }, 400); const [y, x] = sq.split('_').map(v => v * .25); if (!onEarth(y, x)) return say({ error: 'shape' }, 400);
+  if (u.pathname === '/v1/traffic' && req.method === 'POST') {
+    if (!env.OLA_KEY) return say({ error: 'off' }, 404);
+    let b; try { b = JSON.parse(await text(req, 900)); } catch {} const p = b?.p;
+    if (!Array.isArray(p) || p.length < 2 || p.length > 12 || !p.every(x => Array.isArray(x) && x.length === 2 && inIndia(x[0], x[1]))) return say({ error: 'shape' }, 400);
     if (!await env.SPEEDS.get(env.SPEEDS.idFromName('count')).spend(TRAFFIC.month, TRAFFIC.day)) return say({ error: 'used up' }, 429);
-    const r = await fetch(`${env.HERE_URL || 'https://data.traffic.hereapi.com'}/v7/flow?in=bbox:${x},${y},${x + .25},${y + .25}&locationReferencing=shape&minJamFactor=3&functionalClasses=1,2,3,4&apiKey=${encodeURIComponent(env.HERE_KEY)}`);
-    if (!r.ok) { console.error('here', r.status); return say({ error: 'traffic' }, 502); }
-    return new Response(r.body, { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+    const q = new URLSearchParams({ origin: p[0].join(), destination: p[p.length - 1].join(), overview: 'full', traffic_metadata: 'true', steps: 'false', mode: 'driving', alternatives: String(b.alts === true && p.length === 2), api_key: env.OLA_KEY }); if (p.length > 2) q.set('waypoints', p.slice(1, -1).map(x => x.join()).join('|'));
+    /* only the status is ever logged: never the places */
+    let j; try { const r = await fetch(`${env.OLA_URL || 'https://api.olamaps.io'}/routing/v1/directions?${q}`, { method: 'POST', signal: AbortSignal.timeout(9000) }); if (!r.ok) { console.error('ola', r.status); return say({ error: 'traffic' }, 502); } j = await r.json(); } catch { return say({ error: 'traffic' }, 502); }
+    return say((Array.isArray(j.routes) ? j.routes : []).slice(0, 3).filter(r => typeof r.overview_polyline === 'string' && Array.isArray(r.legs)).map(r => ({ c: r.overview_polyline, a: String(r.travel_advisory || ''), l: r.legs.map(l => [+l.distance || 0, +l.duration || 0]) })));
   }
   if (req.method === 'POST' && /^\/v1\/(road|vote|fix)$/.test(u.pathname)) {
     let b; try { b = JSON.parse(await text(req, 600)); } catch {} if (!b || !WHO.test(b.who)) return say({ error: 'shape' }, 400);

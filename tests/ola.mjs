@@ -1,10 +1,13 @@
-// Asks Ola Maps for real routes and prints what comes back. The key is never printed.
-const K=process.env.OLA_KEY; if (!K) { console.log('No OLA_KEY secret'); process.exit(1); }
-const short=(o,d=0)=>Array.isArray(o)?o.length?[short(o[0],d+1),`…${o.length}`]:[]:o&&typeof o==='object'?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,short(v,d+1)])):typeof o==='string'&&o.length>60?o.slice(0,60)+`…${o.length}`:o;
-async function go(name,q) { const t=Date.now(), r=await fetch(`https://api.olamaps.io/routing/v1/directions?${new URLSearchParams({ ...q, api_key:K })}`,{ method:'POST', headers:{ 'X-Request-Id':crypto.randomUUID() } }), s=await r.text(); console.log(`\n== ${name}: ${r.status} in ${Date.now()-t} ms, ${s.length} bytes`); let j; try { j=JSON.parse(s); } catch { console.log(s.slice(0,300)); return; }
-  if (!r.ok) { console.log(JSON.stringify(j).slice(0,400)); return; } if (q.full) console.log(JSON.stringify(short(j),null,1).slice(0,5000)); for (const x of j.routes||[]) console.log('route',JSON.stringify(x.legs.map(l=>[l.distance,l.duration,l.readable_duration])),'summary',x.summary,'advisory',String(x.travel_advisory).slice(0,260)); return j; }
-const A='12.9767,77.5713', B='12.9698,77.6413', O={ overview:'full', traffic_metadata:'true', steps:'false', mode:'driving' };
-await go('one way',{ origin:A, destination:B, ...O, full:1 });
-await go('alternatives',{ origin:A, destination:B, ...O, alternatives:'true' });
-await go('through points',{ origin:A, destination:B, ...O, waypoints:'12.9763,77.5929|12.9750,77.6070' });
-await go('two wheeler',{ origin:A, destination:B, ...O, mode:'bike' });
+// Plans real drives in Bengaluru with real traffic: the built page, the real server code, the real services.
+import { chromium } from 'playwright'; import { Miniflare } from 'miniflare'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+if (!process.env.OLA_KEY) { console.log('No OLA_KEY secret'); process.exit(1); }
+const mf=new Miniflare({ modules:true, scriptPath:'server/worker.js', compatibilityDate:'2026-01-01', port:8790, bindings:{ OLA_KEY:process.env.OLA_KEY.trim(), ORIGINS:'http://localhost:8123' }, durableObjects:{ BOX:{ className:'Box', useSQLite:true }, SPEEDS:{ className:'Speeds', useSQLite:true }, AREA:{ className:'Area', useSQLite:true } } }); await mf.ready;
+const T={ '.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.json':'application/json' };
+http.createServer((q,r)=>{ const f=path.join('site',decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/,'/index.html')); if (!fs.existsSync(f)||fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200,{ 'content-type':T[path.extname(f)]||'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(8123);
+const b=await chromium.launch({ args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] });
+const from=[12.9352,77.6245], to=[['Majestic',12.9767,77.5713],['Whitefield',12.9698,77.7500],['Rameshwaram Cafe',12.9784,77.6408]]; let n=0;
+for (const [name,la,lo] of to) { const c=await b.newContext({ viewport:{ width:412, height:880 }, deviceScaleFactor:1, geolocation:{ latitude:from[0], longitude:from[1], accuracy:8 }, permissions:['geolocation'], timezoneId:'Asia/Kolkata' }), g=await c.newPage(), E=[], calls=[]; g.on('pageerror',e=>E.push(e.message)); g.on('response',async r=>{ if (/v1\/traffic|\/route/.test(r.url())) calls.push([r.url().replace(/^https?:\/\//,'').split('?')[0].slice(0,50),r.status(),Math.round(r.request().timing().responseEnd)]); });
+  await g.goto(`http://localhost:8123/#p=${la},${lo},${encodeURIComponent(name)}`); await g.waitForTimeout(7000); await g.click('[data-act=dir]'); await g.waitForSelector('[data-act=start]',{ timeout:30000 }).catch(()=>{}); await g.waitForTimeout(9000);
+  console.log(`\n== ${name}\n${(await g.innerText('#body')).replace(/\s+/g,' ').slice(0,700)}\ncalls ${JSON.stringify(calls)}\ncredit ${(await g.innerText('.maplibregl-ctrl-attrib').catch(()=>'-')).replace(/\s+/g,' ')}\nerrors ${JSON.stringify(E.slice(0,3))}`);
+  const s=(await g.screenshot({ type:'jpeg', quality:60 })).toString('base64'); n++; for (let i=0;i<s.length;i+=6000) console.log(`@@${n}-${name.replace(/ /g,'')}@@${s.slice(i,i+6000)}`); await c.close(); }
+await b.close(); await mf.dispose(); process.exit(0);

@@ -48,10 +48,10 @@ function fromOSRM(r) { const c=[], man=[], legs=[], MT={ left:15,right:10,'sligh
 /* quick: for a drive that has left its route. One answer, asked of both services if the first is slow. A stop with h only leaves that way */
 async function routes(stops, mode, avoid, quick) {
   const p={ car:'driving', bike:'cycling', foot:'walking' }[MODES[mode].o], alts=stops.length===2;
-  const first=async (ms, head=true) => { const locations=stops.map(s=>({ lat:+s.lat.toFixed(6), lon:+s.lon.toFixed(6), type:'break', ...(head&&s.h!=null?{ heading:Math.round(s.h+360)%360, heading_tolerance:60 }:{}) }));
+  const first=async (ms, head=true) => { const locations=stops.map(s=>({ lat:+s.lat.toFixed(6), lon:+s.lon.toFixed(6), type:s.thru?'through':'break', ...(head&&s.h!=null?{ heading:Math.round(s.h+360)%360, heading_tolerance:60 }:{}) }));
     try { const j=await vq('route', { locations, ...costing(mode,avoid), ...(S.skip.length?{ exclude_locations:S.skip }:{}), alternates:alts&&!quick?2:0, turn_lanes:true, units:'kilometers', language:'en-US' }, ms); return [j.trip, ...(j.alternates||[]).map(a=>a.trip)].map(fromValhalla); }
     catch (e) { const none=e.body?.error_code===442||e.body?.error_code===171; if (none&&head&&stops.some(s=>s.h!=null)) return first(ms,false); throw none?Object.assign(new Error('No road connects these places for this way of travelling.'),{ none }):e; } };
-  const second=async ms => { const j=await getJSON(`https://routing.openstreetmap.de/routed-${MODES[mode].o}/route/v1/${p}/${stops.map(s=>s.lon.toFixed(6)+','+s.lat.toFixed(6)).join(';')}?steps=true&overview=false&geometries=polyline6&alternatives=${alts&&!quick}`+(stops.some(s=>s.h!=null)?`&bearings=${stops.map(s=>s.h!=null?`${Math.round(s.h+360)%360},60`:'').join(';')}`:''), { ms });
+  const second=async ms => { if (stops.some(s=>s.thru)) throw new Error('none'); const j=await getJSON(`https://routing.openstreetmap.de/routed-${MODES[mode].o}/route/v1/${p}/${stops.map(s=>s.lon.toFixed(6)+','+s.lat.toFixed(6)).join(';')}?steps=true&overview=false&geometries=polyline6&alternatives=${alts&&!quick}`+(stops.some(s=>s.h!=null)?`&bearings=${stops.map(s=>s.h!=null?`${Math.round(s.h+360)%360},60`:'').join(';')}`:''), { ms });
       const o=j.routes.map(fromOSRM); if (Object.values(avoid).some(Boolean)||S.skip.length) o.forEach(r=>r.noAvoid=true); return o; };
   try {
     if (!quick) return await first(14000).catch(e=>{ if (e.none) throw e; return second(16000); });
