@@ -38,6 +38,9 @@ A fast world map for the phone and desktop browser: search, routes, 3D navigatio
 
 It has no reviews and no live signal countdowns; Bengaluru's signal timings aren't published openly.
 
+## Icons
+The icons are from Google's [Material Symbols](https://github.com/google/material-design-icons), under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). `tools/icons.py` writes them into `src/1a-icons.js`.
+
 ## Build
     python3 build.py    # writes site/
     python3 check.py    # needs Node

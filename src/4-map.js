@@ -3,7 +3,7 @@ const DATA={}; const setData=(s,d)=>{ DATA[s]=d; map?.getSource(s)?.setData(d); 
 const opts=()=>({ b3d:S.b3d, poi:S.poi });
 function paint(id) { /* map symbols are drawn on demand, so there is no sprite to download */
   const [k,a,b]=id.split('-'), mk=(w,h,f,o={})=>{ const c=document.createElement('canvas'); c.width=w*2; c.height=h*2; const x=c.getContext('2d'); x.scale(2,2); x.lineCap=x.lineJoin='round'; f(x); return [x.getImageData(0,0,w*2,h*2),{ pixelRatio:2, ...o }]; };
-  const glyph=(x,g,col,cx,cy,s,w=2.2)=>{ x.save(); x.translate(cx-12*s,cy-12*s); x.scale(s,s); x.strokeStyle=col; x.lineWidth=w; x.stroke(new Path2D(G[g])); x.restore(); };
+  const glyph=(x,g,col,cx,cy,s)=>{ x.save(); x.translate(cx-12*s,cy+12*s); x.scale(s/40,s/40); x.fillStyle=col; x.fill(new Path2D(G[g])); x.restore(); };
   if (k==='poi') { const g=POI_GROUPS[a]||POI_GROUPS.civic, P=PAL[b], n=P.dark||(b==='night'&&S.base==='satellite'), M=P.mono; return mk(48,48,x=>{ x.fillStyle=P.halo; x.beginPath(); x.arc(24,24,23,0,7); x.fill(); x.fillStyle=M?P.sub:n?g.n:g.c; x.beginPath(); x.arc(24,24,20,0,7); x.fill(); glyph(x,a in G?a:'civic',M?P.land:n?'#14162f':'#fff',24,24,1.12,2.4); }); }
   if (k==='stone') return mk(80,100,x=>{ x.scale(2,2); x.fillStyle='#fff'; x.fill(new Path2D('M5 47V19a15 15 0 0 1 30 0v28z')); x.fillStyle=a==='home'||a==='work'?'#8fc7da':PAL.day.cap; x.fill(new Path2D('M5 21v-2a15 15 0 0 1 30 0v2z')); x.strokeStyle='#1f2152'; x.lineWidth=2.6; x.stroke(new Path2D('M5 47V19a15 15 0 0 1 30 0v28zM2 47h36')); glyph(x,a,'#1f2152',20,33,.8,2.4); });
   if (k==='shield') return mk(24,18,x=>{ x.fillStyle='#fff6d2'; x.strokeStyle='#b98a0a'; x.lineWidth=1.3; x.beginPath(); x.roundRect(1,1,22,16,5); x.fill(); x.stroke(); },{ stretchX:[[14,34]], stretchY:[[12,24]], content:[8,5,40,31] });
@@ -202,6 +202,8 @@ const A={ back:()=>back(), close:()=>{ S.place=null; back(true); }, clear:()=>{ 
   locate:()=>{ if (N) { N.follow=true; return locBtn(); } if (S.me) { if (S.follow&&map.getPitch()<10) map.easeTo({ pitch:55, zoom:16.5 }); else toMe(); } else { toast('Finding you'); watch(true); } }, north:()=>map.easeTo({ bearing:0, pitch:0 }), wx:()=>areaP&&openPlace({ ...areaP }) };
 Object.assign(A,MORE); const quickly=k=>{ try { history.replaceState(history.state,'',location.pathname+location.search); } catch {} Quick(k); };
 addEventListener('hashchange',()=>{ const g=location.hash.match(/^#g=(\w+)$/); if (g&&map) return quickly(g[1]); if (/^#[tlpq]=/.test(location.hash)) { try { sessionStorage.setItem('farstone.link',location.hash); } catch {} setTimeout(()=>location.reload(),60); } });
+/* shows at once that a press was felt, however busy the phone is with what follows */
+document.addEventListener('pointerdown',e=>{ const b=e.target.closest?.('[data-act]'); if (!b) return; b.classList.add('hit'); const off=()=>{ removeEventListener('pointerup',off); removeEventListener('pointercancel',off); setTimeout(()=>b.classList.remove('hit'),140); }; addEventListener('pointerup',off); addEventListener('pointercancel',off); },{ passive:true });
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if (b&&Lock.on&&!Lock.may(b.dataset.act)) return e.preventDefault(); if (b) { if (!e.target.closest('a')) e.preventDefault(); A[b.dataset.act]?.(b.dataset); } });
 document.addEventListener('change',e=>{ if (e.target.id==='whenT'&&e.target.value) { S.when.t=new Date(e.target.value).getTime(); plan(); } });
 document.addEventListener('visibilitychange',()=>{ if (document.visibilityState==='visible'&&!N&&S.view!=='watch') Sync.now(); });
