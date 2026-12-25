@@ -5,5 +5,6 @@
   "workers_dev": true,
   "durable_objects": { "bindings": [ { "name": "BOX", "class_name": "Box" }, { "name": "SPEEDS", "class_name": "Speeds" }, { "name": "AREA", "class_name": "Area" } ] },
   "migrations": [ { "tag": "v1", "new_sqlite_classes": ["Box", "Speeds"] }, { "tag": "v2", "new_sqlite_classes": ["Area"] } ],
-  "ratelimits": [ { "name": "LIMIT", "namespace_id": "7301", "simple": { "limit": 90, "period": 60 } } ]
+  "ratelimits": [ { "name": "LIMIT", "namespace_id": "7301", "simple": { "limit": 90, "period": 60 } }, { "name": "ASKS", "namespace_id": "7302", "simple": { "limit": 12, "period": 60 } } ],
+  "ai": { "binding": "AI" }
 }

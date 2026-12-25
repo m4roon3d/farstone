@@ -752,3 +752,98 @@ Nothing on the lock screen? Allow farstone’s notifications, and lock screen di
 Open farstone’s phone settings	farstone ನ ಫೋನ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ	farstone की फ़ोन सेटिंग खोलें
 End directions?	ದಾರಿ ತೋರಿಸುವುದನ್ನು ನಿಲ್ಲಿಸಬೇಕೇ?	दिशा-निर्देश बंद करें?
 Unlock	ಅನ್‌ಲಾಕ್	अनलॉक
+Ask	ಕೇಳಿ	पूछें
+Ask farstone	farstone ಅನ್ನು ಕೇಳಿ	farstone से पूछें
+Ask more, or change it	ಇನ್ನಷ್ಟು ಕೇಳಿ	और पूछें, या बदलें
+Ask by voice	ಧ್ವನಿಯಲ್ಲಿ ಕೇಳಿ	बोलकर पूछें
+Send	ಕಳುಹಿಸಿ	भेजें
+Start over	ಮೊದಲಿನಿಂದ ಶುರು ಮಾಡಿ	फिर से शुरू करें
+Show these again	ಇವನ್ನು ಮತ್ತೆ ತೋರಿಸಿ	इन्हें फिर दिखाएँ
+What are you looking for?	ಏನು ಹುಡುಕುತ್ತಿದ್ದೀರಿ?	आप क्या ढूँढ रहे हैं?
+An AI reads your question to work out what you want. It never gets your location or saved places, and farstone doesn’t keep the question.	ನಿಮಗೆ ಏನು ಬೇಕೆಂದು ತಿಳಿಯಲು AI ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಓದುತ್ತದೆ. ಅದಕ್ಕೆ ನಿಮ್ಮ ಸ್ಥಳ ಅಥವಾ ಉಳಿಸಿದ ಸ್ಥಳಗಳು ಎಂದಿಗೂ ಸಿಗುವುದಿಲ್ಲ, ಮತ್ತು farstone ಪ್ರಶ್ನೆಯನ್ನು ಇಟ್ಟುಕೊಳ್ಳುವುದಿಲ್ಲ.	आपको क्या चाहिए, यह समझने के लिए AI आपका सवाल पढ़ता है। उसे आपकी लोकेशन या सहेजी जगहें कभी नहीं मिलतीं, और farstone सवाल नहीं रखता।
+Places to eat	ಊಟದ ಸ್ಥಳಗಳು	खाने की जगहें
+Bars	ಬಾರ್‌ಗಳು	बार
+Bus stops	ಬಸ್ ನಿಲ್ದಾಣಗಳು	बस स्टॉप
+Temples	ದೇವಸ್ಥಾನಗಳು	मंदिर
+Mosques	ಮಸೀದಿಗಳು	मस्जिदें
+Churches	ಚರ್ಚ್‌ಗಳು	चर्च
+Schools	ಶಾಲೆ, ಕಾಲೇಜುಗಳು	स्कूल, कॉलेज
+Cinemas	ಚಿತ್ರಮಂದಿರಗಳು	सिनेमाघर
+Malls	ಮಾಲ್‌ಗಳು	मॉल
+Repairs	ವಾಹನ ರಿಪೇರಿ	गाड़ी मरम्मत
+home	ಮನೆ	घर
+work	ಕೆಲಸ	काम
+Hours not known	ಸಮಯ ತಿಳಿದಿಲ್ಲ	समय पता नहीं
+Open at {0}	{0}ಕ್ಕೆ ತೆರೆದಿರಬೇಕು	{0} पर खुला
+On the way to {0}	ದಾರಿಯಲ್ಲಿ: {0}	रास्ते में: {0}
+To {0}	ಎಲ್ಲಿಗೆ: {0}	कहाँ: {0}
+From {0}	ಎಲ್ಲಿಂದ: {0}	कहाँ से: {0}
+Arrive by {0}	{0}ಕ್ಕೆ ತಲುಪಬೇಕು	{0} तक पहुँचना
+Leave at {0}	{0}ಕ್ಕೆ ಹೊರಡುವುದು	{0} पर निकलना
+No tolls	ಟೋಲ್ ಬೇಡ	टोल नहीं
+No highways	ಹೆದ್ದಾರಿ ಬೇಡ	हाईवे नहीं
+No ferries	ದೋಣಿ ಬೇಡ	फ़ेरी नहीं
+No narrow lanes	ಕಿರಿದಾದ ರಸ್ತೆ ಬೇಡ	तंग गलियाँ नहीं
+by car	ಕಾರಿನಲ್ಲಿ	कार से
+by two-wheeler	ದ್ವಿಚಕ್ರ ವಾಹನದಲ್ಲಿ	दोपहिया से
+by cycle	ಸೈಕಲ್‌ನಲ್ಲಿ	साइकिल से
+on foot	ನಡೆದು	पैदल
+by public transport	ಸಾರ್ವಜನಿಕ ಸಾರಿಗೆಯಲ್ಲಿ	सार्वजनिक परिवहन से
+{0} on the way to {1}. The whole trip is {2}.	{1} – ಈ ದಾರಿಯಲ್ಲಿ {0}. ಇಡೀ ಪ್ರಯಾಣ {2}.	{1} के रास्ते में {0}। पूरा सफ़र {2} का है।
+Nothing like that is listed on the way to {0}.	{0} – ಈ ದಾರಿಯಲ್ಲಿ ಅಂಥದ್ದೇನೂ ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲ.	{0} के रास्ते में ऐसा कुछ दर्ज नहीं है।
+{0} about halfway between {1} and {2}.	{1} ಮತ್ತು {2} ನಡುವೆ ಸುಮಾರು ಮಧ್ಯದಲ್ಲಿ {0}.	{1} और {2} के लगभग बीच में {0}।
+Nothing like that is listed near the middle.	ಮಧ್ಯದ ಹತ್ತಿರ ಅಂಥದ್ದೇನೂ ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲ.	बीच के आसपास ऐसा कुछ दर्ज नहीं है।
+{0} near {1}.	{1} ಹತ್ತಿರ {0}.	{1} के पास {0}।
+{0} near you.	ನಿಮ್ಮ ಹತ್ತಿರ {0}.	आपके पास {0}।
+No match for that near {0}.	{0} ಹತ್ತಿರ ಅಂಥದ್ದೇನೂ ಸಿಗಲಿಲ್ಲ.	{0} के पास ऐसा कुछ नहीं मिला।
+No match for that near you.	ನಿಮ್ಮ ಹತ್ತಿರ ಅಂಥದ್ದೇನೂ ಸಿಗಲಿಲ್ಲ.	आपके पास ऐसा कुछ नहीं मिला।
+Where to? Say the place as well.	ಎಲ್ಲಿಗೆ? ಸ್ಥಳದ ಹೆಸರನ್ನೂ ಹೇಳಿ.	कहाँ? जगह का नाम भी बताएँ।
+No parking place is saved.	ಪಾರ್ಕಿಂಗ್ ಜಾಗ ಉಳಿಸಿಲ್ಲ.	पार्किंग की कोई जगह सहेजी नहीं है।
+Here is where you parked.	ನೀವು ಗಾಡಿ ನಿಲ್ಲಿಸಿದ್ದು ಇಲ್ಲಿ.	आपने गाड़ी यहाँ खड़ी की थी।
+Show my parking place	ನನ್ನ ಪಾರ್ಕಿಂಗ್ ಜಾಗ ತೋರಿಸಿ	मेरी पार्किंग दिखाएँ
+{0} is {1} away, about {2} {3}.	{0} – {1} ದೂರ, {3} ಸುಮಾರು {2}.	{0} {1} दूर है, {3} लगभग {2}।
+Leave now. {0} is about {1} away {2}, so {3} will be tight.	ಈಗಲೇ ಹೊರಡಿ. {0} – {2} ಸುಮಾರು {1}, {3}ಕ್ಕೆ ತಲುಪುವುದು ಕಷ್ಟವಾಗಬಹುದು.	अभी निकलें। {0} {2} लगभग {1} दूर है, {3} तक पहुँचना मुश्किल होगा।
+Leave by {0} tomorrow to reach {1} by {2}. It takes about {3} {4}, with a little to spare.	{1} – {2}ಕ್ಕೆ ತಲುಪಲು ನಾಳೆ {0}ಕ್ಕೆ ಹೊರಡಿ. {4} ಸುಮಾರು {3} ಬೇಕು, ಸ್ವಲ್ಪ ಸಮಯ ಉಳಿಯುತ್ತದೆ.	{1} {2} तक पहुँचने के लिए कल {0} तक निकलें। {4} लगभग {3} लगते हैं, थोड़ा समय बचाकर।
+Leave by {0} to reach {1} by {2}. It takes about {3} {4}, with a little to spare.	{1} – {2}ಕ್ಕೆ ತಲುಪಲು {0}ಕ್ಕೆ ಹೊರಡಿ. {4} ಸುಮಾರು {3} ಬೇಕು, ಸ್ವಲ್ಪ ಸಮಯ ಉಳಿಯುತ್ತದೆ.	{1} {2} तक पहुँचने के लिए {0} तक निकलें। {4} लगभग {3} लगते हैं, थोड़ा समय बचाकर।
+Leave at {0} and you reach {1} around {2}, about {3} {4}.	{0}ಕ್ಕೆ ಹೊರಟರೆ {1} – ಸುಮಾರು {2}ಕ್ಕೆ ತಲುಪುತ್ತೀರಿ, {4} ಸುಮಾರು {3}.	{0} पर निकलें तो {1} लगभग {2} पर पहुँचेंगे, {4} लगभग {3}।
+{0} to {1} right now {2}, {3} away. You would arrive around {4}.	{1} – ಈಗ {2} {0}, ದೂರ {3}. ಸುಮಾರು {4}ಕ್ಕೆ ತಲುಪುತ್ತೀರಿ.	{1} तक अभी {2} {0}, दूरी {3}। लगभग {4} पर पहुँचेंगे।
+{0} in all, ending at {1}. That is {2} of travel.	ಒಟ್ಟು {0}, ಕೊನೆಯಲ್ಲಿ {1}. ಪ್ರಯಾಣ {2}.	कुल {0}, आख़िर में {1}। सफ़र {2} का है।
+Rain can only be told for about the next four hours.	ಮಳೆಯ ಬಗ್ಗೆ ಮುಂದಿನ ಸುಮಾರು ನಾಲ್ಕು ಗಂಟೆಗಳಿಗೆ ಮಾತ್ರ ಹೇಳಬಹುದು.	बारिश के बारे में सिर्फ़ अगले लगभग चार घंटों का बताया जा सकता है।
+The forecast didn’t answer. Ask again in a moment.	ಹವಾಮಾನ ಮುನ್ಸೂಚನೆ ಸಿಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಹೊತ್ತಿನ ನಂತರ ಕೇಳಿ.	मौसम का पूर्वानुमान नहीं मिला। थोड़ी देर में फिर पूछें।
+Yes, rain is likely on the way to {0}, around {1}.	ಹೌದು, {0} – ಈ ದಾರಿಯಲ್ಲಿ ಸುಮಾರು {1}ಕ್ಕೆ ಮಳೆ ಬರಬಹುದು.	हाँ, {0} के रास्ते में लगभग {1} पर बारिश हो सकती है।
+No rain is forecast on the way to {0} if you leave at {1}.	{1}ಕ್ಕೆ ಹೊರಟರೆ {0} – ಈ ದಾರಿಯಲ್ಲಿ ಮಳೆಯ ಮುನ್ಸೂಚನೆ ಇಲ್ಲ.	{1} पर निकलें तो {0} के रास्ते में बारिश का अनुमान नहीं है।
+Rain is likely here around {0}.	ಇಲ್ಲಿ ಸುಮಾರು {0}ಕ್ಕೆ ಮಳೆ ಬರಬಹುದು.	यहाँ लगभग {0} पर बारिश हो सकती है।
+No rain is forecast here for the next two hours.	ಇಲ್ಲಿ ಮುಂದಿನ ಎರಡು ಗಂಟೆ ಮಳೆಯ ಮುನ್ಸೂಚನೆ ಇಲ್ಲ.	यहाँ अगले दो घंटे बारिश का अनुमान नहीं है।
+Short showers can still surprise it.	ಸಣ್ಣ ಮಳೆ ಮಾತ್ರ ಅನಿರೀಕ್ಷಿತವಾಗಿ ಬರಬಹುದು.	फिर भी हल्की बौछार अचानक आ सकती है।
+Traffic colours are on the map now, on the main bus roads.	ಟ್ರಾಫಿಕ್ ಬಣ್ಣಗಳು ಈಗ ನಕ್ಷೆಯಲ್ಲಿ, ಮುಖ್ಯ ಬಸ್ ರಸ್ತೆಗಳ ಮೇಲೆ ಇವೆ.	ट्रैफ़िक के रंग अब नक्शे पर हैं, मुख्य बस सड़कों पर।
+Show the map	ನಕ್ಷೆ ತೋರಿಸಿ	नक्शा दिखाएँ
+Live traffic to {0} didn’t arrive. Without it, the trip is about {1}.	{0} – ಈ ದಾರಿಯ ಲೈವ್ ಟ್ರಾಫಿಕ್ ಸಿಗಲಿಲ್ಲ. ಅದಿಲ್ಲದೆ ಪ್ರಯಾಣ ಸುಮಾರು {1}.	{0} तक का लाइव ट्रैफ़िक नहीं मिला। उसके बिना सफ़र लगभग {1} का है।
+The way to {0} is clear, about {1} {2}.	{0} – ದಾರಿ ಸರಾಗವಾಗಿದೆ, {2} ಸುಮಾರು {1}.	{0} का रास्ता साफ़ है, {2} लगभग {1}।
+There is about {0} of traffic on the way to {1}. The trip is {2} {3}.	{1} – ಈ ದಾರಿಯಲ್ಲಿ ಟ್ರಾಫಿಕ್‌ನಿಂದ ಸುಮಾರು {0} ತಡ. ಪ್ರಯಾಣ {3} {2}.	{1} के रास्ते में ट्रैफ़िक से लगभग {0} की देरी है। सफ़र {3} {2} का है।
+No bus, metro or train to {0} is listed for that time.	{0} – ಆ ಸಮಯಕ್ಕೆ ಯಾವುದೇ ಬಸ್, ಮೆಟ್ರೋ ಅಥವಾ ರೈಲು ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲ.	{0} के लिए उस समय कोई बस, मेट्रो या ट्रेन दर्ज नहीं है।
+Leave at {0} and reach {1} at {2}.	{0}ಕ್ಕೆ ಹೊರಟು {1} – {2}ಕ್ಕೆ ತಲುಪಿ.	{0} पर निकलें और {1} {2} पर पहुँचें।
+See every step	ಪ್ರತಿ ಹಂತ ನೋಡಿ	हर कदम देखें
+Times are from published timetables.	ಸಮಯಗಳು ಪ್ರಕಟಿತ ವೇಳಾಪಟ್ಟಿಯಿಂದ.	समय प्रकाशित समय-सारणी से हैं।
+Traffic from Ola Maps, under the ODbL.	ಟ್ರಾಫಿಕ್ ಮಾಹಿತಿ: Ola Maps, ODbL ಅಡಿಯಲ್ಲಿ.	ट्रैफ़िक Ola Maps से, ODbL के तहत।
+Directions with these stops	ಈ ನಿಲುಗಡೆಗಳೊಂದಿಗೆ ದಾರಿ	इन पड़ावों के साथ रास्ता
+Go by way of this	ಇದರ ಮೂಲಕ ಹೋಗಿ	इससे होकर जाएँ
+Add home	ಮನೆ ಸೇರಿಸಿ	घर जोड़ें
+Add work	ಕೆಲಸದ ಸ್ಥಳ ಸೇರಿಸಿ	काम की जगह जोड़ें
+Your home isn’t saved yet.	ನಿಮ್ಮ ಮನೆ ಇನ್ನೂ ಉಳಿಸಿಲ್ಲ.	आपका घर अभी सहेजा नहीं है।
+Your work isn’t saved yet.	ನಿಮ್ಮ ಕೆಲಸದ ಸ್ಥಳ ಇನ್ನೂ ಉಳಿಸಿಲ್ಲ.	आपकी काम की जगह अभी सहेजी नहीं है।
+farstone doesn’t know where you are yet. Turn on location and ask again.	ನೀವು ಎಲ್ಲಿದ್ದೀರಿ ಎಂದು farstone ಗೆ ಇನ್ನೂ ತಿಳಿದಿಲ್ಲ. ಲೊಕೇಶನ್ ಆನ್ ಮಾಡಿ ಮತ್ತೆ ಕೇಳಿ.	farstone को अभी पता नहीं कि आप कहाँ हैं। लोकेशन चालू करके फिर पूछें।
+farstone couldn’t find “{0}”. Try the area or a landmark near it.	“{0}” ಸಿಗಲಿಲ್ಲ. ಆ ಪ್ರದೇಶ ಅಥವಾ ಹತ್ತಿರದ ಹೆಗ್ಗುರುತು ಹೇಳಿ.	“{0}” नहीं मिला। इलाका या पास की कोई मशहूर जगह बताएँ।
+farstone couldn’t find this one: {0}.	ಇದು ಸಿಗಲಿಲ್ಲ: {0}.	यह नहीं मिला: {0}।
+farstone couldn’t look along the way. Check your connection and ask again.	ದಾರಿಯುದ್ದಕ್ಕೂ ಹುಡುಕಲು ಆಗಲಿಲ್ಲ. ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಕೇಳಿ.	रास्ते में ढूँढना नहीं हो पाया। कनेक्शन देखकर फिर पूछें।
+That isn’t something a map can answer. Ask about places, routes, traffic, buses or rain.	ಇದಕ್ಕೆ ನಕ್ಷೆ ಉತ್ತರಿಸಲಾರದು. ಸ್ಥಳ, ದಾರಿ, ಟ್ರಾಫಿಕ್, ಬಸ್ ಅಥವಾ ಮಳೆಯ ಬಗ್ಗೆ ಕೇಳಿ.	इसका जवाब नक्शा नहीं दे सकता। जगहों, रास्तों, ट्रैफ़िक, बस या बारिश के बारे में पूछें।
+farstone has no ratings from people, so these are the closest, not the best.	farstone ನಲ್ಲಿ ಜನರ ರೇಟಿಂಗ್ ಇಲ್ಲ. ಇವು ಹತ್ತಿರದವು, ಅತ್ಯುತ್ತಮವಾದವು ಎಂದಲ್ಲ.	farstone में लोगों की रेटिंग नहीं है, इसलिए ये सबसे पास वाले हैं, सबसे अच्छे नहीं।
+farstone doesn’t know prices.	farstone ಗೆ ಬೆಲೆ ತಿಳಿದಿಲ್ಲ.	farstone को दाम पता नहीं हैं।
+farstone can’t tell how busy a place is.	ಸ್ಥಳದಲ್ಲಿ ಎಷ್ಟು ಜನಸಂದಣಿ ಇದೆ ಎಂದು farstone ಹೇಳಲಾರದು.	farstone नहीं बता सकता कि कहाँ कितनी भीड़ है।
+farstone doesn’t have menus.	farstone ನಲ್ಲಿ ಮೆನು ಇಲ್ಲ.	farstone में मेन्यू नहीं हैं।
+farstone can’t book. Call the place to do that.	farstone ಬುಕ್ ಮಾಡಲಾರದು. ಅದಕ್ಕೆ ಅಲ್ಲಿಗೆ ಕರೆ ಮಾಡಿ.	farstone बुकिंग नहीं कर सकता। इसके लिए वहाँ फ़ोन करें।
+farstone has few photos of places.	farstone ನಲ್ಲಿ ಸ್ಥಳಗಳ ಫೋಟೋಗಳು ಕಡಿಮೆ.	farstone में जगहों की तस्वीरें कम हैं।
+Ask needs a signal, so here is the normal search.	ಕೇಳಲು ಸಿಗ್ನಲ್ ಬೇಕು, ಹಾಗಾಗಿ ಸಾಮಾನ್ಯ ಹುಡುಕಾಟ ಇಲ್ಲಿದೆ.	पूछने के लिए सिग्नल चाहिए, इसलिए यह सामान्य खोज है।
+Ask has answered all it can for today. Search still works, and Ask is back tomorrow at 5:30 am.	ಇಂದಿನ ಪ್ರಶ್ನೆಗಳ ಮಿತಿ ಮುಗಿದಿದೆ. ಹುಡುಕಾಟ ಕೆಲಸ ಮಾಡುತ್ತದೆ, ನಾಳೆ ಬೆಳಿಗ್ಗೆ 5:30ಕ್ಕೆ ಮತ್ತೆ ಕೇಳಬಹುದು.	आज के सवालों की सीमा पूरी हो गई। खोज चलती रहेगी, कल सुबह 5:30 बजे फिर पूछ सकेंगे।
+That was a lot of questions at once. Wait a minute and ask again.	ಒಂದೇ ಸಲ ತುಂಬಾ ಪ್ರಶ್ನೆಗಳಾದವು. ಒಂದು ನಿಮಿಷ ಬಿಟ್ಟು ಕೇಳಿ.	एक साथ बहुत सवाल हो गए। एक मिनट रुककर पूछें।
+Ask didn’t answer. Try again in a moment.	ಉತ್ತರ ಬರಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಹೊತ್ತಿನ ನಂತರ ಪ್ರಯತ್ನಿಸಿ.	जवाब नहीं आया। थोड़ी देर में फिर कोशिश करें।
+Something went wrong with that one. Try asking it another way.	ಇದರಲ್ಲಿ ಏನೋ ತಪ್ಪಾಯಿತು. ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಕೇಳಿ.	इसमें कुछ गड़बड़ हुई। दूसरे तरीके से पूछें।

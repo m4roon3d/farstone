@@ -23,7 +23,7 @@ jobs:
         with:
           ref: ${{ github.event_name == 'workflow_run' && 'main' || '' }}
       - name: Test the server
-        run: mkdir /tmp/mf && cp server/worker.js server/test.mjs /tmp/mf/ && cd /tmp/mf && npm init -y >/dev/null && npm i --silent miniflare@4 && node test.mjs
+        run: mkdir /tmp/mf && cp server/worker.js server/ask.js server/test.mjs /tmp/mf/ && cd /tmp/mf && npm init -y >/dev/null && npm i --silent miniflare@4 && node test.mjs
       - name: Fetch the search index
         env:
           GH_TOKEN: ${{ github.token }}
