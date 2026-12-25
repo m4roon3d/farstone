@@ -36,7 +36,7 @@ const Flow=(()=>{ const FRESH=24e4, CELL=.0006, LV={ 5:1, 10:2, 15:3 }, HEAVY=[1
   function credit(y) { const s=map?.getSource('slow'), t=y?'Traffic: Ola Maps, ODbL':''; if (!s||(s.attribution||'')===t) return; s.attribution=t; map.fire('sourcedata',{ dataType:'source', sourceDataType:'metadata', sourceId:'slow', source:s.serialize() }); }
   return { on, has:()=>!off, here:l=>!off&&l.every(s=>s&&home(s.lat,s.lon)), again:n=>{ n.fl=Date.now()-FRESH+2e4; }, apply, wider, keep, credit }; })();
 const showSlow=r=>{ setData('slow',FC([...(r.live?r.live.jam.map(x=>[x.a,x.b,x.l]):r.slow||[])].map(([a,b,l])=>LS(slice(r,a,b),{ l })))); Flow.credit(!!r.live); };
-const ask=(h,ms)=>{ const e=$('#ask'); e.innerHTML=h; e.hidden=false; clearTimeout(e.t); e.t=setTimeout(()=>e.hidden=true,ms); };
+const ask=(h,ms)=>{ const e=$('#ask'); e.dataset.k=''; e.innerHTML=h; e.hidden=false; clearTimeout(e.t); e.t=setTimeout(()=>e.hidden=true,ms); };
 Object.assign(MORE,{ better:d=>{ $('#ask').hidden=true; const b=N?.better; if (!b||d.v!=='1') return; if (Date.now()-b.at>6e4||N.busy) return toast('That way is out of date now.'); follow(b.r,b.rest); showSlow(b.r); const s=snap(b.r,N.gp,0,900); if (s.off<60) N.d=N.gd=s.d; } });
 
 /* Traffic lights: where they are, and how long this phone usually waits at each */
