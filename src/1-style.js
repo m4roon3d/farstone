@@ -100,9 +100,10 @@ function styleFor(mode, base, opts) {
   L.push({ id:'metroT', type:'symbol', source:'metro', minzoom:12.5, filter:['==',['geometry-type'],'Point'], layout:{ 'text-field':['get','n'],'text-font':B,'text-size':12,'text-variable-anchor':['left','right','top','bottom'],'text-radial-offset':1,'text-justify':'auto','text-max-width':8 }, paint:txt(p.label,1.8) });
   L.push({ id:'sun', type:'line', source:'sun', filter:['==',['geometry-type'],'LineString'], layout:{ 'line-cap':'round' }, paint:{ 'line-color':['get','c'],'line-width':5 } });
   L.push({ id:'sunT', type:'symbol', source:'sun', filter:['==',['geometry-type'],'Point'], layout:{ 'text-field':['get','n'],'text-font':B,'text-size':14,'text-allow-overlap':true }, paint:txt(p.label,2.4) });
-  L.push({ id:'hitDot', type:'circle', source:'hits', paint:{ 'circle-radius':['interpolate',['linear'],['zoom'],11,2.5,16,5], 'circle-color':p.cap, 'circle-stroke-color':'#1f2152', 'circle-stroke-width':1.5 } });
-  L.push({ id:'hits', type:'symbol', source:'hits', layout:{ 'symbol-sort-key':['get','i'], 'icon-image':['concat','stone-',['get','g']],'icon-size':.5,'icon-anchor':'bottom','icon-padding':0,'text-field':['step',['zoom'],'',14,['get','name']],'text-font':B,'text-size':12,'text-anchor':'top','text-offset':[0,.2],'text-optional':true,'text-max-width':9 }, paint:txt(p.label,1.8) });
-  L.push({ id:'saved', type:'symbol', source:'saved', layout:{ 'icon-image':['concat','stone-',['get','g']],'icon-size':.4,'icon-anchor':'bottom','icon-allow-overlap':true } });
+  const pinned=['case',['boolean',['feature-state','up'],false],0,1];
+  L.push({ id:'hitDot', type:'circle', source:'hits', paint:{ 'circle-radius':['interpolate',['linear'],['zoom'],11,2.5,16,5], 'circle-color':p.cap, 'circle-stroke-color':'#1f2152', 'circle-stroke-width':1.5, 'circle-opacity':pinned, 'circle-stroke-opacity':pinned } });
+  L.push({ id:'hits', type:'symbol', source:'hits', layout:{ 'symbol-sort-key':['get','i'], 'icon-image':'drop-dot','icon-size':.65,'icon-anchor':'bottom','icon-padding':0,'text-field':['step',['zoom'],'',14,['get','name']],'text-font':B,'text-size':12,'text-anchor':'top','text-offset':[0,.2],'text-optional':true,'text-max-width':9 }, paint:txt(p.label,1.8) });
+  L.push({ id:'saved', type:'symbol', source:'saved', layout:{ 'icon-image':['concat','drop-',['get','g']],'icon-size':.62,'icon-anchor':'bottom','icon-allow-overlap':true } });
   const e = { type:'geojson', data:{ type:'FeatureCollection', features:[] } };
   return { version:8, name:'farstone', projection:{ type:'globe' }, glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sky:{ 'sky-color':p.sky, 'horizon-color':p.horizon, 'fog-color':p.horizon, 'fog-ground-blend':.7, 'horizon-fog-blend':.6, 'sky-horizon-blend':.7, 'atmosphere-blend':['interpolate',['linear'],['zoom'],0,.9,5,.8,7,0] },
@@ -111,6 +112,6 @@ function styleFor(mode, base, opts) {
       sat:{ type:'raster', tileSize:256, maxzoom:18, tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], attribution:'Imagery © Esri, Maxar, Earthstar Geographics' },
       dem:{ type:'raster-dem', encoding:'terrarium', tileSize:256, maxzoom:13, tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], attribution:'Terrain: Mapzen, AWS Open Data' },
       dem3:{ type:'raster-dem', encoding:'terrarium', tileSize:256, maxzoom:12, tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'] },
-      reach:e, alts:e, route:{ ...e, tolerance:.2 }, done:e, pace:e, feel:e, slow:e, legs:e, manv:e, rule:e, ahead:e, metro:e, reports:e, lights:e, sun:e, hits:e, saved:e },
+      reach:e, alts:e, route:{ ...e, tolerance:.2 }, done:e, pace:e, feel:e, slow:e, legs:e, manv:e, rule:e, ahead:e, metro:e, reports:e, lights:e, sun:e, hits:{ ...e, promoteId:'i' }, saved:e },
     layers:L };
 }

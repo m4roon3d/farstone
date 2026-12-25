@@ -84,3 +84,6 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: node tests/phone.mjs apk/app-debug.apk $([ -d areas ] && echo areas)
+      - name: Say why the virtual phone died
+        if: failure()
+        run: lscpu | grep -E "Model name|^CPU\(s\)"; free -m; df -h / | tail -1; sudo dmesg -T | grep -iE "oom|killed|segfault|trap|kvm|qemu" | tail -20; find /tmp/android-runner -maxdepth 2 | head
