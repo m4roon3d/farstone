@@ -16,42 +16,7 @@ const POI_GROUPS = {
   civic:{c:'#58607f',n:'#abb2d6',k:['school','college','university','kindergarten','police','fire_station','town_hall','post','toilets','office','embassy']}
 };
 const groupOf = k => { for (const g in POI_GROUPS) if (POI_GROUPS[g].k.includes(k)) return g; return /restaurant|food|eatery|bakery/.test(k)?'food':/clinic|medic|dental|health|doctor|surgery/.test(k)?'health':/_store$|_shop$|shopping|boutique|salon|dealer|convenience|greengrocer/.test(k)?'shop':/hotel|hostel|guest_house/.test(k)?'stay':/bank|credit/.test(k)?'money':/^(station|halt|bus_station|bus_stop)$/.test(k)?'transit':/gym|sport|fitness|yoga/.test(k)?'green':/gallery|viewpoint|castle|peak/.test(k)?'culture':'civic'; };
-/* 24-unit line glyphs, drawn for Kos */
-const G = {
-  food:'M8 4v6a2 2 0 0 1-4 0V4M6 12v8M17 20v-6h-3V8c0-2.500 1.500-4 3-4z',
-  cafe:'M5 9h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10h2a2 2 0 0 1 0 5h-2M9 3v3M12.500 3v3',
-  bar:'M5 5h14l-7 8zM12 13v6M8 20h8',
-  shop:'M6 9h12l1 11H5zM9 9V7a3 3 0 0 1 6 0v2',
-  health:'M12 5v14M5 12h14',
-  transit:'M7 4h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM5 11h14M8 20l1.500-3M16 20l-1.500-3M8.500 14h.01M15.500 14h.01',
-  stay:'M4 19V7M4 15h16v4M20 15v-2a3 3 0 0 0-3-3h-7v5M7 12h.01',
-  fuel:'M6 20V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14M4 20h12M6 10h8M14 12h2a1.500 1.500 0 0 1 1.500 1.500V16a1.500 1.500 0 0 0 3 0V9l-3-3',
-  parking:'M8 20V4h5a4.500 4.500 0 0 1 0 9H8',
-  money:'M7 5h10M7 9h10M8 5h2.500a4 4 0 0 1 0 8H7l7 7',
-  culture:'M4 9l8-5 8 5zM6 9v8M10 9v8M14 9v8M18 9v8M4 20h16',
-  worship:'M12 3v3M12 6c4 3 5 5 5 8H7c0-3 1-5 5-8zM6 14h12v6H6zM12 20v-3',
-  green:'M12 21v-7M12 14c-4 0-6-2-6-5s3-6 6-6 6 3 6 6-2 5-6 5z',
-  civic:'M5 20V6l7-3 7 3v14M4 20h16M9 9h.01M15 9h.01M9 13h.01M15 13h.01M12 20v-3',
-  search:'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16 16l5 5', close:'M6 6l12 12M18 6L6 18', back:'M15 5l-7 7 7 7',
-  over:'M3 19h3c5 0 5-9 11-9h4M18 7l3 3-3 3M3 14h2M14 19h7', under:'M3 9h18M7 9v4M17 9v4M3 18h15M15 15l3 3-3 3', narrow:'M9 4v16M15 4v16M2 12h4M4.500 9.500 7 12l-2.500 2.500M22 12h-4M19.500 9.500 17 12l2.500 2.500', rough:'M2 16h3l2-4 3 6 3-9 3 8 2-3 1 2h3', post:'M4 6h16v12H4zM4 7l8 6 8-6', trips:'M5.500 16.500A8 8 0 1 0 4 11M4 5.500V11h5.500M12 8v4.500l3 2', sos:'M12 3l7.500 3v5.500c0 4.600-3 8-7.500 9.500-4.500-1.500-7.500-4.900-7.500-9.500V6zM12 8.500v7M8.500 12h7', eye:'M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z', locate:'M12 3v3M12 18v3M3 12h3M18 12h3M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10z', layers:'M12 4l9 5-9 5-9-5zM3 14l9 5 9-5',
-  route:'M6 20a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM18 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6',
-  home:'M4 11l8-7 8 7v9h-5v-5H9v5H4z', work:'M4 8h16v11H4zM9 8V5h6v3M4 13h16', star:'M12 4l2.500 5.200 5.500.8-4 4 1 5.700-5-2.800-5 2.800 1-5.700-4-4 5.500-.8z',
-  clock:'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM12 8v4l3 2', share:'M12 15V4M8 8l4-4 4 4M5 13v6h14v-6', reach:'M12 11a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM8 8a5.600 5.600 0 0 0 0 8M16 8a5.600 5.600 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14',
-  car:'M4 16v-4l2-5h12l2 5v4zM4 12h16M6 16v2M18 16v2M7.500 14h.01M16.500 14h.01', moto:'M6 18a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM18 18a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM6 15h6l3-5M10 9h5l3 6M14 6h3',
-  bike:'M6 18a3.500 3.500 0 1 1 0-7 3.500 3.500 0 0 1 0 7zM18 18a3.500 3.500 0 1 1 0-7 3.500 3.500 0 0 1 0 7zM6 14.500l4-6h5l3 6M10 8.500l3 6 2.500-6M8.500 6h3M15 8.500L14.500 6H17',
-  walk:'M13 5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM9 21l3-6-2-3 1-5 3 1 1 3 3 1M12 15l3 2 1 4M8 12l1-3 2-2',
-  plus:'M12 5v14M5 12h14', swap:'M8 4v15M8 19l-3-3M8 19l3-3M16 20V5M16 5l-3 3M16 5l3 3', phone:'M6 4h4l1.500 4-2 1.500a10 10 0 0 0 5 5l1.500-2 4 1.500v4a2 2 0 0 1-2 2A15 15 0 0 1 4 6a2 2 0 0 1 2-2z',
-  web:'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16', pin:'M12 21c-4-5-6-8-6-11a6 6 0 0 1 12 0c0 3-2 6-6 11zM12 8a2 2 0 1 1 0 4 2 2 0 0 1 0-4z',
-  mic:'M12 4a3 3 0 0 1 3 3v4a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v3M9 20h6', padlock:'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3M12 14.500v2', voice:'M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11', mute:'M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4', hud:'M4 6h16v10H4zM8 20h8M10 13l2-4 2 4', list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
-  ruler:'M4 16L16 4l4 4L8 20zM8 12l2 2M11 9l2 2M14 6l2 2', cruise:'M4 17a8 8 0 1 1 16 0M12 17l4-5M4 20h16', night:'M19 14A8 8 0 1 1 10 5a6.500 6.500 0 0 0 9 9z', signal:'M9 3h6v18H9zM12 7h.01M12 12h.01M12 17h.01', camera:'M4 8h4l1.500-2h5L16 8h4v11H4zM12 10a3 3 0 1 1 0 6 3 3 0 0 1 0-6z', bump:'M3 17h4c1-5 9-5 10 0h4',
-  paint:'M12 4c5 0 8 3 8 7 0 3-2 4-4 4h-2c-2 0-2 2-1 3s0 2-1 2a8 8 0 0 1 0-16zM8 11h.01M11 8h.01M15.500 9h.01',
-  bus:'M6 4h12a2 2 0 0 1 2 2v11H4V6a2 2 0 0 1 2-2zM4 11h16M7 17v3M17 17v3M8 14h.01M16 14h.01', rail:'M8 3h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM5 10h14M9 13.500h.01M15 13.500h.01M8 17l-3 4M16 17l3 4', gear:'M4 7h10M18 7h2M4 17h2M10 17h10M16 4.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5zM8 14.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z', sync:'M5 12a7 7 0 0 1 12-5l2 2M19 5v4h-4M19 12a7 7 0 0 1-12 5l-2-2M5 19v-4h4',
-  pothole:'M3 8h18M3 8l3 0 2 7 3-2 2 4 3-6 2-3h3M9 19h7', water:'M3 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0M12 3c2 2.500 3 3.500 3 5a3 3 0 0 1-6 0c0-1.500 1-2.500 3-5z', closed:'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM7.500 12h9', police:'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4', crash:'M12 4l9 16H3zM12 10v4M12 17h.01', jam:'M8 3h8v18H8zM12 7h.01M12 12h.01M12 17h.01M5 7h3M16 7h3M5 12h3M16 12h3',
-  auto:'M4 16v-6l4-5h7l5 6v5zM4 11h16M12 5v6M7.500 19a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3zM16.500 19a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3z',
-  down:'M12 4v11M7 10l5 5 5-5M5 20h14',
-  toll:'M5 20V6M5 8h15v4H5M10 8l-2 4M15 8l-2 4', trash:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13', play:'M8 5l11 7-11 7z', rain:'M7 15a4 4 0 0 1 0-8 5 5 0 0 1 9.500 1A3.500 3.500 0 0 1 17 15zM9 18l-1 2M13 18l-1 2M17 18l-1 2', sun:'M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M18.400 5.600L17 7M7 17l-1.400 1.400', cloud:'M7 17a4 4 0 0 1 0-8 5 5 0 0 1 9.500 1A3.500 3.500 0 0 1 17 17z', copy:'M8 8h11v12H8zM5 16V4h11'
-};
-const ic = (n, cls='') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${G[n]||G.pin}"/></svg>`;
+const ic = (n, cls='') => `<svg class="i ${cls}" viewBox="0 -960 960 960" aria-hidden="true"><path d="${G[n]||G.pin}"/></svg>`;
 
 function styleFor(mode, base, opts) {
   const p = PAL[mode], dk = p.dark, sat = base === 'satellite', ter = base === 'terrain';
