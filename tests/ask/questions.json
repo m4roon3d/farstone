@@ -2515,5 +2515,479 @@
 ]
 ]
 ]
+},
+{
+"l": "en",
+"q": "Any chaat shop near Basavanagudi",
+"task": [
+"find"
+],
+"kinds": [
+[
+"food"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"place"
+]
+],
+[
+[
+"places",
+"~",
+"basavanagudi"
+]
+]
+],
+"new": true
+},
+{
+"l": "en",
+"q": "get me to Tin Factory without flyovers or tolls",
+"task": [
+"go"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"tin factory"
+]
+],
+[
+[
+"avoid",
+"=",
+"tolls"
+]
+]
+],
+"new": true
+},
+{
+"l": "en",
+"q": "I have to be at Manyata Tech Park by 9:30 tomorrow, what time do I start on my scooty",
+"task": [
+"time"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"manyata"
+]
+],
+[
+[
+"arrive",
+"=",
+"09:30"
+]
+],
+[
+[
+"mode",
+"=",
+"moto"
+]
+]
+],
+"new": true
+},
+{
+"l": "en",
+"q": "HP petrol pump on the way to Tumkur",
+"task": [
+"find"
+],
+"kinds": [
+[
+"fuel"
+]
+],
+"want": [
+[
+[
+"name",
+"~",
+"hp"
+],
+[
+"name",
+"~",
+"hindustan"
+]
+],
+[
+[
+"near",
+"=",
+"route"
+]
+],
+[
+[
+"to",
+"~",
+"tumk"
+]
+]
+],
+"new": true
+},
+{
+"l": "en",
+"q": "should I carry an umbrella if I go to Yelahanka at 5",
+"task": [
+"rain"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"yelahanka"
+]
+],
+[
+[
+"leave",
+"=",
+"17:00"
+]
+]
+],
+"new": true
+},
+{
+"l": "en",
+"q": "drop my friend at Hebbal and then go to office",
+"task": [
+"plan",
+"go"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"=",
+"work"
+]
+]
+],
+"new": true
+},
+{
+"l": "en",
+"q": "what is the capital of France",
+"task": [
+"none"
+],
+"kinds": [],
+"want": [],
+"new": true
+},
+{
+"l": "en",
+"q": "police station close to Shivajinagar",
+"task": [
+"find"
+],
+"kinds": [
+[
+"police"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"place"
+]
+],
+[
+[
+"places",
+"~",
+"shivaji"
+]
+]
+],
+"new": true
+},
+{
+"l": "hi",
+"q": "मेट्रो स्टेशन तक पैदल ले चलो",
+"task": [
+"go",
+"find"
+],
+"kinds": [],
+"want": [
+[
+[
+"mode",
+"=",
+"walk"
+]
+]
+],
+"new": true
+},
+{
+"l": "hi",
+"q": "घर के रास्ते में किराने की दुकान",
+"task": [
+"find"
+],
+"kinds": [
+[
+"grocery"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"route"
+]
+],
+[
+[
+"to",
+"=",
+"home"
+]
+]
+],
+"new": true
+},
+{
+"l": "hi",
+"q": "चेन्नई पहुँचने में कितना समय लगेगा",
+"task": [
+"time"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"chennai"
+]
+]
+],
+"new": true
+},
+{
+"l": "hi",
+"q": "raat 12 baje tak khula cafe batao Indiranagar mein",
+"task": [
+"find"
+],
+"kinds": [
+[
+"cafe"
+]
+],
+"want": [
+[
+[
+"open",
+"=",
+"00:00"
+],
+[
+"open",
+"=",
+"23:59"
+]
+],
+[
+[
+"places",
+"~",
+"indiranagar"
+]
+]
+],
+"new": true
+},
+{
+"l": "hi",
+"q": "abhi Silk Board pe jam hai kya",
+"task": [
+"traffic"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"silk"
+],
+[
+"places",
+"~",
+"silk"
+]
+]
+],
+"new": true
+},
+{
+"l": "hi",
+"q": "kal subah 8 baje railway station pahunchna hai kab niklu",
+"task": [
+"time"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"station"
+]
+],
+[
+[
+"arrive",
+"=",
+"08:00"
+]
+]
+],
+"new": true
+},
+{
+"l": "kn",
+"q": "ಬನಶಂಕರಿಯಲ್ಲಿ ಪಾರ್ಕ್ ತೋರಿಸು",
+"task": [
+"find"
+],
+"kinds": [
+[
+"park"
+]
+],
+"want": [
+[
+[
+"places",
+"~",
+"banashankari"
+]
+]
+],
+"new": true
+},
+{
+"l": "kn",
+"q": "ಆಫೀಸ್‌ಗೆ ಎಷ್ಟು ಹೊತ್ತು ಆಗುತ್ತೆ ಬೈಕಲ್ಲಿ",
+"task": [
+"time"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"=",
+"work"
+]
+],
+[
+[
+"mode",
+"=",
+"moto"
+]
+]
+],
+"new": true
+},
+{
+"l": "kn",
+"q": "ಹತ್ತಿರದ ಬಸ್ ಸ್ಟಾಪ್ ಎಲ್ಲಿದೆ",
+"task": [
+"find"
+],
+"kinds": [
+[
+"busstop"
+]
+],
+"want": [],
+"new": true
+},
+{
+"l": "kn",
+"q": "Yeshwanthpur ge hogo bus yavaga barutte",
+"task": [
+"bus"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"yeshwan"
+],
+[
+"to",
+"~",
+"yeswan"
+]
+]
+],
+"new": true
+},
+{
+"l": "kn",
+"q": "ಸಂಜೆ 6 ಗಂಟೆಗೆ ಹೊರಟರೆ ಮಳೆ ಸಿಗುತ್ತಾ",
+"task": [
+"rain"
+],
+"kinds": [],
+"want": [
+[
+[
+"leave",
+"=",
+"18:00"
+]
+]
+],
+"new": true
+},
+{
+"l": "kn",
+"q": "hattira iro medical shop thorsu",
+"task": [
+"find"
+],
+"kinds": [
+[
+"pharmacy"
+]
+],
+"want": [],
+"new": true
 }
 ]
