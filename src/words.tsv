@@ -42,7 +42,7 @@ Add address	ವಿಳಾಸ ಸೇರಿಸಿ	पता जोड़ें
 Saved	ಉಳಿಸಿದೆ	सेव है
 Recent	ಇತ್ತೀಚಿನವು	हाल के
 Clear recent places	ಇತ್ತೀಚಿನ ಸ್ಥಳಗಳನ್ನು ಅಳಿಸಿ	हाल की जगहें मिटाएँ
-Tap any place on the map to open it, or hold a finger down to drop a stone.	ಯಾವುದೇ ಸ್ಥಳ ತೆರೆಯಲು ನಕ್ಷೆಯಲ್ಲಿ ಅದನ್ನು ಒತ್ತಿ. ಕಲ್ಲು ನೆಡಲು ಬೆರಳನ್ನು ಒತ್ತಿ ಹಿಡಿಯಿರಿ.	किसी जगह को खोलने के लिए नक्शे पर उसे छुएँ, या पत्थर लगाने के लिए उँगली दबाए रखें।
+Tap any place on the map to open it, or hold a finger down to drop a pin.	ಯಾವುದೇ ಸ್ಥಳ ತೆರೆಯಲು ನಕ್ಷೆಯಲ್ಲಿ ಅದನ್ನು ಒತ್ತಿ. ಪಿನ್ ಹಾಕಲು ಬೆರಳನ್ನು ಒತ್ತಿ ಹಿಡಿಯಿರಿ.	किसी जगह को खोलने के लिए नक्शे पर उसे छुएँ, या पिन लगाने के लिए उँगली दबाए रखें।
 Address for home	ಮನೆಯ ವಿಳಾಸ	घर का पता
 Address for work	ಕೆಲಸದ ವಿಳಾಸ	दफ़्तर का पता
 Start from	ಎಲ್ಲಿಂದ	कहाँ से
@@ -51,6 +51,7 @@ Your location	ನಿಮ್ಮ ಸ್ಥಳ	आपकी जगह
 Centre of the map	ನಕ್ಷೆಯ ಮಧ್ಯಭಾಗ	नक्शे का बीच
 Point on the map	ನಕ್ಷೆಯ ಮೇಲಿನ ಜಾಗ	नक्शे पर जगह
 Dropped stone	ನೆಟ್ಟ ಕಲ್ಲು	लगाया हुआ पत्थर
+Dropped pin	ಹಾಕಿದ ಪಿನ್	लगाया हुआ पिन
 Unnamed place	ಹೆಸರಿಲ್ಲದ ಸ್ಥಳ	बिना नाम की जगह
 Shared place	ಹಂಚಿಕೊಂಡ ಸ್ಥಳ	शेयर की गई जगह
 Coordinates	ನಿರ್ದೇಶಾಂಕಗಳು	निर्देशांक

@@ -4,7 +4,7 @@ const LANG=(()=>{ const s=store.get('lang',null); if (LANGS[s]) return s; const 
 document.documentElement.lang=LANG;
 const WORDS=__WORDS__;
 /* names and other people's text sit in <bdi>, which is never translated */
-const bdi=s=>`<bdi>${esc(s)}</bdi>`, OURS=new Set(['Your location','Point on the map','Dropped stone','Unnamed place','Centre of the map','Shared place','Choose a start','Choose where to go']), nameIn=p=>OURS.has(p?.name)?tr(p.name):p?.ln?.[LANG]||p?.name||'', who=p=>bdi(nameIn(p));
+const bdi=s=>`<bdi>${esc(s)}</bdi>`, OURS=new Set(['Your location','Point on the map','Dropped stone','Dropped pin','Unnamed place','Centre of the map','Shared place','Choose a start','Choose where to go']), nameIn=p=>OURS.has(p?.name)?tr(p.name):p?.ln?.[LANG]||p?.name||'', who=p=>bdi(nameIn(p));
 const tr=(()=>{ if (LANG==='en') return s=>s; const col=LANG==='kn'?1:2, M=new Map(), P=[], C=new Map();
   for (const w of WORDS) { const to=w[col]; if (!to) continue; M.set(w[0],to); if (/\{0\}/.test(w[0])) P.push([new RegExp('^'+w[0].split(/\{\d\}/).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('(.+?)')+'$','s'),[...w[0].matchAll(/\{(\d)\}/g)].map(x=>+x[1]),to,w[0].length]); }
   P.sort((a,b)=>b[3]-a[3]);
