@@ -1,0 +1,2993 @@
+[
+{
+"l": "en",
+"q": "restaurants near me",
+"task": [
+"find"
+],
+"kinds": [
+[
+"food"
+]
+],
+"want": []
+},
+{
+"l": "en",
+"q": "show me petrol bunks nearby",
+"task": [
+"find"
+],
+"kinds": [
+[
+"fuel"
+]
+],
+"want": []
+},
+{
+"l": "en",
+"q": "pure veg restaurant open now",
+"task": [
+"find"
+],
+"kinds": [
+[
+"food"
+]
+],
+"want": [
+[
+[
+"veg",
+"=",
+"yes"
+]
+],
+[
+[
+"open",
+"=",
+"now"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "ATM on the way to office",
+"task": [
+"find"
+],
+"kinds": [
+[
+"atm"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"route"
+]
+],
+[
+[
+"to",
+"=",
+"work"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "nearest EV charging station",
+"task": [
+"find"
+],
+"kinds": [
+[
+"ev"
+]
+],
+"want": []
+},
+{
+"l": "en",
+"q": "take me home",
+"task": [
+"go"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"=",
+"home"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "navigate to Cubbon Park avoiding tolls",
+"task": [
+"go"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"cubbon"
+]
+],
+[
+[
+"avoid",
+"=",
+"tolls"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "how long to reach Electronic City by bike",
+"task": [
+"time"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"electronic"
+]
+],
+[
+[
+"mode",
+"=",
+"moto"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "when should I leave to reach the airport by 6 am tomorrow",
+"task": [
+"time"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"airport"
+]
+],
+[
+[
+"arrive",
+"=",
+"06:00"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "will it rain on my way to work",
+"task": [
+"rain"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"=",
+"work"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "will I get wet if I leave at 6 pm on my scooter",
+"task": [
+"rain"
+],
+"kinds": [],
+"want": [
+[
+[
+"leave",
+"=",
+"18:00"
+]
+],
+[
+[
+"mode",
+"=",
+"moto"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "how is the traffic to Whitefield right now",
+"task": [
+"traffic"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"whitefield"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "which bus goes to Majestic",
+"task": [
+"bus"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"majestic"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "next metro from Indiranagar to MG Road",
+"task": [
+"bus"
+],
+"kinds": [],
+"want": [
+[
+[
+"from",
+"~",
+"indiranagar"
+]
+],
+[
+[
+"to",
+"~",
+"mg road"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "fill petrol, withdraw cash and then go home",
+"task": [
+"plan"
+],
+"kinds": [
+[
+"fuel"
+],
+[
+"atm"
+]
+],
+"want": [
+[
+[
+"to",
+"=",
+"home"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "pick up medicines and groceries on the way home",
+"task": [
+"plan"
+],
+"kinds": [
+[
+"pharmacy"
+],
+[
+"grocery"
+]
+],
+"want": [
+[
+[
+"to",
+"=",
+"home"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "somewhere to meet between Koramangala and Hebbal for coffee",
+"task": [
+"find"
+],
+"kinds": [
+[
+"cafe"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"middle"
+]
+],
+[
+[
+"places",
+"~",
+"koramangala"
+]
+],
+[
+[
+"places",
+"~",
+"hebbal"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "best biryani near Jayanagar",
+"task": [
+"find"
+],
+"kinds": [
+[
+"food"
+]
+],
+"want": [
+[
+[
+"name",
+"~",
+"biryani"
+]
+],
+[
+[
+"near",
+"=",
+"place"
+]
+],
+[
+[
+"places",
+"~",
+"jayanagar"
+]
+],
+[
+[
+"lacks",
+"=",
+"reviews"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "cheap hotel near Mysuru palace",
+"task": [
+"find"
+],
+"kinds": [
+[
+"hotel"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"place"
+]
+],
+[
+[
+"places",
+"~",
+"mysuru"
+],
+[
+"places",
+"~",
+"mysore"
+]
+],
+[
+[
+"lacks",
+"=",
+"price"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "coffee after 10 pm near Koramangala",
+"task": [
+"find"
+],
+"kinds": [
+[
+"cafe"
+]
+],
+"want": [
+[
+[
+"open",
+"=",
+"22:00"
+]
+],
+[
+[
+"near",
+"=",
+"place"
+]
+],
+[
+[
+"places",
+"~",
+"koramangala"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "where did I park my car",
+"task": [
+"go"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"=",
+"car"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "dosa place on the way to Mysore",
+"task": [
+"find"
+],
+"kinds": [
+[
+"food"
+]
+],
+"want": [
+[
+[
+"name",
+"~",
+"dosa"
+]
+],
+[
+[
+"near",
+"=",
+"route"
+]
+],
+[
+[
+"to",
+"~",
+"mysore"
+],
+[
+"to",
+"~",
+"mysuru"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "I need a toilet urgently",
+"task": [
+"find"
+],
+"kinds": [
+[
+"toilet"
+]
+],
+"want": []
+},
+{
+"l": "en",
+"q": "hospital with emergency near me",
+"task": [
+"find"
+],
+"kinds": [
+[
+"hospital"
+]
+],
+"want": []
+},
+{
+"l": "en",
+"q": "parking near Commercial Street",
+"task": [
+"find"
+],
+"kinds": [
+[
+"parking"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"place"
+]
+],
+[
+[
+"places",
+"~",
+"commercial"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "walk to the nearest metro station",
+"task": [
+"find",
+"go"
+],
+"kinds": [
+[
+"station"
+]
+],
+"want": [
+[
+[
+"mode",
+"=",
+"walk"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "Indian Oil bunk near HSR layout",
+"task": [
+"find"
+],
+"kinds": [
+[
+"fuel"
+]
+],
+"want": [
+[
+[
+"name",
+"~",
+"indian oil"
+]
+],
+[
+[
+"near",
+"=",
+"place"
+]
+],
+[
+[
+"places",
+"~",
+"hsr"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "puncture shop open now",
+"task": [
+"find"
+],
+"kinds": [
+[
+"mechanic"
+]
+],
+"want": [
+[
+[
+"open",
+"=",
+"now"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "temple near Malleshwaram",
+"task": [
+"find"
+],
+"kinds": [
+[
+"temple"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"place"
+]
+],
+[
+[
+"places",
+"~",
+"malleshwaram"
+],
+[
+"places",
+"~",
+"malleswaram"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "drive to Nandi Hills and stop for breakfast on the way",
+"task": [
+"plan",
+"find"
+],
+"kinds": [
+[
+"food"
+]
+],
+"want": [
+[
+[
+"to",
+"~",
+"nandi"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "how far is Coorg from here",
+"task": [
+"time"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"coorg"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "leave office at 7, reach home by when",
+"task": [
+"time"
+],
+"kinds": [],
+"want": [
+[
+[
+"from",
+"=",
+"work"
+]
+],
+[
+[
+"to",
+"=",
+"home"
+]
+],
+[
+[
+"leave",
+"=",
+"19:00"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "is Lalbagh crowded now",
+"task": [
+"none",
+"find",
+"time",
+"go"
+],
+"kinds": [],
+"want": [
+[
+[
+"lacks",
+"=",
+"crowd"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "who won the cricket match yesterday",
+"task": [
+"none"
+],
+"kinds": [],
+"want": []
+},
+{
+"l": "en",
+"q": "write me a poem about rain",
+"task": [
+"none"
+],
+"kinds": [],
+"want": []
+},
+{
+"l": "en",
+"q": "Starbucks",
+"task": [
+"find",
+"go"
+],
+"kinds": [
+[
+"cafe",
+"place"
+]
+],
+"want": [
+[
+[
+"name",
+"~",
+"starbucks"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "kids friendly park close by",
+"task": [
+"find"
+],
+"kinds": [
+[
+"park"
+]
+],
+"want": []
+},
+{
+"l": "en",
+"q": "avoid narrow roads and take me to Banashankari",
+"task": [
+"go"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"banashankari"
+]
+],
+[
+[
+"avoid",
+"=",
+"narrow"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "romantic dinner place with a view",
+"task": [
+"find"
+],
+"kinds": [
+[
+"food"
+]
+],
+"want": [
+[
+[
+"lacks",
+"=",
+"reviews"
+],
+[
+"lacks",
+"=",
+"other"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "medical shop which is open at midnight",
+"task": [
+"find"
+],
+"kinds": [
+[
+"pharmacy"
+]
+],
+"want": [
+[
+[
+"open",
+"=",
+"00:00"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "पास में पेट्रोल पंप",
+"task": [
+"find"
+],
+"kinds": [
+[
+"fuel"
+]
+],
+"want": []
+},
+{
+"l": "hi",
+"q": "मुझे घर ले चलो",
+"task": [
+"go"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"=",
+"home"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "रास्ते में एटीएम चाहिए, ऑफिस जा रहा हूँ",
+"task": [
+"find"
+],
+"kinds": [
+[
+"atm"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"route"
+]
+],
+[
+[
+"to",
+"=",
+"work"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "अभी खुला शाकाहारी रेस्टोरेंट",
+"task": [
+"find"
+],
+"kinds": [
+[
+"food"
+]
+],
+"want": [
+[
+[
+"veg",
+"=",
+"yes"
+]
+],
+[
+[
+"open",
+"=",
+"now"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "एयरपोर्ट सुबह 5 बजे पहुँचना है, कब निकलूँ",
+"task": [
+"time"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"airport"
+]
+],
+[
+[
+"arrive",
+"=",
+"05:00"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "क्या घर जाते समय बारिश होगी",
+"task": [
+"rain"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"=",
+"home"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "मैजेस्टिक जाने वाली बस कब आएगी",
+"task": [
+"bus"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"majestic"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "कोरमंगला के पास अच्छी चाय की दुकान",
+"task": [
+"find"
+],
+"kinds": [
+[
+"cafe",
+"food"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"place"
+]
+],
+[
+[
+"places",
+"~",
+"koramangala"
+]
+],
+[
+[
+"lacks",
+"=",
+"reviews"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "दवाई की दुकान जो रात 11 बजे खुली हो",
+"task": [
+"find"
+],
+"kinds": [
+[
+"pharmacy"
+]
+],
+"want": [
+[
+[
+"open",
+"=",
+"23:00"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "पेट्रोल भरवाकर सब्ज़ी लेकर घर जाना है",
+"task": [
+"plan"
+],
+"kinds": [
+[
+"fuel"
+],
+[
+"grocery"
+]
+],
+"want": [
+[
+[
+"to",
+"=",
+"home"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "मेरी गाड़ी कहाँ खड़ी है",
+"task": [
+"go"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"=",
+"car"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "व्हाइटफील्ड का ट्रैफिक कैसा है",
+"task": [
+"traffic"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"whitefield"
+],
+[
+"places",
+"~",
+"whitefield"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "यहाँ से मैसूर कितनी दूर है",
+"task": [
+"time"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"mysore"
+],
+[
+"to",
+"~",
+"mysuru"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "नज़दीकी अस्पताल",
+"task": [
+"find"
+],
+"kinds": [
+[
+"hospital"
+]
+],
+"want": []
+},
+{
+"l": "hi",
+"q": "टोल के बिना हैदराबाद का रास्ता",
+"task": [
+"go"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"hyderabad"
+]
+],
+[
+[
+"avoid",
+"=",
+"tolls"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "paas mein koi dhaba hai kya",
+"task": [
+"find"
+],
+"kinds": [
+[
+"food"
+]
+],
+"want": [
+[
+[
+"name",
+"~",
+"dhaba"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "office jaate waqt nashta kahan milega",
+"task": [
+"find"
+],
+"kinds": [
+[
+"food"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"route"
+]
+],
+[
+[
+"to",
+"=",
+"work"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "ghar jaane mein kitna time lagega bike se",
+"task": [
+"time"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"=",
+"home"
+]
+],
+[
+[
+"mode",
+"=",
+"moto"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "mandir dikhao jayanagar ke paas",
+"task": [
+"find"
+],
+"kinds": [
+[
+"temple"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"place"
+]
+],
+[
+[
+"places",
+"~",
+"jayanagar"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "sasta hotel railway station ke paas",
+"task": [
+"find"
+],
+"kinds": [
+[
+"hotel"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"place"
+]
+],
+[
+[
+"places",
+"~",
+"station"
+]
+],
+[
+[
+"lacks",
+"=",
+"price"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "metro se MG Road kaise jaun",
+"task": [
+"bus",
+"go"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"mg road"
+]
+],
+[
+[
+"mode",
+"=",
+"transit"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "puncture wala abhi khula hai kya",
+"task": [
+"find"
+],
+"kinds": [
+[
+"mechanic"
+]
+],
+"want": [
+[
+[
+"open",
+"=",
+"now"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "mujhe aur mere dost ko milna hai, main HSR mein hoon wo Hebbal mein, beech mein cafe batao",
+"task": [
+"find"
+],
+"kinds": [
+[
+"cafe"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"middle"
+]
+],
+[
+[
+"places",
+"~",
+"hsr"
+]
+],
+[
+[
+"places",
+"~",
+"hebbal"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "ek chutkula sunao",
+"task": [
+"none"
+],
+"kinds": [],
+"want": []
+},
+{
+"l": "hi",
+"q": "toilet kahan hai",
+"task": [
+"find"
+],
+"kinds": [
+[
+"toilet"
+]
+],
+"want": []
+},
+{
+"l": "hi",
+"q": "pehle ATM phir medical store phir ghar",
+"task": [
+"plan"
+],
+"kinds": [
+[
+"atm"
+],
+[
+"pharmacy"
+]
+],
+"want": [
+[
+[
+"to",
+"=",
+"home"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "7 baje niklu to office kab pahunchunga",
+"task": [
+"time"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"=",
+"work"
+]
+],
+[
+[
+"leave",
+"=",
+"19:00"
+],
+[
+"leave",
+"=",
+"07:00"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "car charging station highway ke raste mein mysore jaate hue",
+"task": [
+"find"
+],
+"kinds": [
+[
+"ev"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"route"
+]
+],
+[
+[
+"to",
+"~",
+"mysore"
+],
+[
+"to",
+"~",
+"mysuru"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "पार्किंग कहाँ मिलेगी एमजी रोड पर",
+"task": [
+"find"
+],
+"kinds": [
+[
+"parking"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"place"
+]
+],
+[
+[
+"places",
+"~",
+"mg road"
+],
+[
+"places",
+"~",
+"m.g."
+],
+[
+"places",
+"~",
+"mahatma"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "पैदल नज़दीकी पार्क",
+"task": [
+"find",
+"go"
+],
+"kinds": [
+[
+"park"
+]
+],
+"want": [
+[
+[
+"mode",
+"=",
+"walk"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "ಹತ್ತಿರದ ಪೆಟ್ರೋಲ್ ಬಂಕ್",
+"task": [
+"find"
+],
+"kinds": [
+[
+"fuel"
+]
+],
+"want": []
+},
+{
+"l": "kn",
+"q": "ಮನೆಗೆ ಹೋಗೋಣ",
+"task": [
+"go"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"=",
+"home"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "ಆಫೀಸ್‌ಗೆ ಹೋಗುವ ದಾರಿಯಲ್ಲಿ ಎಟಿಎಂ",
+"task": [
+"find"
+],
+"kinds": [
+[
+"atm"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"route"
+]
+],
+[
+[
+"to",
+"=",
+"work"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "ಈಗ ತೆರೆದಿರುವ ಸಸ್ಯಾಹಾರಿ ಹೋಟೆಲ್",
+"task": [
+"find"
+],
+"kinds": [
+[
+"food",
+"hotel"
+]
+],
+"want": [
+[
+[
+"veg",
+"=",
+"yes"
+]
+],
+[
+[
+"open",
+"=",
+"now"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "ವಿಮಾನ ನಿಲ್ದಾಣಕ್ಕೆ ಬೆಳಿಗ್ಗೆ 6 ಗಂಟೆಗೆ ತಲುಪಲು ಯಾವಾಗ ಹೊರಡಬೇಕು",
+"task": [
+"time"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"airport"
+]
+],
+[
+[
+"arrive",
+"=",
+"06:00"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "ಮನೆಗೆ ಹೋಗುವಾಗ ಮಳೆ ಬರುತ್ತಾ",
+"task": [
+"rain"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"=",
+"home"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ ಮುಂದಿನ ಬಸ್ ಯಾವಾಗ",
+"task": [
+"bus"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"majestic"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "ಜಯನಗರದ ಹತ್ತಿರ ಒಳ್ಳೆ ದೋಸೆ",
+"task": [
+"find"
+],
+"kinds": [
+[
+"food"
+]
+],
+"want": [
+[
+[
+"name",
+"~",
+"dose"
+],
+[
+"name",
+"~",
+"dosa"
+]
+],
+[
+[
+"near",
+"=",
+"place"
+]
+],
+[
+[
+"places",
+"~",
+"jayanagar"
+]
+],
+[
+[
+"lacks",
+"=",
+"reviews"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "ರಾತ್ರಿ 11 ಗಂಟೆಗೆ ತೆರೆದಿರುವ ಮೆಡಿಕಲ್ ಶಾಪ್",
+"task": [
+"find"
+],
+"kinds": [
+[
+"pharmacy"
+]
+],
+"want": [
+[
+[
+"open",
+"=",
+"23:00"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "ಪೆಟ್ರೋಲ್ ಹಾಕಿಸಿ ತರಕಾರಿ ತಗೊಂಡು ಮನೆಗೆ ಹೋಗಬೇಕು",
+"task": [
+"plan"
+],
+"kinds": [
+[
+"fuel"
+],
+[
+"grocery"
+]
+],
+"want": [
+[
+[
+"to",
+"=",
+"home"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "ನನ್ನ ಗಾಡಿ ಎಲ್ಲಿ ನಿಲ್ಲಿಸಿದ್ದೆ",
+"task": [
+"go"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"=",
+"car"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "ವೈಟ್‌ಫೀಲ್ಡ್ ಕಡೆ ಟ್ರಾಫಿಕ್ ಹೇಗಿದೆ",
+"task": [
+"traffic"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"whitefield"
+],
+[
+"places",
+"~",
+"whitefield"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "ಇಲ್ಲಿಂದ ಮೈಸೂರು ಎಷ್ಟು ದೂರ",
+"task": [
+"time"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"mysore"
+],
+[
+"to",
+"~",
+"mysuru"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "ಹತ್ತಿರದ ಆಸ್ಪತ್ರೆ",
+"task": [
+"find"
+],
+"kinds": [
+[
+"hospital"
+]
+],
+"want": []
+},
+{
+"l": "kn",
+"q": "ಟೋಲ್ ಇಲ್ಲದೆ ಮೈಸೂರಿಗೆ ದಾರಿ",
+"task": [
+"go"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"mysore"
+],
+[
+"to",
+"~",
+"mysuru"
+]
+],
+[
+[
+"avoid",
+"=",
+"tolls"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "hattira yaavdaadru darshini idya",
+"task": [
+"find"
+],
+"kinds": [
+[
+"food"
+]
+],
+"want": []
+},
+{
+"l": "kn",
+"q": "office ge hogo daari alli tindi elli sigutte",
+"task": [
+"find"
+],
+"kinds": [
+[
+"food"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"route"
+]
+],
+[
+[
+"to",
+"=",
+"work"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "manege hogoke eshtu hottu aagutte scooter alli",
+"task": [
+"time"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"=",
+"home"
+]
+],
+[
+[
+"mode",
+"=",
+"moto"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "malleshwaram hattira devasthana",
+"task": [
+"find"
+],
+"kinds": [
+[
+"temple"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"place"
+]
+],
+[
+[
+"places",
+"~",
+"mallesh"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "kammi bele hotel mysore palace hattira",
+"task": [
+"find"
+],
+"kinds": [
+[
+"hotel",
+"food"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"place"
+]
+],
+[
+[
+"places",
+"~",
+"mysore"
+],
+[
+"places",
+"~",
+"mysuru"
+]
+],
+[
+[
+"lacks",
+"=",
+"price"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "metro alli MG Road ge hege hogodu",
+"task": [
+"bus",
+"go"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"mg road"
+]
+],
+[
+[
+"mode",
+"=",
+"transit"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "puncture angadi iga open idya",
+"task": [
+"find"
+],
+"kinds": [
+[
+"mechanic"
+]
+],
+"want": [
+[
+[
+"open",
+"=",
+"now"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "naanu HSR alli iddini friend Hebbal alli, madhya alli coffee shop helu",
+"task": [
+"find"
+],
+"kinds": [
+[
+"cafe"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"middle"
+]
+],
+[
+[
+"places",
+"~",
+"hsr"
+]
+],
+[
+[
+"places",
+"~",
+"hebbal"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "ಒಂದು ಕಥೆ ಹೇಳು",
+"task": [
+"none"
+],
+"kinds": [],
+"want": []
+},
+{
+"l": "kn",
+"q": "ಶೌಚಾಲಯ ಎಲ್ಲಿದೆ",
+"task": [
+"find"
+],
+"kinds": [
+[
+"toilet"
+]
+],
+"want": []
+},
+{
+"l": "kn",
+"q": "ಮೊದಲು ಎಟಿಎಂ ಆಮೇಲೆ ಮೆಡಿಕಲ್ ಆಮೇಲೆ ಮನೆ",
+"task": [
+"plan"
+],
+"kinds": [
+[
+"atm"
+],
+[
+"pharmacy"
+]
+],
+"want": [
+[
+[
+"to",
+"=",
+"home"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "ಮೈಸೂರಿಗೆ ಹೋಗುವ ದಾರಿಯಲ್ಲಿ ಇವಿ ಚಾರ್ಜಿಂಗ್",
+"task": [
+"find"
+],
+"kinds": [
+[
+"ev"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"route"
+]
+],
+[
+[
+"to",
+"~",
+"mysore"
+],
+[
+"to",
+"~",
+"mysuru"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "ಎಂಜಿ ರೋಡ್‌ನಲ್ಲಿ ಪಾರ್ಕಿಂಗ್",
+"task": [
+"find"
+],
+"kinds": [
+[
+"parking"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"place"
+]
+],
+[
+[
+"places",
+"~",
+"mg"
+],
+[
+"places",
+"~",
+"m.g"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "ನಡೆದುಕೊಂಡು ಹತ್ತಿರದ ಪಾರ್ಕ್‌ಗೆ",
+"task": [
+"find",
+"go"
+],
+"kinds": [
+[
+"park"
+]
+],
+"want": [
+[
+[
+"mode",
+"=",
+"walk"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "7 ಗಂಟೆಗೆ ಹೊರಟರೆ ಆಫೀಸ್‌ಗೆ ಯಾವಾಗ ತಲುಪುತ್ತೇನೆ",
+"task": [
+"time"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"=",
+"work"
+]
+],
+[
+[
+"leave",
+"=",
+"19:00"
+],
+[
+"leave",
+"=",
+"07:00"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "something closer to home",
+"before": {
+"task": "find",
+"stops": [
+{
+"kind": "food",
+"name": "",
+"veg": true,
+"open": "now"
+}
+],
+"near": "me",
+"places": [],
+"to": "",
+"from": "",
+"mode": "",
+"leave": "",
+"arrive": "",
+"avoid": [],
+"lacks": []
+},
+"task": [
+"find"
+],
+"kinds": [
+[
+"food"
+]
+],
+"want": [
+[
+[
+"veg",
+"=",
+"yes"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "make it cafes instead",
+"before": {
+"task": "find",
+"stops": [
+{
+"kind": "food",
+"name": "",
+"veg": false,
+"open": "22:00"
+}
+],
+"near": "route",
+"places": [],
+"to": "home",
+"from": "",
+"mode": "",
+"leave": "",
+"arrive": "",
+"avoid": [],
+"lacks": []
+},
+"task": [
+"find"
+],
+"kinds": [
+[
+"cafe"
+]
+],
+"want": [
+[
+[
+"to",
+"=",
+"home"
+]
+],
+[
+[
+"open",
+"=",
+"22:00"
+]
+]
+]
+},
+{
+"l": "hi",
+"q": "और अभी खुला हो",
+"before": {
+"task": "find",
+"stops": [
+{
+"kind": "pharmacy",
+"name": "",
+"veg": false,
+"open": ""
+}
+],
+"near": "me",
+"places": [],
+"to": "",
+"from": "",
+"mode": "",
+"leave": "",
+"arrive": "",
+"avoid": [],
+"lacks": []
+},
+"task": [
+"find"
+],
+"kinds": [
+[
+"pharmacy"
+]
+],
+"want": [
+[
+[
+"open",
+"=",
+"now"
+]
+]
+]
+},
+{
+"l": "kn",
+"q": "ಇಂದಿರಾನಗರದಲ್ಲಿ ತೋರಿಸು",
+"before": {
+"task": "find",
+"stops": [
+{
+"kind": "cafe",
+"name": "",
+"veg": false,
+"open": ""
+}
+],
+"near": "me",
+"places": [],
+"to": "",
+"from": "",
+"mode": "",
+"leave": "",
+"arrive": "",
+"avoid": [],
+"lacks": []
+},
+"task": [
+"find"
+],
+"kinds": [
+[
+"cafe"
+]
+],
+"want": [
+[
+[
+"places",
+"~",
+"indiranagar"
+]
+]
+]
+},
+{
+"l": "en",
+"q": "Any chaat shop near Basavanagudi",
+"task": [
+"find"
+],
+"kinds": [
+[
+"food"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"place"
+]
+],
+[
+[
+"places",
+"~",
+"basavanagudi"
+]
+]
+],
+"new": true
+},
+{
+"l": "en",
+"q": "get me to Tin Factory without flyovers or tolls",
+"task": [
+"go"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"tin factory"
+]
+],
+[
+[
+"avoid",
+"=",
+"tolls"
+]
+]
+],
+"new": true
+},
+{
+"l": "en",
+"q": "I have to be at Manyata Tech Park by 9:30 tomorrow, what time do I start on my scooty",
+"task": [
+"time"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"manyata"
+]
+],
+[
+[
+"arrive",
+"=",
+"09:30"
+]
+],
+[
+[
+"mode",
+"=",
+"moto"
+]
+]
+],
+"new": true
+},
+{
+"l": "en",
+"q": "HP petrol pump on the way to Tumkur",
+"task": [
+"find"
+],
+"kinds": [
+[
+"fuel"
+]
+],
+"want": [
+[
+[
+"name",
+"~",
+"hp"
+],
+[
+"name",
+"~",
+"hindustan"
+]
+],
+[
+[
+"near",
+"=",
+"route"
+]
+],
+[
+[
+"to",
+"~",
+"tumk"
+]
+]
+],
+"new": true
+},
+{
+"l": "en",
+"q": "should I carry an umbrella if I go to Yelahanka at 5",
+"task": [
+"rain"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"yelahanka"
+]
+],
+[
+[
+"leave",
+"=",
+"17:00"
+]
+]
+],
+"new": true
+},
+{
+"l": "en",
+"q": "drop my friend at Hebbal and then go to office",
+"task": [
+"plan",
+"go"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"=",
+"work"
+]
+]
+],
+"new": true
+},
+{
+"l": "en",
+"q": "what is the capital of France",
+"task": [
+"none"
+],
+"kinds": [],
+"want": [],
+"new": true
+},
+{
+"l": "en",
+"q": "police station close to Shivajinagar",
+"task": [
+"find"
+],
+"kinds": [
+[
+"police"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"place"
+]
+],
+[
+[
+"places",
+"~",
+"shivaji"
+]
+]
+],
+"new": true
+},
+{
+"l": "hi",
+"q": "मेट्रो स्टेशन तक पैदल ले चलो",
+"task": [
+"go",
+"find"
+],
+"kinds": [],
+"want": [
+[
+[
+"mode",
+"=",
+"walk"
+]
+]
+],
+"new": true
+},
+{
+"l": "hi",
+"q": "घर के रास्ते में किराने की दुकान",
+"task": [
+"find"
+],
+"kinds": [
+[
+"grocery"
+]
+],
+"want": [
+[
+[
+"near",
+"=",
+"route"
+]
+],
+[
+[
+"to",
+"=",
+"home"
+]
+]
+],
+"new": true
+},
+{
+"l": "hi",
+"q": "चेन्नई पहुँचने में कितना समय लगेगा",
+"task": [
+"time"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"chennai"
+]
+]
+],
+"new": true
+},
+{
+"l": "hi",
+"q": "raat 12 baje tak khula cafe batao Indiranagar mein",
+"task": [
+"find"
+],
+"kinds": [
+[
+"cafe"
+]
+],
+"want": [
+[
+[
+"open",
+"=",
+"00:00"
+],
+[
+"open",
+"=",
+"23:59"
+]
+],
+[
+[
+"places",
+"~",
+"indiranagar"
+]
+]
+],
+"new": true
+},
+{
+"l": "hi",
+"q": "abhi Silk Board pe jam hai kya",
+"task": [
+"traffic"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"silk"
+],
+[
+"places",
+"~",
+"silk"
+]
+]
+],
+"new": true
+},
+{
+"l": "hi",
+"q": "kal subah 8 baje railway station pahunchna hai kab niklu",
+"task": [
+"time"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"station"
+]
+],
+[
+[
+"arrive",
+"=",
+"08:00"
+]
+]
+],
+"new": true
+},
+{
+"l": "kn",
+"q": "ಬನಶಂಕರಿಯಲ್ಲಿ ಪಾರ್ಕ್ ತೋರಿಸು",
+"task": [
+"find"
+],
+"kinds": [
+[
+"park"
+]
+],
+"want": [
+[
+[
+"places",
+"~",
+"banashankari"
+]
+]
+],
+"new": true
+},
+{
+"l": "kn",
+"q": "ಆಫೀಸ್‌ಗೆ ಎಷ್ಟು ಹೊತ್ತು ಆಗುತ್ತೆ ಬೈಕಲ್ಲಿ",
+"task": [
+"time"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"=",
+"work"
+]
+],
+[
+[
+"mode",
+"=",
+"moto"
+]
+]
+],
+"new": true
+},
+{
+"l": "kn",
+"q": "ಹತ್ತಿರದ ಬಸ್ ಸ್ಟಾಪ್ ಎಲ್ಲಿದೆ",
+"task": [
+"find"
+],
+"kinds": [
+[
+"busstop"
+]
+],
+"want": [],
+"new": true
+},
+{
+"l": "kn",
+"q": "Yeshwanthpur ge hogo bus yavaga barutte",
+"task": [
+"bus"
+],
+"kinds": [],
+"want": [
+[
+[
+"to",
+"~",
+"yeshwan"
+],
+[
+"to",
+"~",
+"yeswan"
+]
+]
+],
+"new": true
+},
+{
+"l": "kn",
+"q": "ಸಂಜೆ 6 ಗಂಟೆಗೆ ಹೊರಟರೆ ಮಳೆ ಸಿಗುತ್ತಾ",
+"task": [
+"rain"
+],
+"kinds": [],
+"want": [
+[
+[
+"leave",
+"=",
+"18:00"
+]
+]
+],
+"new": true
+},
+{
+"l": "kn",
+"q": "hattira iro medical shop thorsu",
+"task": [
+"find"
+],
+"kinds": [
+[
+"pharmacy"
+]
+],
+"want": [],
+"new": true
+}
+]

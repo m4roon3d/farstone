@@ -35,6 +35,7 @@ A fast world map for the phone and desktop browser: search, routes, 3D navigatio
 - DIGIPIN on every place in India, and in search
 - SOS: call 112, or text people you trust where you are
 - Trip history, kept only on the phone
+- Ask: questions in everyday words, in English, Kannada and Hindi ("petrol, then an ATM, then home"). An AI only works out what is wanted; the places, routes and times come from farstone's own data on the phone
 
 It has no reviews and no live signal countdowns; Bengaluru's signal timings aren't published openly.
 
@@ -60,6 +61,9 @@ No packages to install. Source is in `src/`; `build.py` joins it into one page.
 
 ### Live traffic
 Add a repository secret called `OLA_KEY` with an API key from a free [Ola Maps](https://maps.olakrutrim.com) account, then run the Deploy site workflow. For a drive in India, the phone sends its start, end and a few points between to farstone's server, which passes them to Ola Maps, stores and logs nothing, and stops at 90,000 requests a month, inside Ola's free 100,000. People can turn it off under Map. Without the key the app hides traffic.
+
+### Ask
+Questions go to Cloudflare Workers AI through the same server, with no key. It answers up to 850 a day between everyone, inside the free allowance of 10,000 units, and stops there. Only the question and the time of day are sent, and farstone stores and logs neither.
 
 ## Data and services
 Map tiles: OpenFreeMap, OpenMapTiles, OpenStreetMap contributors (ODbL). Search: Photon, Nominatim. Routing: FOSSGIS Valhalla and OSRM. Places: Overpass. Timetables: Transitous and its sources; open-source, non-commercial use only. Namma Metro: [bmrcl-gtfs](https://github.com/Vonter/bmrcl-gtfs) (ODbL), from BMRCL's published timings and OpenStreetMap; a few end-to-end trains it drops are restored from those timings. Weather: Open-Meteo, MET Norway. Imagery: Esri. Terrain: Mapzen on AWS. Descriptions: Wikipedia. Map engine: MapLibre GL JS.

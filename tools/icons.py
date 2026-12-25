@@ -11,7 +11,7 @@ ICONS = dict(
     car='directions_car-fill', moto='two_wheeler', bike='directions_bike', walk='directions_walk', auto='electric_rickshaw-fill', bus='directions_bus-fill', rail='train-fill',
     plus='add', swap='swap_vert', phone='call', web='language', pin='location_on', mic='mic', padlock='lock', voice='volume_up-fill', mute='volume_off-fill', hud='windshield_defrost_front', list='format_list_bulleted', ruler='straighten', cruise='navigation', play='navigation-fill', night='dark_mode', paint='palette', gear='settings', sync='sync', down='download', trash='delete', copy='content_copy', eye='streetview', photo='photo_camera', post='mail', trips='history', sos='emergency-fill',
     signal='traffic', camera='speed_camera', toll='toll', pothole='warning', water='flood', closed='block', police='local_police', crash='car_crash', jam='traffic_jam', rough='unpaved_road', over='flyover', under='road', narrow='fit_width',
-    rain='rainy', sun='sunny', cloud='cloud')
+    rain='rainy', sun='sunny', cloud='cloud', chat='forum-fill', send='send-fill')
 OWN = dict(bump='M110-250q-13 0-21.500-8.500T80-280q0-13 8.500-21.500T110-310h90q12-82 95-126t185-44q102 0 185 44t95 126h90q13 0 21.500 8.500T880-280q0 13-8.500 21.500T850-250H110Z')
 
 def main():
