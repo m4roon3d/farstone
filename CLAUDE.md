@@ -3,7 +3,7 @@ Name is always lowercase. Plain JavaScript in `src/`, joined by `build.py`; no f
 
 - `0-themes.js` palettes; add a theme by adding one entry to `LOOKS`, then run `check.py`
 - `1a-icons.js` icons, written by `tools/icons.py` from Google's Material Symbols (Apache 2.0); never edit it by hand, and don't draw icons of our own unless the set has none
-- Taps: a press must work the first time. Nothing may cancel a later click, and a finger may roll up to 18 px on a button before the sheet moves (`3-ui.js`)
+- Taps: a press must work the first time. Nothing may cancel a later click, and a finger may roll up to 18 px on a button before the sheet moves (`3-ui.js`). Android sends no click after a roll of about 8 px, and browsers lose one now and then after a drag, so `Press` makes it
 - `1-style.js` map layers; `2-core.js` routing, search and other services with fallbacks
 - `3-ui.js` views and bottom sheet; `4-map.js` map, places, directions, navigation, actions
 - `search.js` worker over the files made by `tools/index.py`; `3a-local.js` talks to it; `3b-transit.js`, `3c-learn.js`, `3d-sync.js`, `3e-near.js` (road reports, listing fixes), `3f-mine.js` (ratings, notes, lists, photos), `3g-light.js`, `3h-trip.js` (costs, leave-by) one feature each. They add views to `V` and actions to `MORE`
