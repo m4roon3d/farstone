@@ -1,8 +1,14 @@
 """Fetches India's businesses from the latest Overture Maps Places release.  usage: places.py OUT.parquet"""
-import json, sys, urllib.request
+import time, json, sys, urllib.request
 import duckdb
 out = sys.argv[1]
-rel = json.load(urllib.request.urlopen('https://stac.overturemaps.org/catalog.json'))['latest']
+def latest():
+    for wait in (20, 60, 120, 240, 0):  # shared build machines are sometimes told to slow down (429)
+        try: return json.load(urllib.request.urlopen(urllib.request.Request('https://stac.overturemaps.org/catalog.json', headers={'user-agent': 'farstone (github.com/m4roon3d/farstone)'}), timeout=60))['latest']
+        except OSError as e:
+            if not wait: raise
+            print(f'{e}, trying again in {wait} s', flush=True); time.sleep(wait)
+rel = latest()
 db = duckdb.connect(); db.execute("INSTALL httpfs; LOAD httpfs; INSTALL spatial; LOAD spatial; SET s3_region='us-west-2'")
 # confidence is Overture's own score that a place exists; vague categories have to clear a higher bar
 db.execute(f"""COPY (

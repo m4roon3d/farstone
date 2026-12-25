@@ -17,4 +17,6 @@ const Learn=(()=>{ const SEG=150, MAX=5000; let M=store.get('speeds',{});
   function keep(n) { const g=n.go||[]; if (!g.length) return; for (const [k,q] of g) { const o=M[k], c=o?Math.min(o[1],9):0; delete M[k]; M[k]=[+(((o?o[0]*c:0)+q)/(c+1)).toFixed(2),(o?.[1]||0)+1]; } const ks=Object.keys(M); if (ks.length>MAX) ks.slice(0,ks.length-MAX).forEach(k=>delete M[k]); store.set('speeds',M); if (API&&S.give) fetch(API+'/v1/speeds',{ method:'POST', headers:{ 'content-type':'application/json' }, body:JSON.stringify([...g].sort(()=>Math.random()-.5).slice(0,200)), keepalive:true }).catch(()=>{}); }
   /* the same route at another hour */
   const guess=(r,mode,t0)=>{ if (!can(mode)||!r.sg?.length) return { s:r.time, known:0 }; let s=0, k=0; for (const x of r.sg) { const q=M[x.key.slice(0,x.key.lastIndexOf(':')+1)+slot(t0+s*1000)]; if (q) k++; s+=x.sec*(q?Math.max(.5,Math.min(4,q[0])):1); } return { s, known:k/r.sg.length }; };
-  return { apply, retime, guess, track, keep, size:()=>Object.keys(M).length, clear(){ M={}; store.set('speeds',M); }, pieces }; })();
+  /* how a stretch went on your own drives around that hour, or 0 */
+  const seen=(key,t)=>{ const q=M[key.slice(0,key.lastIndexOf(':')+1)+slot(t)]; return q?Math.max(.5,Math.min(4,q[0])):0; };
+  return { apply, retime, guess, at:seen, track, keep, size:()=>Object.keys(M).length, clear(){ M={}; store.set('speeds',M); }, pieces }; })();

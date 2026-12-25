@@ -16,4 +16,9 @@ let bad=[]; for (const k in LOOKS) for (const n of [false,true]) { const p=deriv
   for (const q in t) if (ratio(t[q][0],t[q][1])<t[q][2]) bad.push(`${k} ${n?'night':'day'} ${q}`); }
 if (bad.length) { console.error('Low contrast: '+bad.join(', ')); process.exit(1); } console.log(Object.keys(LOOKS).length+' themes pass');''')
 if r.returncode: sys.exit(r.stderr)
-print(r.stdout.strip()); print('all checks pass')
+print(r.stdout.strip())
+r = node((root / 'src/0-themes.js').read_text() + (root / 'src/1-style.js').read_text() + '''
+var LANG='en'; PAL.day=derive(LOOKS[Object.keys(LOOKS)[0]],false); PAL.night=derive(LOOKS[Object.keys(LOOKS)[0]],true);
+for (const m of ['day','night']) for (const b of ['map','satellite','terrain']) { const s=styleFor(m,b,{}), seen=new Set(); for (const l of s.layers) { if (seen.has(l.id)) { console.error('Two map layers are called '+l.id); process.exit(1); } seen.add(l.id); if (l.source&&!s.sources[l.source]) { console.error(`Map layer ${l.id} has no source ${l.source}`); process.exit(1); } } }''')
+if r.returncode: sys.exit(r.stderr[-600:])
+print('all checks pass')

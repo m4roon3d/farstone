@@ -95,7 +95,7 @@ class MainActivity : ComponentActivity() {
     }
     private fun out(u: Uri) { runCatching { startActivity(Intent(Intent.ACTION_VIEW, u)) } }
     fun js(s: String) { if (s.isEmpty() || !::web.isInitialized) return; runOnUiThread { if (!isDestroyed) web.evaluateJavascript(s, null) } }
-    private fun place(l: Location) = js("window.farstonePlace&&farstonePlace(${l.latitude},${l.longitude},${if (l.hasAccuracy()) l.accuracy else 30f},${if (l.hasSpeed()) l.speed.toString() else "null"},${if (l.hasBearing() && l.speed > .6f) l.bearing.toString() else "null"})")
+    private fun place(l: Location) = js((if (DriveService.on) app.feel.take()?.let { "window.farstoneBump&&farstoneBump($it);" } else null).orEmpty() + "window.farstonePlace&&farstonePlace(${l.latitude},${l.longitude},${if (l.hasAccuracy()) l.accuracy else 30f},${if (l.hasSpeed()) l.speed.toString() else "null"},${if (l.hasBearing() && l.speed > .6f) l.bearing.toString() else "null"})")
 
     /* with the app out of sight and no drive on, the page stops completely. It gets a few seconds first, to finish what it was saving */
     private val main = Handler(Looper.getMainLooper()); private var resting = false
@@ -125,6 +125,9 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun update(url: String, sha: String) = runOnUiThread { if (packageManager.canRequestPackageInstalls()) app.updater.start(url, sha) else { update = url to sha; if (runCatching { mayInstall.launch(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))) }.isFailure) app.updater.step = "allow" } }
         @JavascriptInterface fun version() = BuildConfig.VERSION_NAME
         @JavascriptInterface fun locate(on: Boolean) = runOnUiThread { wants = on; if (!on) { if (!DriveService.on) app.places.stop() } else if (!app.places.start()) askPlace.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
+        @JavascriptInterface fun feels() = app.feel.has
+        /** Whether to feel the road during a drive. It stops with the drive either way. */
+        @JavascriptInterface fun feel(on: Boolean) { app.feel.want = on; if (!on) app.feel.stop() else if (DriveService.on) app.feel.start() }
         @JavascriptInterface fun placeAllowed() = app.places.allowed()
         @JavascriptInterface fun say(t: String, lang: String) = app.voice.say(t, lang)
         @JavascriptInterface fun voice(lang: String) = app.voice.has(lang)

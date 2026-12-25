@@ -26,12 +26,12 @@ class DriveService : Service() {
     override fun onStartCommand(i: Intent?, flags: Int, id: Int): Int {
         if (i?.action == END) { MainActivity.now?.js("farstoneEnd()"); stopSelf(); return START_NOT_STICKY }
         try { ServiceCompat.startForeground(this, ID, note(this, title, text), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION) } catch (e: Exception) { stopSelf(); return START_NOT_STICKY }
-        main.removeCallbacks(look); main.postDelayed(look, 20_000)
+        main.removeCallbacks(look); main.postDelayed(look, 20_000); (application as Farstone).feel.start()
         if (awake == null) awake = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "farstone:drive").apply { setReferenceCounted(false); acquire(10 * 3600_000L) }
         return START_NOT_STICKY
     }
     override fun onTaskRemoved(i: Intent?) { stopSelf() }
-    override fun onDestroy() { main.removeCallbacks(look); (application as Farstone).places.driving = false; awake?.release(); awake = null; on = false; super.onDestroy() }
+    override fun onDestroy() { main.removeCallbacks(look); (application as Farstone).feel.stop(); (application as Farstone).places.driving = false; awake?.release(); awake = null; on = false; super.onDestroy() }
 
     companion object {
         private const val ID = 7; private const val CH = "drive"; private const val END = "end"
