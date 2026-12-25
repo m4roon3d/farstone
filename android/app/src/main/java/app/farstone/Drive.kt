@@ -55,11 +55,12 @@ class Drive(private val app: Farstone) {
             Track.LEFT -> { lost = true; log("left"); back = 0; page("farstoneLost()"); val r = early; if (r != null && SystemClock.elapsedRealtime() - earlyAt < 12_000 && fits(r, l)) return take(r, 1, true); if (!waiting) { again = 0; ask(l) } else rescue(asked); return }
             Track.DOUBT -> beside(l)
         }
-        t.call(w, v)?.let { app.voice.say(it, lang(), true) }
+        t.call(w, v)?.let(::say)
         val i = t.next(t.k); if (i >= 0) { val to = t.md[i] - t.d; if (w["lit"] == "1" && lit != i && to < t.lead(v) * 1.25) { lit = i; DriveService.light(app) }; if (t.spareFor != i && t.type[i] in setOf(9, 10, 11, 14, 15, 16, 20, 21) && to > 40 && to < max(300.0, v * 25)) ready(y, i) }
         show()
     }
     private fun log(s: String) = android.util.Log.i("farstone-drive", s)
+    private fun say(t: String) { log("said $t"); app.voice.say(t, lang(), true) }
     private fun lang() = w["lang"] ?: "en"
     private fun page(s: String) { MainActivity.now?.js("window.${s.substringBefore('(')}&&$s") }
 
@@ -79,7 +80,7 @@ class Drive(private val app: Farstone) {
         val was = way; val s0 = spare; way = y; lost = false; waiting = false; early = null; spare = null; asked++; lit = -1; card = ""
         last?.let { l -> if (was != null || says == 1) { val s = y.t.snap(l.longitude, l.latitude, 0.0, 400.0, Double.NaN); if (s[0] < 40) { y.t.d = s[1]; while (y.t.k < y.t.md.size - 1 && y.t.md[y.t.k] <= y.t.d + 3) y.t.k++ } } }
         if (tell) { log(if (y === s0) "new, ready before the turn" else "new"); id = --own; val keep = JSONArray(); val n = y.ends.size; for (i in 0 until n) keep.put(JSONObject(stops.getJSONObject(stops.length() - n + i).toString()).put("d", y.ends[i])); stops = keep; page("farstoneWay($id,${JSONObject.quote(y.json.toString())},$n)") }
-        if (says < 2) y.t.start(w, says == 1)?.let { app.voice.say(it, lang(), true) }
+        if (says < 2) y.t.start(w, says == 1)?.let(::say)
         show()
     }
     private fun left(): JSONArray { val o = JSONArray(); val y = way ?: return o; for (i in 0 until stops.length()) if (i >= y.ends.size || y.ends[i] > y.t.d + 30 || i == stops.length() - 1) o.put(stops.getJSONObject(i)); return o }
