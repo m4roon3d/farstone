@@ -100,7 +100,7 @@ class MainActivity : ComponentActivity() {
     }
     private fun out(u: Uri) { runCatching { startActivity(Intent(Intent.ACTION_VIEW, u)) } }
     fun js(s: String) { if (s.isEmpty() || !::web.isInitialized) return; runOnUiThread { if (!isDestroyed) web.evaluateJavascript(s, null) } }
-    private fun place(l: Location) { app.drive.fix(l); tell(l) }
+    private fun place(l: Location) { app.drive.fix(l); if (locked) guard(); tell(l) }
     private fun tell(l: Location) = js((if (DriveService.on) app.feel.take()?.let { "window.farstoneBump&&farstoneBump($it);" } else null).orEmpty() + "window.farstonePlace&&farstonePlace(${l.latitude},${l.longitude},${if (l.hasAccuracy()) l.accuracy else 30f},${if (l.hasSpeed()) l.speed.toString() else "null"},${if (l.hasBearing() && l.speed > .6f) l.bearing.toString() else "null"})")
 
     /* with the app out of sight and no drive on, the page stops completely. It gets a few seconds first, to finish what it was saving */
@@ -114,6 +114,7 @@ class MainActivity : ComponentActivity() {
     private fun hold() { if (stay && !locked) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
     private var up = false
     private fun above(on: Boolean) { if (on == up) return; up = on; if (Build.VERSION.SDK_INT >= 27) setShowWhenLocked(on) else @Suppress("DEPRECATION") if (on) window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED) else window.clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED) }
+    override fun onWindowFocusChanged(on: Boolean) { super.onWindowFocusChanged(on); guard() }
     override fun onResume() { super.onResume(); guard(); if (!tied) { tied = true; ContextCompat.registerReceiver(this, unlocked, IntentFilter(Intent.ACTION_USER_PRESENT), ContextCompat.RECEIVER_NOT_EXPORTED) } }
     override fun onStart() { super.onStart(); wake(); app.places.hear = ::place; if (wants) app.places.start() }
     override fun onStop() { super.onStop(); if (!DriveService.on) app.places.stop(); main.postDelayed(rest, 10_000) }
@@ -159,6 +160,8 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun lastSaid() = app.voice.last
         @JavascriptInterface fun light() = runOnUiThread { DriveService.light(this@MainActivity) }
         @JavascriptInterface fun locked() = locked
+        /** Asks for the PIN or fingerprint, with the drive still running behind it. */
+        @JavascriptInterface fun unlock() = runOnUiThread { getSystemService(KeyguardManager::class.java).requestDismissKeyguard(this@MainActivity, object : KeyguardManager.KeyguardDismissCallback() { override fun onDismissSucceeded() = guard() }) }
         @JavascriptInterface fun appSettings() = runOnUiThread { runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) } }
         @JavascriptInterface fun driveEnd() = runOnUiThread { app.drive.end(); DriveService.stop(this@MainActivity); above(false); if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) { app.places.stop(); main.removeCallbacks(rest); main.postDelayed(rest, 10_000) } }
         @JavascriptInterface fun mayNotify() = runOnUiThread { if (Build.VERSION.SDK_INT >= 33) askNote.launch(Manifest.permission.POST_NOTIFICATIONS) }
