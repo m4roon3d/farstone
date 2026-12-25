@@ -24,7 +24,8 @@ object Arrow {
             else -> { val a = k.toIntOrNull() ?: 0
                 if (abs(a) == 180) { val s = if (a > 0) 1f else -1f; w.moveTo(24 - 10 * s, 42f); w.lineTo(24 - 10 * s, 18f); w.arcTo(14f, 8f, 34f, 28f, if (s > 0) 180f else 0f, if (s > 0) 180f else -180f, false); w.lineTo(24 + 10 * s, 32f); w.moveTo(24 + 3 * s, 26f); w.lineTo(24 + 10 * s, 34f); w.lineTo(24 + 17 * s, 26f) }
                 else { val r = Math.toRadians(a.toDouble()); val y0 = if (a != 0) 27.0 else 24.0; val ex = 24 + sin(r) * 17; val ey = y0 - cos(r) * (if (a != 0) 17 else 18); w.moveTo(24f, 43f); w.lineTo(24f, y0.toFloat()); w.lineTo(ex.toFloat(), ey.toFloat())
-                    fun h(d: Double) = (ex - sin(r + d) * 10).toFloat() to (ey + cos(r + d) * 10).toFloat(); val (ax, ay) = h(.75); val (bx, by) = h(-.75); w.moveTo(ax, ay); w.lineTo(ex.toFloat(), ey.toFloat()); w.lineTo(bx, by) }
+                    val ax = (ex - sin(r + .75) * 10).toFloat(); val ay = (ey + cos(r + .75) * 10).toFloat(); val bx = (ex - sin(r - .75) * 10).toFloat(); val by = (ey + cos(r - .75) * 10).toFloat()
+                    w.moveTo(ax, ay); w.lineTo(ex.toFloat(), ey.toFloat()); w.lineTo(bx, by) }
                 c.drawPath(w, p) }
         }
         return b
