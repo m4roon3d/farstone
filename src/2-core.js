@@ -1,5 +1,5 @@
 /* a shared link reloads the page. Now and then the reload loses it, so it is also kept here for that moment */
-try { const h=sessionStorage.getItem('farstone.link'); sessionStorage.removeItem('farstone.link'); if (h&&!location.hash) history.replaceState(history.state,'',h); } catch {}
+try { const h=sessionStorage.getItem('farstone.link'); sessionStorage.removeItem('farstone.link'); if (h&&!/^#[tlpqg]=/.test(location.hash)) /* a map that was still moving may have put its own position there */ history.replaceState(history.state,'',h); } catch {}
 /* ---------- Small helpers ---------- */
 const $ = (s, r=document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
