@@ -13,16 +13,16 @@ const Talk=(()=>{
   const far=(d,l)=>{ const L=l==='en'?EN:TURN; return d>=950?(d/1000).toFixed(1).replace(/\.0$/,'')+' '+L.km:Math.max(50,d>=450?Math.round(d/100)*100:Math.round(d/50)*50)+' '+L.m; };
   const both=f=>[f('en'),LANG==='en'?null:f(LANG)];
   /* How early the one call comes: about eight seconds before the turn, so there is time to change lanes and brake */
-  const lead=v=>Math.max(55,Math.min(260,v*8));
+  const lead=v=>Math.max(S.mode==='walk'?25:55,Math.min(260,v*8));
   const next=(r,k)=>{ while (k<r.man.length&&quiet(r.man[k])) k++; return r.man[k]?k:-1; };
   /* called on every step of the drive */
-  function turn(n) { if (S.talk==='off'||S.talk==='alerts') return; const r=n.r, k=next(r,n.k); if (k<0) return; const m=r.man[k], to=Math.max(0,m.d-n.d), full=S.talk==='full', s=n.said[k]||0, v=n.v; if (s>1) return;
+  function turn(n) { if (S.talk==='off'||S.talk==='alerts'||App&&!n.sim) return; /* in the app Drive.kt does this */ const r=n.r, k=next(r,n.k); if (k<0) return; const m=r.man[k], to=Math.max(0,m.d-n.d), full=S.talk==='full', s=n.said[k]||0, v=n.v; if (s>1) return;
     if (end(m)) { if (m.stop?to<45:full&&to<Math.max(60,v*7)) { n.said[k]=2; m.stop?say('Stop reached',TURN?.stop,'turn'):say(m.say||m.text,TURN?.soon,'turn'); } return; }
     if (to<(full?Math.max(30,v*5):lead(v))) { n.said[k]=2; const j=next(r,k+1), o=j>0&&!end(r.man[j])&&r.man[j].d-m.d<Math.max(60,Math.min(160,v*7))?r.man[j]:null; if (o) n.said[j]=2; return void say(...both(l=>o?JOIN[l](words(m,l,false),words(o,l)):words(m,l)),'turn'); }
     /* a call from further back, only where a lane has to be chosen early. "Full" gives one for every turn */
     const early=full?v>18?900:350:v>17||hard(m)&&v>11?Math.min(900,v*32):0; if (to<early&&to>lead(v)*2&&!s) { n.said[k]=1; say(...both(l=>(l==='en'?EN:TURN).dist(far(to,l),words(m,l))),'turn'); } }
   /* setting off, and after a new way was found: what comes first */
-  function start(r,fresh) { if (S.talk==='off') return; if (S.talk==='alerts') return fresh?say('New way'):null; const k=next(r,1), m=r.man[k]; if (!m||end(m)) return fresh?say('New way',null,'turn'):null; const near=m.d<140; if (near&&N) N.said[k]=2; say(...both(l=>(fresh?(l==='en'?'New way':tr('New way'))+'. ':'')+(near?words(m,l):(l==='en'?EN:TURN).dist(far(m.d,l),words(m,l)))),'turn'); }
+  function start(r,fresh) { if (S.talk==='off'||App&&N&&!N.sim) return; if (S.talk==='alerts') return fresh?say('New way'):null; const k=next(r,1), m=r.man[k]; if (!m||end(m)) return fresh?say('New way',null,'turn'):null; const near=m.d<140; if (near&&N) N.said[k]=2; say(...both(l=>(fresh?(l==='en'?'New way':tr('New way'))+'. ':'')+(near?words(m,l):(l==='en'?EN:TURN).dist(far(m.d,l),words(m,l)))),'turn'); }
   /* "bump", "camera", "limit" and "way" can each be switched off */
   const may=k=>S.talk!=='off'&&S.calls[k]!==false;
 
@@ -38,7 +38,10 @@ const Talk=(()=>{
   function speak(t,l,turn,force) { if (window.SAID) SAID.push(l+'-IN: '+t); if (App) return App.F.say(t,l,!!turn); const y=window.speechSynthesis; if (!y) return; if (turn) y.cancel(); else if (y.pending) return; const u=new SpeechSynthesisUtterance(t), v=own().find(v=>v.name===S.tune.v[l]); u.lang=v?base(v):l+'-IN'; if (v) u.voice=v; u.rate=S.tune.rate; u.volume=S.tune.vol; last=u; y.speak(u); }
   const LV=[['full','Full'],['short','Short'],['alerts','Alerts only'],['off','Off']], WHY={ full:'Every turn twice, with road names', short:'One short call for each turn', alerts:'Speed breakers, cameras and warnings, but no turns', off:'Nothing is spoken' };
   const pickers=()=>LV.map(([k,t])=>`<button class="chip ${S.talk===k?'on':''}" aria-pressed="${S.talk===k}" data-act="talk" data-k="${k}">${t}</button>`).join('');
-  function set(k) { S.talk=k; store.set('talk',k); store.set('voice',k!=='off'); if (k==='off') hush(); }
+  /* every word the app's own follower needs, so that it speaks as the page would */
+  function pack() { const l=tongue(), L=l==='en'?EN:TURN, o={}, x=(type,exit)=>words({ type, exit },l,false); for (let t=0;t<39;t++) o[t]=x(t); for (let n=1;n<13;n++) o['26:'+n]=x(26,n); return { ...o, lang:l, low:l==='en'?'1':'0', mode:S.talk, to:L.to('{0}',l==='en'?'{1}':'{1}'), along:L.along('{0}','{1}'), join:JOIN[l]('{0}','{1}'), in:l==='en'?'In {0}, {1}':L.dist('{0}','{1}'), km:L.km, m:L.m, new:l==='en'?'New way':tr('New way'), stop:l==='en'?'Stop reached':TURN.stop, soon:l==='en'?'Your destination is just ahead':TURN.soon, end:tr('End'), min:LANG==='en'?'min':dur(60).replace(/[\d\s]/g,''), kmS:dist(5000).split(' ')[1], mS:dist(100).split(' ')[1], h:LANG==='en'?'h':dur(7200).replace(/[\d\s]/g,''), dest:nameIn(S.stops[S.stops.length-1]||{})||'', lit:S.lit?'1':'0' }; }
+  const tellApp=()=>{ if (App&&N&&!N.sim&&N.r) App.F.wayWords(JSON.stringify(pack())); };
+  function set(k) { S.talk=k; store.set('talk',k); store.set('voice',k!=='off'); if (k==='off') hush(); tellApp(); }
   const block=()=>`<h2>Voice</h2><button class="row" data-act="voices"><span class="ico">${ic(S.talk==='off'?'mute':'voice')}</span><span>${LV.find(x=>x[0]===S.talk)[1]}<small>${WHY[S.talk]}</small></span></button>`;
   V.voice=()=>{ const sw=(k,t)=>`<button class="sw" role="switch" aria-checked="${S.calls[k]!==false}" data-act="callT" data-k="${k}"><span>${t}</span><i></i></button>`, l=tongue(), L=list(l), n={}, chips=(act,cur,o)=>`<div class="wrap">${o.map(([k,t])=>`<button class="chip ${cur===k?'on':''}" aria-pressed="${cur===k}" data-act="${act}" data-k="${k}">${t}</button>`).join('')}</div>`; let E=[], eng=''; if (App) try { const j=JSON.parse(App.F.voiceList()); E=j.engines; eng=j.engine; } catch {}
     head.innerHTML=`<div class="top"><button class="sq" data-act="back" aria-label="Back">${ic('back')}</button><div><h1 class="s">Voice</h1></div></div><div style="height:14px"></div>`;
@@ -54,7 +57,7 @@ const Talk=(()=>{
   /* the button on the drive screen */
   const panel=()=>{ const e=$('#ask'); if (!e.hidden&&e.dataset.k==='talk') { e.hidden=true; return; } ask(`<div class="wrap talk" role="group" aria-label="Voice">${pickers()}</div>`,9000); e.dataset.k='talk'; };
   window.speechSynthesis?.addEventListener?.('voiceschanged',again); if (App) App.F.tune(JSON.stringify(S.tune));
-  return { turn, start, may, speak, block, panel, words, tongue, list, quiet, lead, next }; })();
+  return { turn, start, pack, road, may, speak, block, panel, words, tongue, list, quiet, lead, next }; })();
 /* speaks the chosen language when the phone has a voice for it, and English otherwise. kind: "turn" for directions, anything else is a warning */
 let noVoice=false; function voiceFor() { const v=window.speechSynthesis?.getVoices()||[]; return !v.length||v.some(x=>x.lang.toLowerCase().startsWith(LANG)); }
 function say(t, own, kind) { if (S.talk==='off'||!t||!window.speechSynthesis) return; const mine=LANG!=='en'&&voiceFor(); if (LANG!=='en'&&!mine&&!noVoice) { noVoice=true; toast('This phone has no voice for your language, so directions are spoken in English. You can add one in its text-to-speech settings.',7000); } Talk.speak(mine?own||tr(t):t,mine?LANG:'en',kind==='turn'); }

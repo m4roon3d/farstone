@@ -2,9 +2,9 @@ name: Android app
 on:
   push:
     branches: [main]
-    paths: ['android/**', 'src/**', 'build.py', '.github/workflows/android.yml']
+    paths: ['android/**', 'src/**', 'tests/phone.mjs', 'tests/track/**', 'build.py', '.github/workflows/android.yml']
   pull_request:
-    paths: ['android/**', 'src/**', 'build.py', '.github/workflows/android.yml']
+    paths: ['android/**', 'src/**', 'tests/phone.mjs', 'tests/track/**', 'build.py', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -24,6 +24,7 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '9.8.1' }
+      - run: mkdir -p /tmp/track && javac -d /tmp/track android/app/src/main/java/app/farstone/Track.java tests/track/Sim.java && java -cp /tmp/track Sim
       - run: python3 build.py && python3 check.py && python3 android/bundle.py
       - name: Build the test app
         env: { FARSTONE_AREAS: 'http://10.0.2.2:8000/' }
