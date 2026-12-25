@@ -697,3 +697,22 @@ I need help. Please call me or come here.	ನನಗೆ ಸಹಾಯ ಬೇಕು
 Enter a phone number.	ಫೋನ್ ನಂಬರ್ ಬರೆಯಿರಿ.	फ़ोन नंबर लिखें।
 Copied. Paste it into any message.	ನಕಲಿಸಲಾಗಿದೆ. ಯಾವುದೇ ಸಂದೇಶದಲ್ಲಿ ಅಂಟಿಸಿ.	कॉपी हुआ। किसी भी संदेश में चिपकाएँ।
 Weather is from	ಹವಾಮಾನ ಮಾಹಿತಿ	मौसम की जानकारी
+Leaving later	ಆಮೇಲೆ ಹೊರಟರೆ	बाद में निकलें तो
+Leave at {0}: about {1}, there by {2}	{0} ಕ್ಕೆ ಹೊರಟರೆ: ಸುಮಾರು {1}, {2} ಕ್ಕೆ ತಲುಪುತ್ತೀರಿ	{0} पर निकलें: क़रीब {1}, {2} तक पहुँचेंगे
+Quickest around {0}, about {1}. Slowest around {2}, about {3}.	{0} ಸುಮಾರಿಗೆ ಬೇಗ, {1}. {2} ಸುಮಾರಿಗೆ ನಿಧಾನ, {3}.	सबसे जल्दी {0} के आसपास, क़रीब {1}। सबसे धीमा {2} के आसपास, क़रीब {3}।
+Much the same whenever you leave.	ಯಾವಾಗ ಹೊರಟರೂ ಹೆಚ್ಚುಕಡಿಮೆ ಅಷ್ಟೇ ಸಮಯ.	कभी भी निकलें, समय लगभग उतना ही।
+Minutes for each hour, from how fast city buses usually move on these roads. Sundays and holidays can be quicker.	ಪ್ರತಿ ಗಂಟೆಗೆ ನಿಮಿಷಗಳು, ಈ ರಸ್ತೆಗಳಲ್ಲಿ ಸಿಟಿ ಬಸ್‌ಗಳ ಸಾಮಾನ್ಯ ವೇಗದಿಂದ. ಭಾನುವಾರ ಮತ್ತು ರಜೆಯಲ್ಲಿ ಬೇಗ ಆಗಬಹುದು.	हर घंटे के मिनट, इन सड़कों पर सिटी बसों की आम रफ़्तार से। रविवार और छुट्टी में जल्दी हो सकता है।
+{0} on the way, going by how buses usually move then, plus a little to spare.	ದಾರಿಯಲ್ಲಿ {0}, ಆ ಸಮಯದಲ್ಲಿ ಬಸ್‌ಗಳ ಸಾಮಾನ್ಯ ವೇಗದಂತೆ, ಜೊತೆಗೆ ಸ್ವಲ್ಪ ಹೆಚ್ಚು ಸಮಯ.	रास्ते में {0}, उस समय बसों की आम रफ़्तार के हिसाब से, और थोड़ा अतिरिक्त समय।
+Live buses	ಲೈವ್ ಬಸ್‌ಗಳು	लाइव बसें
+Live bus data:	ಲೈವ್ ಬಸ್ ಮಾಹಿತಿ:	लाइव बस जानकारी:
+{0} min late	{0} ನಿಮಿಷ ತಡ	{0} मिनट देर
+AC	ಎಸಿ	एसी
+No bus is on its way here in the next while.	ಸದ್ಯಕ್ಕೆ ಇಲ್ಲಿಗೆ ಯಾವ ಬಸ್ಸೂ ಬರುತ್ತಿಲ್ಲ.	अभी यहाँ कोई बस नहीं आ रही।
+Live positions have stopped for now. The timetable is below.	ಲೈವ್ ಮಾಹಿತಿ ಸದ್ಯಕ್ಕೆ ನಿಂತಿದೆ. ವೇಳಾಪಟ್ಟಿ ಕೆಳಗಿದೆ.	लाइव जानकारी अभी रुकी है। समय सारणी नीचे है।
+That bus isn’t sending its position right now.	ಆ ಬಸ್ ಈಗ ತನ್ನ ಸ್ಥಳ ಕಳುಹಿಸುತ್ತಿಲ್ಲ.	वह बस अभी अपनी जगह नहीं भेज रही।
+{0}, seen {1} s ago	{0}, {1} ಸೆಕೆಂಡ್ ಹಿಂದೆ ಕಂಡಿದೆ	{0}, {1} सेकंड पहले दिखी
+Live: the next one is here now	ಲೈವ್: ಮುಂದಿನದು ಈಗ ಇಲ್ಲಿದೆ	लाइव: अगली अभी यहाँ है
+Live: the next one is {0} min away	ಲೈವ್: ಮುಂದಿನದು {0} ನಿಮಿಷದಲ್ಲಿ	लाइव: अगली {0} मिनट दूर
+City traffic and buses	ನಗರದ ಟ್ರಾಫಿಕ್ ಮತ್ತು ಬಸ್‌ಗಳು	शहर का ट्रैफ़िक और बसें
+In eight big Indian cities, traffic colours and live buses come from reclaim.city, an independent project. It gets the area of the map or the bus stop you look at, never who you are.	ಭಾರತದ ಎಂಟು ದೊಡ್ಡ ನಗರಗಳಲ್ಲಿ ಟ್ರಾಫಿಕ್ ಬಣ್ಣಗಳು ಮತ್ತು ಲೈವ್ ಬಸ್‌ಗಳು reclaim.city ಎಂಬ ಸ್ವತಂತ್ರ ಯೋಜನೆಯಿಂದ ಬರುತ್ತವೆ. ನೀವು ನೋಡುವ ನಕ್ಷೆಯ ಪ್ರದೇಶ ಅಥವಾ ಬಸ್ ನಿಲ್ದಾಣ ಮಾತ್ರ ಅದಕ್ಕೆ ಹೋಗುತ್ತದೆ, ನೀವು ಯಾರೆಂದು ಅಲ್ಲ.	भारत के आठ बड़े शहरों में ट्रैफ़िक के रंग और लाइव बसें reclaim.city नाम की स्वतंत्र परियोजना से आती हैं। उसे सिर्फ़ नक़्शे का वह इलाक़ा या बस स्टॉप मिलता है जो आप देखते हैं, यह नहीं कि आप कौन हैं।
+Times are from published timetables, except where a bus says Live.	ಸಮಯ ಪ್ರಕಟಿತ ವೇಳಾಪಟ್ಟಿಯದು, ಲೈವ್ ಎಂದಿರುವ ಬಸ್‌ಗಳನ್ನು ಬಿಟ್ಟು.	समय प्रकाशित समय-सारणी से है, सिवाय उन बसों के जिन पर लाइव लिखा है।

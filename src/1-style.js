@@ -99,6 +99,7 @@ function styleFor(mode, base, opts) {
   L.push({ id:'metroS', type:'circle', source:'metro', minzoom:11, filter:['==',['geometry-type'],'Point'], paint:{ 'circle-radius':['interpolate',['linear'],['zoom'],11,['case',['==',['get','x'],1],4,2.5],15,['case',['==',['get','x'],1],9,7]], 'circle-color':'#fff', 'circle-stroke-color':['case',['==',['get','x'],1],'#1f2152',['get','c']], 'circle-stroke-width':['interpolate',['linear'],['zoom'],11,1.5,15,3.5] } });
   L.push({ id:'routeC', type:'line', source:'route', layout:cap, paint:{ 'line-color':p.routeC, 'line-width':rw(1.5) } }, { id:'route', type:'line', source:'route', layout:cap, paint:{ 'line-color':p.route, 'line-width':rw(1) } });
   L.push({ id:'done', type:'line', source:'done', layout:cap, paint:{ 'line-color':p.done, 'line-width':rw(1.04) } });
+  L.push({ id:'pace', type:'line', source:'pace', minzoom:12, layout:cap, paint:{ 'line-color':['match',['get','l'],3,dk?'#e0455a':'#a3142a',2,dk?'#ff6a5c':'#e02a1f',1,dk?'#ffab3d':'#f08200',dk?'#4fbf8b':'#2a9d68'], 'line-width':['interpolate',['linear'],['zoom'],12,1.6,14,2.6,17,5], 'line-opacity':['match',['get','l'],0,.55,.9] } });
   L.push({ id:'feel', type:'line', source:'feel', minzoom:11, layout:{ 'line-cap':'round' }, paint:{ 'line-color':['match',['get','l'],2,dk?'#ff7a6b':'#c4281c',1,dk?'#ffb454':'#d97700',dk?'#5fd39a':'#1c8f5a'], 'line-width':['interpolate',['linear'],['zoom'],11,2,16,6], 'line-opacity':.85 } });
   L.push({ id:'slow', type:'line', source:'slow', layout:cap, paint:{ 'line-color':['match',['get','l'],3,'#7d1220',2,'#e02a1f','#f08200'], 'line-width':rw(1.02) } });
   L.push({ id:'legC', type:'line', source:'legs', filter:['==',['get','w'],0], layout:cap, paint:{ 'line-color':p.routeC, 'line-width':rw(1.35) } }, { id:'leg', type:'line', source:'legs', filter:['==',['get','w'],0], layout:cap, paint:{ 'line-color':['get','c'], 'line-width':rw(.9) } }, { id:'legW', type:'line', source:'legs', filter:['==',['get','w'],1], layout:cap, paint:{ 'line-color':['get','c'], 'line-width':rw(.55), 'line-dasharray':[.1,1.7] } });
@@ -145,6 +146,6 @@ function styleFor(mode, base, opts) {
       sat:{ type:'raster', tileSize:256, maxzoom:18, tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], attribution:'Imagery © Esri, Maxar, Earthstar Geographics' },
       dem:{ type:'raster-dem', encoding:'terrarium', tileSize:256, maxzoom:13, tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], attribution:'Terrain: Mapzen, AWS Open Data' },
       dem3:{ type:'raster-dem', encoding:'terrarium', tileSize:256, maxzoom:12, tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'] },
-      reach:e, alts:e, route:{ ...e, tolerance:.2 }, done:e, feel:e, slow:e, legs:e, manv:e, rule:e, ahead:e, metro:e, reports:e, lights:e, sun:e, hits:e, saved:e },
+      reach:e, alts:e, route:{ ...e, tolerance:.2 }, done:e, pace:e, feel:e, slow:e, legs:e, manv:e, rule:e, ahead:e, metro:e, reports:e, lights:e, sun:e, hits:e, saved:e },
     layers:L };
 }

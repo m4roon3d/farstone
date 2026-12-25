@@ -46,6 +46,7 @@ class Web(private val c: Context, private val packs: () -> Packs) {
         if (!p.matches(Regex("[A-Za-z0-9_/.-]+")) || ".." in p) return gone()
         if (p == "metro.json") return asset("site/data/metro.json")
         if (p == "index.json") return (fresh(HOME.toString() + "data/index.json", "index.json") ?: packs().data(p))?.let { ok("application/json", ByteArrayInputStream(it)) } ?: gone()
+        if (p.startsWith("rush/")) return fresh(HOME.toString() + "data/$p", p.replace('/', '-'))?.let { ok("application/json", ByteArrayInputStream(it)) } ?: gone()
         packs().data(p)?.let { if (!p.startsWith("names/") || !online()) return ok("application/json", ByteArrayInputStream(it)) }
         return if (online()) null else gone()
     }
