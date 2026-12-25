@@ -6,5 +6,6 @@ const Ways={
   facts:q=>(q.over?.some(o=>o.t==='over')?`<span>${ic('over')}${T$('{0} by flyover',dist(q.over.filter(o=>o.t==='over').reduce((a,o)=>a+o.len,0)))}</span>`:'')+(S.mode==='car'&&q.narrow>=80?`<span>${ic('narrow')}${T$('{0} of narrow lanes',dist(q.narrow))}</span>`:''),
   /* what is said and shown on the way there */
   far:n=>Math.max(170,Math.min(500,n.v*16)), words:{ over:'Take the flyover', under:'Stay below the flyover' },
-  tell(n,h) { h.told=true; say(this.words[h.t]); },
-  lane(n) { if (S.mode!=='car'||n.sim&&n.x>4) return; const t=n.r.thin?.find(t=>t[0]>n.d&&t[0]-n.d<Math.max(90,n.v*8)&&t[1]-t[0]>=80&&!t.told); if (t) { t.told=true; say('Narrow lane ahead'); toast(t[2]?T$('Narrow lane ahead, about {0} m wide',t[2]):'Narrow lane ahead',4000); } } };
+  /* said together with a turn at the same place, when there is one */
+  tell(n,h) { h.told=true; if (!Talk.may('way')) return; const m=n.r.man.slice(n.k,n.k+2).find((m,i)=>Math.abs(m.d-h.d)<160&&!Talk.quiet(m)&&(n.said[n.k+i]||0)<2); if (m&&S.talk!=='alerts') m.fly=h.t; else say(this.words[h.t]); },
+  lane(n) { if (S.mode!=='car'||n.sim&&n.x>4) return; const t=n.r.thin?.find(t=>t[0]>n.d&&t[0]-n.d<Math.max(90,n.v*8)&&t[1]-t[0]>=80&&!t.told); if (t) { t.told=true; if (Talk.may('way')) say('Narrow lane ahead'); toast(t[2]?T$('Narrow lane ahead, about {0} m wide',t[2]):'Narrow lane ahead',4000); } } };

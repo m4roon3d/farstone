@@ -2,9 +2,13 @@ package app.farstone
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.KeyguardManager
+import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
@@ -35,6 +39,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -81,7 +86,7 @@ class MainActivity : ComponentActivity() {
             override fun onShowFileChooser(v: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean { files?.onReceiveValue(null); files = cb; return runCatching { pick.launch("image/*") }.isSuccess }
         }
         app.places.hear = ::place
-        onBackPressedDispatcher.addCallback(this) { if (web.canGoBack()) web.goBack() else moveTaskToBack(true) }
+        onBackPressedDispatcher.addCallback(this) { if (locked) return@addCallback; if (web.canGoBack()) web.goBack() else moveTaskToBack(true) }
         web.loadUrl(Web.HOME.toString() + part(intent)); web.requestFocus()
     }
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); val p = part(i); if (p.isNotEmpty()) web.loadUrl(Web.HOME.toString() + p) }
@@ -101,9 +106,17 @@ class MainActivity : ComponentActivity() {
     private val main = Handler(Looper.getMainLooper()); private var resting = false
     private val rest = Runnable { if (!DriveService.on && !resting) { resting = true; web.onPause(); web.pauseTimers() } }
     private fun wake() { main.removeCallbacks(rest); if (resting) { resting = false; web.resumeTimers(); web.onResume() } }
+    /* on a drive the map may show over the lock screen. The page then hides everything but the drive, and ordinary screen timeout applies again */
+    private var over = true; private var stay = false; private var locked = false; private var tied = false
+    private val unlocked = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) = guard() }
+    private fun guard() { val k = getSystemService(KeyguardManager::class.java).isKeyguardLocked; if (k != locked) { locked = k; js("window.farstoneLocked&&farstoneLocked($k)") }; hold() }
+    private fun hold() { if (stay && !locked) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+    private var up = false
+    private fun above(on: Boolean) { if (on == up) return; up = on; if (Build.VERSION.SDK_INT >= 27) setShowWhenLocked(on) else @Suppress("DEPRECATION") if (on) window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED) else window.clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED) }
+    override fun onResume() { super.onResume(); guard(); if (!tied) { tied = true; ContextCompat.registerReceiver(this, unlocked, IntentFilter(Intent.ACTION_USER_PRESENT), ContextCompat.RECEIVER_NOT_EXPORTED) } }
     override fun onStart() { super.onStart(); wake(); app.places.hear = ::place; if (wants) app.places.start() }
     override fun onStop() { super.onStop(); if (!DriveService.on) app.places.stop(); main.postDelayed(rest, 10_000) }
-    override fun onDestroy() { super.onDestroy(); wake(); if (now === this) { now = null; app.places.stop(); DriveService.stop(this); app.voice.hush() }; web.destroy() }
+    override fun onDestroy() { super.onDestroy(); if (tied) { tied = false; unregisterReceiver(unlocked) }; wake(); if (now === this) { now = null; app.places.stop(); DriveService.stop(this); app.voice.hush() }; web.destroy() }
 
     /** Battery saver is on, or a fifth or less is left and it isn't charging. */
     private fun low(p: PowerManager): Boolean { val b = getSystemService(BatteryManager::class.java); return !b.isCharging && (p.isPowerSaveMode || b.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) in 1..20) }
@@ -129,14 +142,21 @@ class MainActivity : ComponentActivity() {
         /** Whether to feel the road during a drive. It stops with the drive either way. */
         @JavascriptInterface fun feel(on: Boolean) { app.feel.want = on; if (!on) app.feel.stop() else if (DriveService.on) app.feel.start() }
         @JavascriptInterface fun placeAllowed() = app.places.allowed()
-        @JavascriptInterface fun say(t: String, lang: String) = app.voice.say(t, lang)
+        @JavascriptInterface fun say(t: String, lang: String, turn: Boolean) = app.voice.say(t, lang, turn)
+        @JavascriptInterface fun voiceList() = app.voice.list()
+        @JavascriptInterface fun tune(json: String) = app.voice.tune(json)
         @JavascriptInterface fun voice(lang: String) = app.voice.has(lang)
         @JavascriptInterface fun hush() = app.voice.hush()
         @JavascriptInterface fun voices() = runOnUiThread { runCatching { startActivity(Intent("com.android.settings.TTS_SETTINGS")) } }
-        @JavascriptInterface fun drive(t: String, s: String, end: String) = runOnUiThread { DriveService.show(this@MainActivity, t, s, end) }
-        @JavascriptInterface fun driveEnd() = runOnUiThread { DriveService.stop(this@MainActivity); if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) { app.places.stop(); main.removeCallbacks(rest); main.postDelayed(rest, 10_000) } }
+        @JavascriptInterface fun drive(t: String, s: String, end: String, turn: String, dist: String) = runOnUiThread { DriveService.show(this@MainActivity, t, s, end, turn, dist); above(over) }
+        /** Whether a drive's map may show over the lock screen. */
+        @JavascriptInterface fun overLock(on: Boolean) = runOnUiThread { over = on; if (DriveService.on) above(on) }
+        @JavascriptInterface fun light() = runOnUiThread { DriveService.light(this@MainActivity) }
+        @JavascriptInterface fun locked() = locked
+        @JavascriptInterface fun appSettings() = runOnUiThread { runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) } }
+        @JavascriptInterface fun driveEnd() = runOnUiThread { DriveService.stop(this@MainActivity); above(false); if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) { app.places.stop(); main.removeCallbacks(rest); main.postDelayed(rest, 10_000) } }
         @JavascriptInterface fun mayNotify() = runOnUiThread { if (Build.VERSION.SDK_INT >= 33) askNote.launch(Manifest.permission.POST_NOTIFICATIONS) }
-        @JavascriptInterface fun awake(on: Boolean) = runOnUiThread { if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); /* a drive doesn't need a 120 Hz screen */ window.attributes = window.attributes.apply { preferredRefreshRate = if (on) 60f else 0f } }
+        @JavascriptInterface fun awake(on: Boolean) = runOnUiThread { stay = on; hold(); /* a drive doesn't need a 120 Hz screen */ window.attributes = window.attributes.apply { preferredRefreshRate = if (on) 60f else 0f } }
         @JavascriptInterface fun bars(dark: Boolean) = runOnUiThread { WindowCompat.getInsetsController(window, web).apply { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark } }
         @JavascriptInterface fun share(title: String, url: String) = runOnUiThread { runCatching { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_TEXT, url), title)) } }
         @JavascriptInterface fun copy(t: String) = runOnUiThread { getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("farstone", t)) }
