@@ -6,9 +6,9 @@ Source: reclaim.city's traffic API, their own measurements of BMTC and other cit
 (https://api.reclaim.city/docs/#live-terms). One small file a city: 200 m squares and a direction → 24 letters,
 one an hour. Letter code 48 is "not known"; otherwise (code - 48) / 10 is the time taken against a clear road.
 """
-import collections, json, math, pathlib, sys, time, urllib.request
+import collections, json, math, os, pathlib, sys, time, urllib.request
 CITIES = ['bengaluru', 'chennai', 'delhi', 'mumbai', 'hyderabad', 'pune', 'ahmedabad', 'chandigarh']
-API = 'https://api.reclaim.city/traffic/v1/{}/speeds?when=typical&profile=1&limit=50000'
+API = 'https://api.reclaim.city/traffic/v1/{}/speeds?when=typical&profile=1&limit=20000'
 OLD = 'https://m4roon3d.github.io/farstone/data/rush/{}.json'
 
 def get(url, tries=3):
@@ -53,4 +53,5 @@ def main():
         (out / f'{city}.json').write_text(json.dumps(data, separators=(',', ':'))); print(city, note, f'{(out / f"{city}.json").stat().st_size / 1e3:.0f} KB', flush=True)
         if city == 'bengaluru' and data['k']:
             s = [sorted((ord(v[h]) - 48) / 10 for v in data['k'].values() if v[h] != '0') for h in range(24)]; print('  usual slowdown by hour:', ' '.join(f'{h}:{x[len(x) // 2]:.1f}' for h, x in enumerate(s) if x))
+    if bad == len(CITIES) and os.environ.get('GITHUB_EVENT_NAME') == 'pull_request': sys.exit('No city gave its usual speeds')
 if __name__ == '__main__': main()
