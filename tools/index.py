@@ -161,8 +161,10 @@ class Sink:
         """A bridge counts as a flyover when a road runs beside its first stretch, so there is a choice to make. A bridge over a river has none."""
         G = lambda la, lo: (int(la * 2000), int(lo * 2000)); ends = collections.defaultdict(list); got = [0] * len(self.over)
         for i, (both, p) in enumerate(self.over):
+            long = sum(metres(a, b) for a, b in zip(p, p[1:]))
+            if long < 80: continue
             for q in (p, p[::-1]) if both else (p,):
-                la, lo, h = ahead(q, 70)
+                la, lo, h = ahead(q, min(70, long / 2))
                 if la is not None: ends[G(la, lo)].append((la, lo, h, i))
         for both, a in self.beside:
             for k in range(0, len(a) - 2, 2):
@@ -176,7 +178,10 @@ class Sink:
                             for fy, fx, fh, i in ends.get((g[0] + dy, g[1] + dx), ()):
                                 if got[i]: continue
                                 t = abs((h - fh + 540) % 360 - 180); t = min(t, 180 - t) if both else t
-                                if t < 30 and 3 < metres((fy, fx), (y, x)) < 45: got[i] = 1
+                                if t >= 30: continue
+                                # beside the bridge, not further along the same road
+                                n0, e0 = (y - fy) * 111195, (x - fx) * 111195 * math.cos(math.radians(fy)); c, u = math.cos(math.radians(fh)), math.sin(math.radians(fh))
+                                if abs(n0 * c + e0 * u) < 15 and 4 < abs(e0 * c - n0 * u) < 40: got[i] = 1
         for (both, p), ok in zip(self.over, got):
             for c in {self.cell(*q) for q in p}: self.cells[c]['b'].append([ok, both] + self.pack(c, p))
         near = [ok for (both, p), ok in zip(self.over, got) if 12.85 < p[0][0] < 13.08 and 77.48 < p[0][1] < 77.75]
