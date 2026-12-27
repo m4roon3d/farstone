@@ -11,11 +11,13 @@ import kotlin.math.sin
 
 /** The next turn as a picture for the lock screen, the same shapes as the app's own arrows. "90" is an angle, "r2" a roundabout exit, "end" the destination. */
 object Arrow {
-    private var was = ""; private var pic: Bitmap? = null
-    @Synchronized fun of(k: String): Bitmap { pic?.let { if (k == was) return it }; return draw(k).also { was = k; pic = it } }
-    private fun draw(k: String): Bitmap {
+    private var was = ""; private var pic: Bitmap? = null; private var was2 = ""; private var pic2: Bitmap? = null
+    @Synchronized fun of(k: String): Bitmap { pic?.let { if (k == was) return it }; return draw(k, true).also { was = k; pic = it } }
+    /** White on nothing, for the car's screen, which draws its own background. */
+    @Synchronized fun bare(k: String): Bitmap { pic2?.let { if (k == was2) return it }; return draw(k, false).also { was2 = k; pic2 = it } }
+    private fun draw(k: String, back: Boolean): Bitmap {
         val b = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888); val c = Canvas(b); val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        p.color = 0xFF1D1B6E.toInt(); c.drawRoundRect(0f, 0f, 192f, 192f, 52f, 52f, p)
+        if (back) { p.color = 0xFF1D1B6E.toInt(); c.drawRoundRect(0f, 0f, 192f, 192f, 52f, 52f, p) }
         c.translate(24f, 24f); c.scale(3f, 3f); p.color = Color.WHITE; p.style = Paint.Style.STROKE; p.strokeWidth = 5f; p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND
         val w = Path()
         when {

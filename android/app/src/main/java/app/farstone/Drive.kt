@@ -25,8 +25,10 @@ class Drive(private val app: Farstone) {
     private var body = JSONObject(); private var stops = JSONArray(); private var w = HashMap<String, String>()
     private var last: Location? = null; private var lost = false; private var back = 0; private var asked = 0; private var waiting = false; private var again = 0L
     private var early: Way? = null; private var earlyAt = 0L; private var spare: Way? = null
-    private var card = ""; private var cardAt = 0L; private var lit = -1
+    private var card = ""; private var cardAt = 0L; private var lit = -1; private var buzz = -1
     val on get() = way != null
+    /** The route being followed, for the car's screen. */
+    fun track(): Track? = way?.t
 
     /* ----- from the page ----- */
     /** A route the page chose, as { id, c: [lon, lat, …], man: [[metres, type, exit, road, stop, seconds]], stops, body, w, fresh, walk }. */
@@ -40,7 +42,7 @@ class Drive(private val app: Farstone) {
     fun words(s: String) { main.post { runCatching { words(JSONObject(s)) } } }
     /** Better times for the route in use, and flyovers to name with a turn: { t: [seconds], fly: { turn: words } }. */
     fun more(n: Int, s: String) { main.post { val t = way?.t ?: return@post; if (n != id) return@post; runCatching { val j = JSONObject(s); j.optJSONArray("t")?.let { a -> if (a.length() == t.mt.size) t.mt = DoubleArray(a.length()) { a.getDouble(it) } }; j.optJSONObject("fly")?.let { f -> t.fly.fill(null); for (k in f.keys()) if (k.toInt() in t.fly.indices) t.fly[k.toInt()] = f.getString(k) } } } }
-    fun end() { main.post { way = null; lost = false; waiting = false; early = null; spare = null; asked++; card = "" } }
+    fun end() { main.post { way = null; lost = false; waiting = false; early = null; spare = null; asked++; card = ""; buzz = -1; DriveService.now = null; Pages.mirror(null) } }
 
     /* ----- each position ----- */
     fun fix(l: Location) {
@@ -56,13 +58,13 @@ class Drive(private val app: Farstone) {
             Track.DOUBT -> beside(l)
         }
         t.call(w, v)?.let(::say)
-        val i = t.next(t.k); if (i >= 0) { val to = t.md[i] - t.d; if (w["lit"] == "1" && lit != i && to < t.lead(v) * 1.25) { lit = i; DriveService.light(app) }; if (t.spareFor != i && t.type[i] in setOf(9, 10, 11, 14, 15, 16, 20, 21) && to > 40 && to < max(300.0, v * 25)) ready(y, i) }
+        val i = t.next(t.k); if (i >= 0) { val to = t.md[i] - t.d; if (w["lit"] == "1" && lit != i && to < t.lead(v) * 1.25) { lit = i; DriveService.light(app) }; if (DriveService.watch && buzz != i && to < t.lead(v) * 1.25) { buzz = i; DriveService.nudge(app) }; if (t.spareFor != i && t.type[i] in setOf(9, 10, 11, 14, 15, 16, 20, 21) && to > 40 && to < max(300.0, v * 25)) ready(y, i) }
         show()
     }
     private fun log(s: String) = android.util.Log.i("farstone-drive", s)
     private fun say(t: String) { log("said $t"); app.voice.say(t, lang(), true) }
     private fun lang() = w["lang"] ?: "en"
-    private fun page(s: String) { MainActivity.now?.js("window.${s.substringBefore('(')}&&$s") }
+    private fun page(s: String) { Pages.drive("window.${s.substringBefore('(')}&&$s") }
 
     /* ----- the turn card ----- */
     private fun far(x: Double) = if (x >= 950) (if (x < 9950) String.format(java.util.Locale.US, "%.1f", x / 1000) else (x / 1000).roundToInt().toString()) + " " + (w["kmS"] ?: "km") else (if (x < 100) max(0, (x / 10).roundToInt() * 10) else if (x < 500) (x / 10).roundToInt() * 10 else (x / 50).roundToInt() * 50).toString() + " " + (w["mS"] ?: "m")
@@ -70,6 +72,7 @@ class Drive(private val app: Farstone) {
         val t = way?.t ?: return; val now = SystemClock.elapsedRealtime(); val m = min(t.k, t.type.size - 1); val at = far(max(0.0, t.md[m] - t.d)); val left = t.left(); val mins = max(1, (left / 60).roundToInt())
         val name = if (t.type[m] in 4..6 && !t.stop[m]) w["dest"].orEmpty() else t.words(w, m, true); val s = "${if (mins >= 60) "${mins / 60} ${w["h"] ?: "h"} ${mins % 60} " else "$mins "}${w["min"] ?: "min"}, ${far(max(0.0, t.len - t.d))}, ${DateFormat.getTimeFormat(app).format(Date(System.currentTimeMillis() + (left * 1000).toLong()))}"
         val a = when (t.type[m]) { in 4..6 -> "end"; 26, 27 -> "r" + (if (t.exit[m] > 0) t.exit[m] else ""); 9, 18, 20 -> "45"; 10 -> "90"; 11 -> "135"; 12 -> "180"; 13 -> "-180"; 14 -> "-135"; 15 -> "-90"; 16, 19, 21 -> "-45"; 23 -> "30"; 24 -> "-30"; else -> "0" }
+        DriveService.now = DriveService.Now(name, max(0.0, t.md[m] - t.d), t.type[m], t.exit[m], a, max(0.0, t.len - t.d), left, System.currentTimeMillis() + (left * 1000).toLong(), w["end"] ?: "End")
         val k = "$at$name$s"; if (k == card || now - cardAt < 900 && DriveService.on) return; card = k; cardAt = now; DriveService.show(app, "$at  $name", s, w["end"] ?: "End", a, at)
     }
 
@@ -77,7 +80,7 @@ class Drive(private val app: Farstone) {
     private fun fits(r: Way, l: Location): Boolean { val s = r.t.snap(l.longitude, l.latitude, 0.0, 400.0, Double.NaN); return s[0] < max(25f, l.accuracy * 1.5f) }
     /** says: 0 the page is setting off or knows already, 1 say that it's new. */
     private fun take(y: Way, says: Int, tell: Boolean) {
-        val was = way; val s0 = spare; way = y; lost = false; waiting = false; early = null; spare = null; asked++; lit = -1; card = ""
+        val was = way; val s0 = spare; way = y; lost = false; waiting = false; early = null; spare = null; asked++; lit = -1; buzz = -1; card = ""; Pages.mirror(y.t)
         last?.let { l -> if (was != null || says == 1) { val s = y.t.snap(l.longitude, l.latitude, 0.0, 400.0, Double.NaN); if (s[0] < 40) { y.t.d = s[1]; while (y.t.k < y.t.md.size - 1 && y.t.md[y.t.k] <= y.t.d + 3) y.t.k++ } } }
         if (tell) { log(if (y === s0) "new, ready before the turn" else "new"); id = --own; val keep = JSONArray(); val n = y.ends.size; for (i in 0 until n) keep.put(JSONObject(stops.getJSONObject(stops.length() - n + i).toString()).put("d", y.ends[i])); stops = keep; page("farstoneWay($id,${JSONObject.quote(y.json.toString())},$n)") }
         if (says < 2) y.t.start(w, says == 1)?.let(::say)

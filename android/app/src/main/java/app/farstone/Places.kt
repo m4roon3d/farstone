@@ -28,6 +28,8 @@ class Places(private val c: Context) : LocationListener {
     private fun pace() { val want = !driving && !watched && stoodAt > 0 && System.currentTimeMillis() - stoodAt > 60_000; if (on && want != slow) { slow = want; ask() } }
     @SuppressLint("MissingPermission") private fun ask(): Boolean { var any = false; for (p in use) runCatching { m.requestLocationUpdates(p, if (slow) 10_000L else 1000L, 0f, this, Looper.getMainLooper()); any = true }; return any }
     var hear: ((Location) -> Unit)? = null
+    /** The car's screen, while Android Auto is connected (Car.kt). */
+    var also: ((Location) -> Unit)? = null
     fun allowed() = c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED || c.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
     @SuppressLint("MissingPermission")
@@ -36,7 +38,7 @@ class Places(private val c: Context) : LocationListener {
         if (!allowed()) return false
         val have = m.allProviders; use = buildList { if (Build.VERSION.SDK_INT >= 31 && LocationManager.FUSED_PROVIDER in have) add(LocationManager.FUSED_PROVIDER); if (LocationManager.GPS_PROVIDER in have) add(LocationManager.GPS_PROVIDER); if (isEmpty() || size == 1 && this[0] == LocationManager.GPS_PROVIDER) if (LocationManager.NETWORK_PROVIDER in have) add(LocationManager.NETWORK_PROVIDER) }
         slow = false; spot = null; stoodAt = System.currentTimeMillis(); val any = ask()
-        on = any; use.mapNotNull { runCatching { m.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }?.let { if (System.currentTimeMillis() - it.time < 120_000) hear?.invoke(it) }
+        on = any; use.mapNotNull { runCatching { m.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }?.let { if (System.currentTimeMillis() - it.time < 120_000) { hear?.invoke(it); also?.invoke(it) } }
         return any
     }
     fun stop() { if (on) { m.removeUpdates(this); on = false } }
@@ -58,7 +60,7 @@ class Places(private val c: Context) : LocationListener {
         val s = spot; if (s == null || s.distanceTo(l) > maxOf(15f, l.accuracy) || l.speed > 1.2f) { spot = l; stoodAt = now }
         val w = wide; if (w == null || w.distanceTo(l) > maxOf(60f, l.accuracy * 1.5f)) { wide = l; wideAt = now }
         pace()
-        hear?.invoke(l)
+        hear?.invoke(l); also?.invoke(l)
     }
     @Deprecated("needed on old versions") override fun onStatusChanged(p: String?, s: Int, e: Bundle?) {}
     override fun onProviderEnabled(p: String) {}

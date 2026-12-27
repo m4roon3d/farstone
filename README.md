@@ -18,7 +18,11 @@ A fast world map for the phone and desktop browser: search, routes, 3D navigatio
 - Road reports (potholes, waterlogging, closures and more) that warn others on the same route, and a way round reported closures
 - Filters for open now and pure veg, and places along your route
 - Your own ratings, notes, lists and photos, with encrypted list links; photos stay on the device
-- Leave-by times with a calendar reminder, fuel cost, and Bengaluru auto meter fares
+- Leave-by times with a calendar reminder, fuel cost, FASTag tolls on national highways, and Bengaluru auto meter fares
+- Book a ride: Namma Yatri or Rapido opens with the drop filled in
+- A home screen widget with the drive between home and work, and when to leave
+- Android Auto: the map, the next turn and your places on the car's screen
+- Turns and arrival time on a Wear OS watch, with a buzz before each turn
 - Light: sunrise, sunset, golden and blue hour, sun direction, and good spots nearby
 - Listings can be marked closed or wrong, and go for everyone once two people agree
 - Sync between devices with a private code, and live trip links. Both are encrypted on the device
@@ -54,6 +58,8 @@ No packages to install. Source is in `src/`; `build.py` joins it into one page.
 
 - `android/bundle.py` packs the built site, map engine and fonts into the app, so it opens without a signal
 - The Android app workflow tests it on a virtual phone for each pull request, and publishes `farstone.apk` as a release on main when the repo has an `ANDROID_KEY` secret
+- Android Auto only lists apps from the Play Store unless you allow others: in Android Auto's settings, tap the version number ten times to turn on developer settings, then turn on Unknown sources there. farstone draws its map on the car's screen with the same page as the phone
+- The watch needs no app of its own: a second notification, which the phone passes to a paired Wear OS watch, carries the next turn
 - `ANDROID_KEY` is the password, a full stop, then the base64 of a PKCS12 key store whose alias is `farstone`. Keep a copy: phones only accept updates signed with the same key
 - The Build offline areas workflow cuts the map, roads and search files for each state and 12 cities every month, into the `offline-maps` release. The app downloads them from there. Directions on the phone use Valhalla through [valhalla-mobile](https://github.com/Rallista/valhalla-mobile) (MIT), with usual road speeds from [OpenStreetMapSpeeds](https://github.com/OpenStreetMapSpeeds/schema)
 
@@ -70,6 +76,9 @@ Questions go to Cloudflare Workers AI through the same server, with no key. It a
 Map tiles: OpenFreeMap, OpenMapTiles, OpenStreetMap contributors (ODbL). Search: Photon, Nominatim. Routing: FOSSGIS Valhalla and OSRM. Places: Overpass. Timetables: Transitous and its sources; open-source, non-commercial use only. Namma Metro: [bmrcl-gtfs](https://github.com/Vonter/bmrcl-gtfs) (ODbL), from BMRCL's published timings and OpenStreetMap; a few end-to-end trains it drops are restored from those timings. Weather: Open-Meteo, MET Norway. Imagery: Esri. Terrain: Mapzen on AWS. Descriptions: Wikipedia. Map engine: MapLibre GL JS.
 
 These are free, shared services with fair-use limits. They suit personal use; a public launch needs paid or self-hosted ones.
+
+## Toll fees
+FASTag fees for a car at national highway toll plazas come from NHAI's Toll Information System (tis.nhai.gov.in), read once a month by `tools/tolls.py` in the Build search index workflow. These are NHAI's published fee rates; the site itself states no licence. State and private toll roads, such as Bengaluru's NICE road, aren't in it, so the app says their fees aren't known.
 
 ## Business listings
 About half of the shops, restaurants and services come from Overture Maps Places (CDLA-Permissive-2.0, Apache-2.0 for Foursquare records, CC0 for AllThePlaces), where Overture is at least half sure the place exists. See https://docs.overturemaps.org/attribution/.

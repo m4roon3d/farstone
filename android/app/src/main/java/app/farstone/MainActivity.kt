@@ -117,8 +117,8 @@ class MainActivity : ComponentActivity() {
     override fun onWindowFocusChanged(on: Boolean) { super.onWindowFocusChanged(on); guard() }
     override fun onResume() { super.onResume(); guard(); if (!tied) { tied = true; ContextCompat.registerReceiver(this, unlocked, IntentFilter(Intent.ACTION_USER_PRESENT), ContextCompat.RECEIVER_NOT_EXPORTED) } }
     override fun onStart() { super.onStart(); wake(); app.places.hear = ::place; if (wants) app.places.start() }
-    override fun onStop() { super.onStop(); if (!DriveService.on) app.places.stop(); main.postDelayed(rest, 10_000) }
-    override fun onDestroy() { super.onDestroy(); if (tied) { tied = false; unregisterReceiver(unlocked) }; wake(); if (now === this) { now = null; app.places.stop(); app.drive.end(); DriveService.stop(this); app.voice.hush() }; web.destroy() }
+    override fun onStop() { super.onStop(); if (!DriveService.on && Pages.car == null) app.places.stop(); main.postDelayed(rest, 10_000) }
+    override fun onDestroy() { super.onDestroy(); if (tied) { tied = false; unregisterReceiver(unlocked) }; wake(); if (now === this) { now = null; app.places.hear = null; if (Pages.car == null) app.places.stop(); if (!Pages.carOwns) { app.drive.end(); DriveService.stop(this); app.voice.hush() } }; web.destroy() }
 
     /** Battery saver is on, or a fifth or less is left and it isn't charging. */
     private fun low(p: PowerManager): Boolean { val b = getSystemService(BatteryManager::class.java); return !b.isCharging && (p.isPowerSaveMode || b.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) in 1..20) }
@@ -139,7 +139,7 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun updateState() = app.updater.state()
         @JavascriptInterface fun update(url: String, sha: String) = runOnUiThread { if (packageManager.canRequestPackageInstalls()) app.updater.start(url, sha) else { update = url to sha; if (runCatching { mayInstall.launch(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))) }.isFailure) app.updater.step = "allow" } }
         @JavascriptInterface fun version() = BuildConfig.VERSION_NAME
-        @JavascriptInterface fun locate(on: Boolean) = runOnUiThread { wants = on; if (!on) { if (!DriveService.on) app.places.stop() } else if (!app.places.start()) askPlace.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
+        @JavascriptInterface fun locate(on: Boolean) = runOnUiThread { wants = on; if (!on) { if (!DriveService.on && Pages.car == null) app.places.stop() } else if (!app.places.start()) askPlace.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
         @JavascriptInterface fun feels() = app.feel.has
         /** Whether to feel the road during a drive. It stops with the drive either way. */
         @JavascriptInterface fun feel(on: Boolean) { app.feel.want = on; if (!on) app.feel.stop() else if (DriveService.on) app.feel.start() }
@@ -154,7 +154,7 @@ class MainActivity : ComponentActivity() {
         /** Whether a drive's map may show over the lock screen. */
         @JavascriptInterface fun overLock(on: Boolean) = runOnUiThread { over = on; if (DriveService.on) above(on) }
         /** Hands a route to the phone's own follower; see Drive.kt. */
-        @JavascriptInterface fun way(json: String) { runOnUiThread { above(over) }; app.drive.set(json) }
+        @JavascriptInterface fun way(json: String) { runOnUiThread { above(over) }; if (Pages.carOwns) Pages.car?.invoke("window.farstoneCarEnd&&farstoneCarEnd()"); Pages.carOwns = false; app.drive.set(json) }
         @JavascriptInterface fun wayMore(id: Int, json: String) = app.drive.more(id, json)
         @JavascriptInterface fun wayWords(json: String) = app.drive.words(json)
         @JavascriptInterface fun lastSaid() = app.voice.last
@@ -163,7 +163,7 @@ class MainActivity : ComponentActivity() {
         /** Asks for the PIN or fingerprint, with the drive still running behind it. */
         @JavascriptInterface fun unlock() = runOnUiThread { getSystemService(KeyguardManager::class.java).requestDismissKeyguard(this@MainActivity, object : KeyguardManager.KeyguardDismissCallback() { override fun onDismissSucceeded() = guard() }) }
         @JavascriptInterface fun appSettings() = runOnUiThread { runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) } }
-        @JavascriptInterface fun driveEnd() = runOnUiThread { app.drive.end(); DriveService.stop(this@MainActivity); above(false); if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) { app.places.stop(); main.removeCallbacks(rest); main.postDelayed(rest, 10_000) } }
+        @JavascriptInterface fun driveEnd() = runOnUiThread { if (Pages.carOwns) return@runOnUiThread; app.drive.end(); DriveService.stop(this@MainActivity); above(false); if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) { app.places.stop(); main.removeCallbacks(rest); main.postDelayed(rest, 10_000) } }
         @JavascriptInterface fun mayNotify() = runOnUiThread { if (Build.VERSION.SDK_INT >= 33) askNote.launch(Manifest.permission.POST_NOTIFICATIONS) }
         @JavascriptInterface fun awake(on: Boolean) = runOnUiThread { stay = on; hold(); /* a drive doesn't need a 120 Hz screen */ window.attributes = window.attributes.apply { preferredRefreshRate = if (on) 60f else 0f } }
         @JavascriptInterface fun bars(dark: Boolean) = runOnUiThread { WindowCompat.getInsetsController(window, web).apply { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark } }
@@ -177,6 +177,18 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun packDrop(id: String) = Farstone.roads.execute { app.packs.delete(id) }
         @JavascriptInterface fun packList(id: Int) = Farstone.work.execute { reply(id, runCatching { String(Web.get(Packs.FROM + "packs.json", 12000)) }.getOrNull()) }
         @JavascriptInterface fun route(id: Int, path: String, body: String) = Farstone.roads.execute { reply(id, runCatching { Router.ask(app.packs, path, body) }.getOrNull()) }
+        /** The commute widget's table of times; see Commute.kt. */
+        @JavascriptInterface fun glance(json: String) = Commute.keep(this@MainActivity, json)
+        @JavascriptInterface fun watch(on: Boolean) { DriveService.watch = on }
+        /** Opens a ride app with the drop filled in: "geo" when it took the place itself, "copied" when it only opened and the drop is on the clipboard, "store" when it isn't installed. */
+        @JavascriptInterface fun ride(pkg: String, lat: Double, lon: Double, name: String): String {
+            if (pkg !in setOf("in.juspay.nammayatri", "com.rapido.passenger")) return ""
+            val geo = Intent(Intent.ACTION_VIEW, Uri.parse("geo:$lat,$lon?q=$lat,$lon(${Uri.encode(name)})")).setPackage(pkg)
+            if (geo.resolveActivity(packageManager) != null) { runOnUiThread { runCatching { startActivity(geo) } }; return "geo" }
+            val open = packageManager.getLaunchIntentForPackage(pkg)
+            if (open != null) { runOnUiThread { getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("farstone", name.ifBlank { "$lat, $lon" })); runCatching { startActivity(open) } }; return "copied" }
+            runOnUiThread { if (runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg"))) }.isFailure) out(Uri.parse("https://play.google.com/store/apps/details?id=$pkg")) }; return "store"
+        }
         private fun reply(id: Int, s: String?) = js("farstoneReply($id,${if (s == null) "null" else JSONObject.quote(s)})")
     }
     companion object { @Volatile var now: MainActivity? = null }
