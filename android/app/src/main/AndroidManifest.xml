@@ -60,10 +60,6 @@
         </receiver>
         <receiver android:name=".Updater$Answer" android:exported="false" />
         <service android:name=".DriveService" android:exported="false" android:foregroundServiceType="location" />
-        <receiver android:name=".Commute" android:exported="false" android:label="@string/commute">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/commute_info" />
-        </receiver>
         <!-- Android Auto; see Car.kt -->
         <service android:name=".CarService" android:exported="true">
             <intent-filter>

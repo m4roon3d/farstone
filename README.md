@@ -20,7 +20,6 @@ A fast world map for the phone and desktop browser: search, routes, 3D navigatio
 - Your own ratings, notes, lists and photos, with encrypted list links; photos stay on the device
 - Leave-by times with a calendar reminder, fuel cost, FASTag tolls on national highways, and Bengaluru auto meter fares
 - Book a ride: Namma Yatri or Rapido opens with the drop filled in
-- A home screen widget with the drive between home and work, and when to leave
 - Android Auto: the map, the next turn and your places on the car's screen
 - Turns and arrival time on a Wear OS watch, with a buzz before each turn
 - Light: sunrise, sunset, golden and blue hour, sun direction, and good spots nearby
