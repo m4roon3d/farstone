@@ -25,7 +25,8 @@ A fast world map for the phone and desktop browser: search, routes, 3D navigatio
 
 - Live traffic from Ola Maps on your route, in arrival times and while driving, with a faster way offered when one opens up (India only; needs a free Ola Maps key)
 - Traffic colours on main roads without a route, live buses on their way to a stop, and how long a drive usually takes at each hour, in Bengaluru, Chennai, Delhi, Mumbai, Hyderabad, Pune, Ahmedabad and Chandigarh. From city bus speeds by [reclaim.city](https://reclaim.city/), CC BY 4.0; other roads there stay plain
-- Traffic lights on the map, with your usual wait at each one learned from your own drives
+- Traffic lights on the map as clear coloured icons; tap one to see your usual wait and its likely cycle, worked out from where and how long you stop on your own drives and kept on the phone
+- Arrival times that allow for the lights on each route, with the count and wait shown on each route choice
 - Spoken directions as full, short, warnings only or off, in any voice on the phone
 - The live map and next turn on the lock screen during a drive, without unlocking
 - New directions within a few seconds of leaving the route

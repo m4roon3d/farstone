@@ -848,3 +848,23 @@ Ask has answered all it can for today. Search still works, and Ask is back tomor
 That was a lot of questions at once. Wait a minute and ask again.	ಒಂದೇ ಸಲ ತುಂಬಾ ಪ್ರಶ್ನೆಗಳಾದವು. ಒಂದು ನಿಮಿಷ ಬಿಟ್ಟು ಕೇಳಿ.	एक साथ बहुत सवाल हो गए। एक मिनट रुककर पूछें।
 Ask didn’t answer. Try again in a moment.	ಉತ್ತರ ಬರಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಹೊತ್ತಿನ ನಂತರ ಪ್ರಯತ್ನಿಸಿ.	जवाब नहीं आया। थोड़ी देर में फिर कोशिश करें।
 Something went wrong with that one. Try asking it another way.	ಇದರಲ್ಲಿ ಏನೋ ತಪ್ಪಾಯಿತು. ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಕೇಳಿ.	इसमें कुछ गड़बड़ हुई। दूसरे तरीके से पूछें।
+Traffic light	ಟ್ರಾಫಿಕ್ ಸಿಗ್ನಲ್	ट्रैफ़िक सिग्नल
+Live colours aren’t published here, so this is from your own drives	ಇಲ್ಲಿ ನೇರ ಬಣ್ಣಗಳು ಪ್ರಕಟವಾಗುವುದಿಲ್ಲ, ಹಾಗಾಗಿ ಇದು ನಿಮ್ಮ ಸ್ವಂತ ಡ್ರೈವ್‌ಗಳಿಂದ ಬಂದದ್ದು	यहाँ लाइव रंग प्रकाशित नहीं होते, इसलिए यह आपकी अपनी ड्राइव से है
+Heading {0}	{0} ಕಡೆಗೆ	{0} की ओर
+You usually wait about {0} here	ನೀವು ಇಲ್ಲಿ ಸಾಮಾನ್ಯವಾಗಿ ಸುಮಾರು {0} ಕಾಯುತ್ತೀರಿ	आप यहाँ आमतौर पर लगभग {0} रुकते हैं
+Busy hours	ದಟ್ಟಣೆಯ ಸಮಯ	भीड़ का समय
+Other times	ಇತರ ಸಮಯ	बाकी समय
+Red about {0}	ಕೆಂಪು ಸುಮಾರು {0}	लाल लगभग {0}
+Full cycle about {0}	ಪೂರ್ಣ ಚಕ್ರ ಸುಮಾರು {0}	पूरा चक्र लगभग {0}
+You stopped {0} times in {1}	{1} ಬಾರಿಯಲ್ಲಿ {0} ಬಾರಿ ನಿಂತಿದ್ದೀರಿ	{1} में से {0} बार रुके
+From {0} drives. The cycle shows after a few more.	{0} ಡ್ರೈವ್‌ಗಳಿಂದ. ಇನ್ನೂ ಕೆಲವು ಡ್ರೈವ್‌ಗಳ ನಂತರ ಚಕ್ರ ಕಾಣಿಸುತ್ತದೆ.	{0} ड्राइव से। कुछ और ड्राइव के बाद चक्र दिखेगा।
+Nothing learned here yet. farstone notes how long you stop at each light on your drives, and works out its usual wait and cycle.	ಇಲ್ಲಿ ಇನ್ನೂ ಏನೂ ಕಲಿತಿಲ್ಲ. ನಿಮ್ಮ ಡ್ರೈವ್‌ಗಳಲ್ಲಿ ಪ್ರತಿ ಸಿಗ್ನಲ್‌ನಲ್ಲಿ ಎಷ್ಟು ಹೊತ್ತು ನಿಲ್ಲುತ್ತೀರಿ ಎಂದು farstone ಗಮನಿಸಿ, ಅದರ ಸಾಮಾನ್ಯ ಕಾಯುವಿಕೆ ಮತ್ತು ಚಕ್ರವನ್ನು ಲೆಕ್ಕಿಸುತ್ತದೆ.	यहाँ अभी कुछ नहीं सीखा गया। farstone आपकी ड्राइव में हर सिग्नल पर रुकने का समय नोट करता है, और उसका सामान्य इंतज़ार और चक्र निकालता है।
+Learning traffic light timings is off in Settings.	ಟ್ರಾಫಿಕ್ ಸಿಗ್ನಲ್ ಸಮಯ ಕಲಿಕೆ ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಆಫ್ ಆಗಿದೆ.	ट्रैफ़िक सिग्नल का समय सीखना सेटिंग्स में बंद है।
+{0} s	{0} ಸೆ	{0} से.
+about {0} waiting	ಸುಮಾರು {0} ಕಾಯುವಿಕೆ	लगभग {0} इंतज़ार
+Learn traffic light timings	ಟ್ರಾಫಿಕ್ ಸಿಗ್ನಲ್ ಸಮಯ ಕಲಿಯಿರಿ	ट्रैफ़िक सिग्नल का समय सीखें
+Notes how long you stop at each light, to work out its usual wait and cycle. Stays on this device.	ಪ್ರತಿ ಸಿಗ್ನಲ್‌ನಲ್ಲಿ ಎಷ್ಟು ಹೊತ್ತು ನಿಲ್ಲುತ್ತೀರಿ ಎಂದು ಗಮನಿಸಿ ಸಾಮಾನ್ಯ ಕಾಯುವಿಕೆ ಮತ್ತು ಚಕ್ರ ಲೆಕ್ಕಿಸುತ್ತದೆ. ಈ ಸಾಧನದಲ್ಲೇ ಇರುತ್ತದೆ.	हर सिग्नल पर रुकने का समय नोट करके सामान्य इंतज़ार और चक्र निकालता है। इसी डिवाइस पर रहता है।
+{0} traffic lights learned so far.	ಇದುವರೆಗೆ {0} ಟ್ರಾಫಿಕ್ ಸಿಗ್ನಲ್‌ಗಳನ್ನು ಕಲಿತಿದೆ.	अब तक {0} ट्रैफ़िक सिग्नल सीखे गए।
+No traffic lights learned yet.	ಇನ್ನೂ ಯಾವುದೇ ಟ್ರಾಫಿಕ್ ಸಿಗ್ನಲ್ ಕಲಿತಿಲ್ಲ.	अभी कोई ट्रैफ़िक सिग्नल नहीं सीखा गया।
+Forget traffic light timings	ಟ್ರಾಫಿಕ್ ಸಿಗ್ನಲ್ ಸಮಯ ಮರೆತುಬಿಡಿ	ट्रैफ़िक सिग्नल का समय भूल जाएँ
+Traffic light timings forgotten	ಟ್ರಾಫಿಕ್ ಸಿಗ್ನಲ್ ಸಮಯ ಮರೆತಿದೆ	ट्रैफ़िक सिग्नल का समय भुला दिया गया
