@@ -83,7 +83,9 @@ jobs:
           disk-size: 8G
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: node tests/phone.mjs apk/app-debug.apk $([ -d areas ] && echo areas)
+          script: |
+            setsid nohup sh -c 'adb logcat -v time "*:W" > /tmp/logcat.txt 2>&1' > /dev/null 2>&1 &
+            node tests/phone.mjs apk/app-debug.apk $([ -d areas ] && echo areas)
       - name: Say why the virtual phone died
         if: failure()
-        run: lscpu | grep -E "Model name|^CPU\(s\)"; free -m; df -h / | tail -1; sudo dmesg -T | grep -iE "oom|killed|segfault|trap|kvm|qemu" | tail -20; find /tmp/android-runner -maxdepth 2 | head
+        run: tail -c 30000 /tmp/logcat.txt 2>/dev/null | grep -vE "chatty|GoogleApiManager|Finsky" | tail -150; lscpu | grep -E "Model name|^CPU\(s\)"; free -m; df -h / | tail -1; sudo dmesg -T | grep -iE "oom|killed|segfault|trap|kvm|qemu" | tail -20; find /tmp/android-runner -maxdepth 2 | head
