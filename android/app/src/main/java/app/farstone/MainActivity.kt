@@ -177,8 +177,6 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun packDrop(id: String) = Farstone.roads.execute { app.packs.delete(id) }
         @JavascriptInterface fun packList(id: Int) = Farstone.work.execute { reply(id, runCatching { String(Web.get(Packs.FROM + "packs.json", 12000)) }.getOrNull()) }
         @JavascriptInterface fun route(id: Int, path: String, body: String) = Farstone.roads.execute { reply(id, runCatching { Router.ask(app.packs, path, body) }.getOrNull()) }
-        /** The commute widget's table of times; see Commute.kt. */
-        @JavascriptInterface fun glance(json: String) = Commute.keep(this@MainActivity, json)
         @JavascriptInterface fun watch(on: Boolean) { DriveService.watch = on }
         /** Opens a ride app with the drop filled in: "geo" when it took the place itself, "copied" when it only opened and the drop is on the clipboard, "store" when it isn't installed. */
         @JavascriptInterface fun ride(pkg: String, lat: Double, lon: Double, name: String): String {

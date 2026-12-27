@@ -878,14 +878,6 @@ Book a ride	ಸವಾರಿ ಬುಕ್ ಮಾಡಿ	राइड बुक क
 {0} is open. The drop is copied, so paste it there.	{0} ತೆರೆದಿದೆ. ಇಳಿಯುವ ಸ್ಥಳವನ್ನು ನಕಲಿಸಲಾಗಿದೆ, ಅಲ್ಲಿ ಅಂಟಿಸಿ.	{0} खुल गया है। उतरने की जगह कॉपी हो गई है, वहाँ पेस्ट करें।
 {0} isn’t on this phone, so its store page is open.	{0} ಈ ಫೋನ್‌ನಲ್ಲಿ ಇಲ್ಲ, ಅದರ ಸ್ಟೋರ್ ಪುಟ ತೆರೆದಿದೆ.	{0} इस फ़ोन पर नहीं है, इसलिए उसका स्टोर पेज खुला है।
 {0} picks you up where you are now. Change the pickup there if you need to.	{0} ನೀವು ಈಗ ಇರುವಲ್ಲಿಂದ ಕರೆದೊಯ್ಯುತ್ತದೆ. ಬೇಕಿದ್ದರೆ ಅಲ್ಲಿ ಹತ್ತುವ ಸ್ಥಳ ಬದಲಿಸಿ.	{0} आपको अभी जहाँ हैं वहाँ से लेगा। ज़रूरत हो तो वहाँ पिकअप बदलें।
-To work	ಕೆಲಸಕ್ಕೆ	काम पर
-To home	ಮನೆಗೆ	घर
-Add home and work in farstone to see your commute here.	ನಿಮ್ಮ ಪ್ರಯಾಣ ಇಲ್ಲಿ ನೋಡಲು farstone‌ನಲ್ಲಿ ಮನೆ ಮತ್ತು ಕೆಲಸದ ಸ್ಥಳ ಸೇರಿಸಿ.	अपना आना-जाना यहाँ देखने के लिए farstone में घर और काम जोड़ें।
-Usual traffic, not live	ಸಾಮಾನ್ಯ ಟ್ರಾಫಿಕ್, ನೇರ ಅಲ್ಲ	सामान्य ट्रैफ़िक, लाइव नहीं
-Commute	ಮನೆ–ಕೆಲಸ ಪ್ರಯಾಣ	घर–काम का सफ़र
-Be at work by	ಕೆಲಸಕ್ಕೆ ತಲುಪುವ ಸಮಯ	काम पर पहुँचने का समय
-Be home by	ಮನೆ ತಲುಪುವ ಸಮಯ	घर पहुँचने का समय
-Add the farstone widget to your home screen to see the drive between home and work, and when to leave. It goes by your past drives and the usual traffic at that hour, not live traffic.	ಮನೆ ಮತ್ತು ಕೆಲಸದ ನಡುವಿನ ಪ್ರಯಾಣ ಸಮಯ ಮತ್ತು ಹೊರಡುವ ಸಮಯ ನೋಡಲು farstone ವಿಜೆಟ್ ಅನ್ನು ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಿ. ಇದು ನಿಮ್ಮ ಹಿಂದಿನ ಪ್ರಯಾಣಗಳು ಮತ್ತು ಆ ಸಮಯದ ಸಾಮಾನ್ಯ ಟ್ರಾಫಿಕ್ ಆಧರಿಸಿದೆ, ನೇರ ಟ್ರಾಫಿಕ್ ಅಲ್ಲ.	घर और काम के बीच का सफ़र और निकलने का समय देखने के लिए farstone विजेट होम स्क्रीन पर जोड़ें। यह आपकी पिछली ड्राइव और उस समय के सामान्य ट्रैफ़िक पर चलता है, लाइव ट्रैफ़िक पर नहीं।
 Watch	ವಾಚ್	घड़ी
 Turns on a watch	ವಾಚ್‌ನಲ್ಲಿ ತಿರುವುಗಳು	घड़ी पर मोड़
 The next turn and when you’ll arrive show on a Wear OS watch paired with this phone, and it buzzes before each turn. It also shows as a second notification here.	ಮುಂದಿನ ತಿರುವು ಮತ್ತು ತಲುಪುವ ಸಮಯ ಈ ಫೋನ್‌ಗೆ ಜೋಡಿಸಿದ Wear OS ವಾಚ್‌ನಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ, ಪ್ರತಿ ತಿರುವಿನ ಮೊದಲು ಅದು ಕಂಪಿಸುತ್ತದೆ. ಇಲ್ಲೂ ಎರಡನೇ ಅಧಿಸೂಚನೆಯಾಗಿ ಕಾಣಿಸುತ್ತದೆ.	अगला मोड़ और पहुँचने का समय इस फ़ोन से जुड़ी Wear OS घड़ी पर दिखता है, और हर मोड़ से पहले वह कंपन करती है। यहाँ भी यह दूसरी सूचना के रूप में दिखता है।
