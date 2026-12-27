@@ -37,11 +37,12 @@ class DriveService : Service() {
     override fun onTaskRemoved(i: Intent?) { stopSelf() }
     override fun onDestroy() { runCatching { getSystemService(NotificationManager::class.java).cancel(WID) }; now = null; main.post { heard?.invoke() }; main.removeCallbacks(look); (application as Farstone).feel.stop(); (application as Farstone).places.driving = false; awake?.release(); awake = null; on = false; super.onDestroy() }
 
+    /** The next turn as parts, for the car's screen (Car.kt); null on a free drive. type and exit are Valhalla's, arrow as in Arrow.kt. */
+    class Now(val cue: String, val turnM: Double, val type: Int, val exit: Int, val arrow: String, val leftM: Double, val leftS: Double, val at: Long, val end: String)
+
     companion object {
         private const val ID = 7; private const val CH = "turns"; private const val END = "end"; private const val WID = 8; private const val WCH = "watch"
         @Volatile var on = false; private set
-        /** The next turn as parts, for the car's screen (Car.kt); null on a free drive. type and exit are Valhalla's, arrow as in Arrow.kt. */
-        class Now(val cue: String, val turnM: Double, val type: Int, val exit: Int, val arrow: String, val leftM: Double, val leftS: Double, val at: Long, val end: String)
         @Volatile var now: Now? = null
         /** Told whenever the turn card changes or the drive ends. */
         @Volatile var heard: (() -> Unit)? = null
