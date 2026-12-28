@@ -60,6 +60,11 @@ class MainActivity : ComponentActivity() {
     private var talking = 0
     private val talk = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r -> val l = r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS); js("farstoneReply($talking,${if (l.isNullOrEmpty()) "null" else JSONObject.quote(JSONArray(l).toString())})") }
     private fun speech(lang: String, ask: String) = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang).putExtra(RecognizerIntent.EXTRA_PROMPT, ask).putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+    /* Spotify's sign-in, in its own window (SpotifyIn.kt) */
+    private var spotting = 0
+    private val spotify = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r -> val u = r.data?.getStringExtra(SpotifyIn.BACK); js("farstoneReply($spotting,${if (u == null) "null" else JSONObject.quote(JSONObject.quote(u))})") }
+    /** This screen, while it is in front: only then may music start by opening its app. */
+    private val front get() = if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) this else null
     private var update: Pair<String, String>? = null
     private val mayInstall = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { val u = update; update = null; if (u != null && packageManager.canRequestPackageInstalls()) app.updater.start(u.first, u.second) else app.updater.step = "allow" }
 
@@ -178,6 +183,19 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun packList(id: Int) = Farstone.work.execute { reply(id, runCatching { String(Web.get(Packs.FROM + "packs.json", 12000)) }.getOrNull()) }
         @JavascriptInterface fun route(id: Int, path: String, body: String) = Farstone.roads.execute { reply(id, runCatching { Router.ask(app.packs, path, body) }.getOrNull()) }
         @JavascriptInterface fun watch(on: Boolean) { DriveService.watch = on }
+        /* music on drives; see Tunes.kt */
+        @JavascriptInterface fun tunes(json: String) = app.tunes.set(json)
+        @JavascriptInterface fun tuneAllowed() = app.tunes.allowed()
+        @JavascriptInterface fun tuneAllow() = runOnUiThread { app.tunes.ask(this@MainActivity) }
+        @JavascriptInterface fun tuneApps() = app.tunes.apps()
+        @JavascriptInterface fun tuneWatch(on: Boolean) = app.tunes.watch(on)
+        @JavascriptInterface fun tuneNow() = app.tunes.now()
+        @JavascriptInterface fun tunePress(k: String) = app.tunes.press(k)
+        @JavascriptInterface fun tuneGo(pkg: String, q: String) = app.tunes.go(pkg, q, front)
+        @JavascriptInterface fun tuneWake(pkg: String) = app.tunes.wake(pkg)
+        @JavascriptInterface fun tuneOpen(uri: String) = app.tunes.open(uri, front)
+        @JavascriptInterface fun tuneEnd(arrived: Boolean) = app.tunes.end(arrived)
+        @JavascriptInterface fun spotifyIn(id: Int, go: String, back: String) = runOnUiThread { spotting = id; if (runCatching { spotify.launch(Intent(this@MainActivity, SpotifyIn::class.java).putExtra(SpotifyIn.GO, go).putExtra(SpotifyIn.BACK, back)) }.isFailure) reply(id, null) }
         /** Opens a ride app with the drop filled in: "geo" when it took the place itself, "copied" when it only opened and the drop is on the clipboard, "store" when it isn't installed. */
         @JavascriptInterface fun ride(pkg: String, lat: Double, lon: Double, name: String): String {
             if (pkg !in setOf("in.juspay.nammayatri", "com.rapido.passenger")) return ""

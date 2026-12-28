@@ -22,6 +22,7 @@ A fast world map for the phone and desktop browser: search, routes, 3D navigatio
 - Book a ride: Namma Yatri or Rapido opens with the drop filled in
 - Android Auto: the map, the next turn and your places on the car's screen
 - Turns and arrival time on a Wear OS watch, with a buzz before each turn
+- Music on drives: what Spotify, YouTube Music, Apple Music or any music app is playing, with its buttons; a drive playlist when you set off; quieter music as you arrive; and, with Spotify Premium and your own Spotify developer app, your playlists and one made to last the drive
 - Light: sunrise, sunset, golden and blue hour, sun direction, and good spots nearby
 - Listings can be marked closed or wrong, and go for everyone once two people agree
 - Sync between devices with a private code, and live trip links. Both are encrypted on the device

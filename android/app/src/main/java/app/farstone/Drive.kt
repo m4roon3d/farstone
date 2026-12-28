@@ -42,7 +42,7 @@ class Drive(private val app: Farstone) {
     fun words(s: String) { main.post { runCatching { words(JSONObject(s)) } } }
     /** Better times for the route in use, and flyovers to name with a turn: { t: [seconds], fly: { turn: words } }. */
     fun more(n: Int, s: String) { main.post { val t = way?.t ?: return@post; if (n != id) return@post; runCatching { val j = JSONObject(s); j.optJSONArray("t")?.let { a -> if (a.length() == t.mt.size) t.mt = DoubleArray(a.length()) { a.getDouble(it) } }; j.optJSONObject("fly")?.let { f -> t.fly.fill(null); for (k in f.keys()) if (k.toInt() in t.fly.indices) t.fly[k.toInt()] = f.getString(k) } } } }
-    fun end() { main.post { way = null; lost = false; waiting = false; early = null; spare = null; asked++; card = ""; buzz = -1; DriveService.now = null; Pages.mirror(null) } }
+    fun end() { main.post { app.tunes.near(false); way = null; lost = false; waiting = false; early = null; spare = null; asked++; card = ""; buzz = -1; DriveService.now = null; Pages.mirror(null) } }
 
     /* ----- each position ----- */
     fun fix(l: Location) {
@@ -58,10 +58,13 @@ class Drive(private val app: Farstone) {
             Track.DOUBT -> beside(l)
         }
         t.call(w, v)?.let(::say)
+        app.tunes.near(!t.walk && t.len - t.d < NEAR)
         val i = t.next(t.k); if (i >= 0) { val to = t.md[i] - t.d; if (w["lit"] == "1" && lit != i && to < t.lead(v) * 1.25) { lit = i; DriveService.light(app) }; if (DriveService.watch && buzz != i && to < t.lead(v) * 1.25) { buzz = i; DriveService.nudge(app) }; if (t.spareFor != i && t.type[i] in setOf(9, 10, 11, 14, 15, 16, 20, 21) && to > 40 && to < max(300.0, v * 25)) ready(y, i) }
         show()
     }
     private fun log(s: String) = android.util.Log.i("farstone-drive", s)
+    /** Metres before the end where music may get quieter (Tunes.kt). */
+    private val NEAR = 350.0
     private fun say(t: String) { log("said $t"); app.voice.say(t, lang(), true) }
     private fun lang() = w["lang"] ?: "en"
     private fun page(s: String) { Pages.drive("window.${s.substringBefore('(')}&&$s") }

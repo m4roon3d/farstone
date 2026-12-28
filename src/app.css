@@ -122,3 +122,5 @@ body:not(.locked) #bUnlock{display:none}.locked #sheet,.locked #bShare,.locked #
 
 /* Android Auto: the map alone; the car's own screen shows the turn, the time and the buttons */
 .auto #sheet,.auto #fabs,.auto #where,.auto #nav,.auto #hud,.auto #pic{display:none!important}.auto #toast{top:auto;bottom:16px}
+/* music on drives (3zb-music.js) */
+#tune{display:flex;align-items:center;gap:8px;margin:12px 4px 0;padding-top:12px;border-top:1px solid var(--line)}#tune img,#tune>i{width:44px;height:44px;border-radius:12px;flex:none;object-fit:cover;background:var(--fill);display:grid;place-items:center;color:var(--mut)}#tune>i svg{width:22px;height:22px}#tune>span{flex:1;min-width:0;line-height:1.25}#tune b,#tune small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tune b{font-weight:500}#tune small{color:var(--mut);font-size:13px}#tune .sq{width:44px;height:44px}.tuned #ahead{bottom:calc(196px + var(--sab))}

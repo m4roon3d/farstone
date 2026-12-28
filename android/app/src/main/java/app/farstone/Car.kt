@@ -225,6 +225,12 @@ class CarMap(private val cc: CarContext, private val app: Farstone, private val 
         @JavascriptInterface fun buzz(ms: Int) {}
         @JavascriptInterface fun remind(title: String, from: Double, to: Double, note: String) = false
         @JavascriptInterface fun watch(on: Boolean) { DriveService.watch = on }
+        /* music on a drive the car started: the car shows the music app's own card, so only the start and the end are here */
+        @JavascriptInterface fun tunes(json: String) = app.tunes.set(json)
+        @JavascriptInterface fun tuneAllowed() = app.tunes.allowed()
+        @JavascriptInterface fun tuneGo(pkg: String, q: String) = app.tunes.go(pkg, q, null)
+        @JavascriptInterface fun tuneWake(pkg: String) = app.tunes.wake(pkg)
+        @JavascriptInterface fun tuneEnd(arrived: Boolean) = app.tunes.end(arrived)
         @JavascriptInterface fun packs() = app.packs.glance()
         @JavascriptInterface fun packGet(info: String, wifi: Boolean) = false
         @JavascriptInterface fun packStop(id: String) {}
