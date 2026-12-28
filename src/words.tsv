@@ -883,3 +883,58 @@ Turns on a watch	ವಾಚ್‌ನಲ್ಲಿ ತಿರುವುಗಳು	घ�
 The next turn and when you’ll arrive show on a Wear OS watch paired with this phone, and it buzzes before each turn. It also shows as a second notification here.	ಮುಂದಿನ ತಿರುವು ಮತ್ತು ತಲುಪುವ ಸಮಯ ಈ ಫೋನ್‌ಗೆ ಜೋಡಿಸಿದ Wear OS ವಾಚ್‌ನಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ, ಪ್ರತಿ ತಿರುವಿನ ಮೊದಲು ಅದು ಕಂಪಿಸುತ್ತದೆ. ಇಲ್ಲೂ ಎರಡನೇ ಅಧಿಸೂಚನೆಯಾಗಿ ಕಾಣಿಸುತ್ತದೆ.	अगला मोड़ और पहुँचने का समय इस फ़ोन से जुड़ी Wear OS घड़ी पर दिखता है, और हर मोड़ से पहले वह कंपन करती है। यहाँ भी यह दूसरी सूचना के रूप में दिखता है।
 Couldn’t find a route. Check your connection.	ರಸ್ತೆ ಸಿಗಲಿಲ್ಲ. ನಿಮ್ಮ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ.	रास्ता नहीं मिला। अपना कनेक्शन जाँचें।
 Couldn’t find a route.	ರಸ್ತೆ ಸಿಗಲಿಲ್ಲ.	रास्ता नहीं मिला।
+Music on drives	ಡ್ರೈವ್‌ನಲ್ಲಿ ಸಂಗೀತ	ड्राइव पर संगीत
+To show what’s playing and work its buttons, farstone needs notification access. It uses it only to see the music app that is playing, and never reads your notifications.	ಏನು ಪ್ಲೇ ಆಗುತ್ತಿದೆ ಎಂದು ತೋರಿಸಲು ಮತ್ತು ಅದರ ಬಟನ್‌ಗಳನ್ನು ಬಳಸಲು farstone‌ಗೆ ಅಧಿಸೂಚನೆ ಪ್ರವೇಶ ಬೇಕು. ಪ್ಲೇ ಆಗುತ್ತಿರುವ ಸಂಗೀತ ಆ್ಯಪ್ ನೋಡಲು ಮಾತ್ರ ಅದನ್ನು ಬಳಸುತ್ತದೆ, ನಿಮ್ಮ ಅಧಿಸೂಚನೆಗಳನ್ನು ಎಂದೂ ಓದುವುದಿಲ್ಲ.	क्या चल रहा है यह दिखाने और उसके बटन चलाने के लिए farstone को सूचना पहुँच चाहिए। वह इसका उपयोग सिर्फ़ चल रहे संगीत ऐप को देखने के लिए करता है, और आपकी सूचनाएँ कभी नहीं पढ़ता।
+Allow notification access	ಅಧಿಸೂಚನೆ ಪ್ರವೇಶ ಅನುಮತಿಸಿ	सूचना पहुँच की अनुमति दें
+Is the switch greyed out? farstone didn’t come from the Play Store, so first open farstone’s phone settings, tap the ⋮ menu and choose Allow restricted settings.	ಸ್ವಿಚ್ ಬೂದು ಬಣ್ಣದಲ್ಲಿದೆಯೇ? farstone Play Store‌ನಿಂದ ಬಂದಿಲ್ಲ, ಆದ್ದರಿಂದ ಮೊದಲು farstone‌ನ ಫೋನ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ, ⋮ ಮೆನು ಒತ್ತಿ Allow restricted settings ಆಯ್ಕೆಮಾಡಿ.	क्या स्विच धूसर है? farstone Play Store से नहीं आया, इसलिए पहले farstone की फ़ोन सेटिंग्स खोलें, ⋮ मेनू दबाएँ और Allow restricted settings चुनें।
+Show what’s playing	ಏನು ಪ್ಲೇ ಆಗುತ್ತಿದೆ ತೋರಿಸಿ	क्या चल रहा है दिखाएँ
+The song and its buttons on the drive screen, for Spotify, YouTube Music, Apple Music or any other music app.	ಡ್ರೈವ್ ಪರದೆಯಲ್ಲಿ ಹಾಡು ಮತ್ತು ಅದರ ಬಟನ್‌ಗಳು, Spotify, YouTube Music, Apple Music ಅಥವಾ ಬೇರೆ ಯಾವುದೇ ಸಂಗೀತ ಆ್ಯಪ್‌ಗೆ.	ड्राइव स्क्रीन पर गाना और उसके बटन, Spotify, YouTube Music, Apple Music या किसी और संगीत ऐप के लिए।
+Play music when a drive starts	ಡ್ರೈವ್ ಶುರುವಾದಾಗ ಸಂಗೀತ ಪ್ಲೇ ಮಾಡಿ	ड्राइव शुरू होने पर संगीत चलाएँ
+Starts your drive playlist, or carries on with what you played last.	ನಿಮ್ಮ ಡ್ರೈವ್ ಪ್ಲೇಲಿಸ್ಟ್ ಶುರು ಮಾಡುತ್ತದೆ, ಅಥವಾ ಕೊನೆಯದಾಗಿ ಕೇಳಿದ್ದನ್ನು ಮುಂದುವರಿಸುತ್ತದೆ.	आपकी ड्राइव प्लेलिस्ट शुरू करता है, या जो आपने आख़िरी बार सुना था वही आगे चलाता है।
+Pause music when you arrive	ತಲುಪಿದಾಗ ಸಂಗೀತ ನಿಲ್ಲಿಸಿ	पहुँचने पर संगीत रोकें
+Pauses when you reach the end of the route.	ಮಾರ್ಗದ ಕೊನೆಯನ್ನು ತಲುಪಿದಾಗ ನಿಲ್ಲಿಸುತ್ತದೆ.	रास्ते के अंत पर पहुँचने पर रोक देता है।
+Quieter music as you arrive	ತಲುಪುವಾಗ ಸಂಗೀತ ಮೆಲ್ಲಗೆ	पहुँचते समय धीमा संगीत
+Lowers the music for the last few hundred metres, so you can find the way in.	ಕೊನೆಯ ಕೆಲವು ನೂರು ಮೀಟರ್‌ಗಳಲ್ಲಿ ಸಂಗೀತವನ್ನು ಮೆಲ್ಲಗೆ ಮಾಡುತ್ತದೆ, ಒಳಗೆ ಹೋಗುವ ದಾರಿ ಹುಡುಕಲು ಅನುಕೂಲ.	आख़िरी कुछ सौ मीटर में संगीत धीमा कर देता है, ताकि आप अंदर जाने का रास्ता ढूँढ सकें।
+Drive playlist	ಡ್ರೈವ್ ಪ್ಲೇಲಿಸ್ಟ್	ड्राइव प्लेलिस्ट
+What played last	ಕೊನೆಯದಾಗಿ ಕೇಳಿದ್ದು	जो आख़िरी बार चला था
+Playlist name, such as Drive	ಪ್ಲೇಲಿಸ್ಟ್ ಹೆಸರು, ಉದಾ. Drive	प्लेलिस्ट का नाम, जैसे Drive
+Playlist name	ಪ್ಲೇಲಿಸ್ಟ್ ಹೆಸರು	प्लेलिस्ट का नाम
+farstone asks {0} to play this playlist, as Google Assistant would. If {0} isn’t running yet, it opens for a moment.	Google Assistant ಕೇಳುವಂತೆಯೇ farstone ಈ ಪ್ಲೇಲಿಸ್ಟ್ ಪ್ಲೇ ಮಾಡಲು {0} ಅನ್ನು ಕೇಳುತ್ತದೆ. {0} ಇನ್ನೂ ತೆರೆದಿಲ್ಲದಿದ್ದರೆ, ಅದು ಸ್ವಲ್ಪ ಹೊತ್ತು ತೆರೆಯುತ್ತದೆ.	farstone {0} से यह प्लेलिस्ट चलाने को कहता है, जैसे Google Assistant कहता। अगर {0} अभी खुला नहीं है, तो वह कुछ पल के लिए खुलता है।
+Connected. On a route, choose one of your playlists, or one made to last the drive.	ಸಂಪರ್ಕಗೊಂಡಿದೆ. ಮಾರ್ಗದಲ್ಲಿ ನಿಮ್ಮ ಪ್ಲೇಲಿಸ್ಟ್‌ಗಳಲ್ಲಿ ಒಂದನ್ನು, ಅಥವಾ ಡ್ರೈವ್‌ನಷ್ಟು ಉದ್ದದ ಒಂದನ್ನು ಆಯ್ಕೆಮಾಡಿ.	जुड़ गया। रास्ते पर अपनी कोई प्लेलिस्ट चुनें, या ड्राइव जितनी लंबी बनी प्लेलिस्ट।
+Disconnect Spotify	Spotify ಸಂಪರ್ಕ ತೆಗೆಯಿರಿ	Spotify से अलग करें
+With Spotify Premium, farstone can play your playlists and make one that lasts the drive. It needs your own free Spotify developer app: create one at developer.spotify.com, add this redirect address to it, and paste its Client ID here.	Spotify Premium ಇದ್ದರೆ, farstone ನಿಮ್ಮ ಪ್ಲೇಲಿಸ್ಟ್‌ಗಳನ್ನು ಪ್ಲೇ ಮಾಡಬಹುದು ಮತ್ತು ಡ್ರೈವ್‌ನಷ್ಟು ಉದ್ದದ ಒಂದನ್ನು ಮಾಡಬಹುದು. ಅದಕ್ಕೆ ನಿಮ್ಮದೇ ಉಚಿತ Spotify ಡೆವಲಪರ್ ಆ್ಯಪ್ ಬೇಕು: developer.spotify.com ನಲ್ಲಿ ಒಂದನ್ನು ಮಾಡಿ, ಈ redirect ವಿಳಾಸವನ್ನು ಅದಕ್ಕೆ ಸೇರಿಸಿ, ಅದರ Client ID ಅನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿ.	Spotify Premium हो तो farstone आपकी प्लेलिस्ट चला सकता है और ड्राइव जितनी लंबी एक प्लेलिस्ट बना सकता है। इसके लिए आपका अपना मुफ़्त Spotify डेवलपर ऐप चाहिए: developer.spotify.com पर एक बनाएँ, उसमें यह redirect पता जोड़ें, और उसकी Client ID यहाँ चिपकाएँ।
+Copy redirect address	redirect ವಿಳಾಸ ನಕಲಿಸಿ	redirect पता कॉपी करें
+Connect	ಸಂಪರ್ಕಿಸಿ	जोड़ें
+Music on this drive	ಈ ಡ್ರೈವ್‌ನಲ್ಲಿ ಸಂಗೀತ	इस ड्राइव पर संगीत
+{0} on {1}	{1} ನಲ್ಲಿ {0}	{1} पर {0}
+No music	ಸಂಗೀತ ಬೇಡ	संगीत नहीं
+{0}, made to last the drive	{0}, ಡ್ರೈವ್‌ನಷ್ಟು ಉದ್ದ	{0}, ड्राइव जितनी लंबी
+The drive takes about {0}	ಡ್ರೈವ್‌ಗೆ ಸುಮಾರು {0} ಬೇಕು	ड्राइव में लगभग {0} लगेंगे
+Whole playlist	ಇಡೀ ಪ್ಲೇಲಿಸ್ಟ್	पूरी प्लेलिस्ट
+Just long enough	ಡ್ರೈವ್‌ನಷ್ಟು ಮಾತ್ರ	बस ड्राइव जितनी
+From Settings	ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಿಂದ	सेटिंग्स से
+Liked Songs	Liked Songs	Liked Songs
+Shuffled, as long as the drive	ಬೆರೆಸಿ, ಡ್ರೈವ್‌ನಷ್ಟು ಉದ್ದ	मिलाकर, ड्राइव जितनी लंबी
+{0} songs	{0} ಹಾಡುಗಳು	{0} गाने
+Only your own playlists can be made to last the drive. Spotify starts playing on this phone.	ನಿಮ್ಮದೇ ಪ್ಲೇಲಿಸ್ಟ್‌ಗಳನ್ನು ಮಾತ್ರ ಡ್ರೈವ್‌ನಷ್ಟು ಉದ್ದ ಮಾಡಬಹುದು. Spotify ಈ ಫೋನ್‌ನಲ್ಲಿ ಪ್ಲೇ ಮಾಡಲು ಶುರುಮಾಡುತ್ತದೆ.	सिर्फ़ आपकी अपनी प्लेलिस्ट ही ड्राइव जितनी लंबी बनाई जा सकती हैं। Spotify इसी फ़ोन पर चलना शुरू करता है।
+Connect Spotify in Settings to choose from your playlists here.	ಇಲ್ಲಿ ನಿಮ್ಮ ಪ್ಲೇಲಿಸ್ಟ್‌ಗಳಿಂದ ಆಯ್ಕೆಮಾಡಲು ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ Spotify ಸಂಪರ್ಕಿಸಿ.	यहाँ अपनी प्लेलिस्ट में से चुनने के लिए सेटिंग्स में Spotify जोड़ें।
+Spotify said no. Spotify Premium is needed, and your account must be on your developer app’s list of users.	Spotify ನಿರಾಕರಿಸಿತು. Spotify Premium ಬೇಕು, ಮತ್ತು ನಿಮ್ಮ ಖಾತೆ ನಿಮ್ಮ ಡೆವಲಪರ್ ಆ್ಯಪ್‌ನ ಬಳಕೆದಾರರ ಪಟ್ಟಿಯಲ್ಲಿರಬೇಕು.	Spotify ने मना कर दिया। Spotify Premium चाहिए, और आपका खाता आपके डेवलपर ऐप की उपयोगकर्ता सूची में होना चाहिए।
+Your playlists didn’t load. Check your connection and try again.	ನಿಮ್ಮ ಪ್ಲೇಲಿಸ್ಟ್‌ಗಳು ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.	आपकी प्लेलिस्ट लोड नहीं हुईं। कनेक्शन जाँचें और फिर कोशिश करें।
+Previous song	ಹಿಂದಿನ ಹಾಡು	पिछला गाना
+Next song	ಮುಂದಿನ ಹಾಡು	अगला गाना
+Play	ಪ್ಲೇ	चलाएँ
+Pause	ನಿಲ್ಲಿಸಿ	रोकें
+farstone presses play for the music app you used last.	ನೀವು ಕೊನೆಯದಾಗಿ ಬಳಸಿದ ಸಂಗೀತ ಆ್ಯಪ್‌ಗೆ farstone ಪ್ಲೇ ಒತ್ತುತ್ತದೆ.	farstone उस संगीत ऐप के लिए प्ले दबाता है जिसे आपने आख़िरी बार इस्तेमाल किया था।
+Drive playlist saved	ಡ್ರೈವ್ ಪ್ಲೇಲಿಸ್ಟ್ ಉಳಿಸಲಾಗಿದೆ	ड्राइव प्लेलिस्ट सहेजी गई
+Drive playlist cleared	ಡ್ರೈವ್ ಪ್ಲೇಲಿಸ್ಟ್ ತೆಗೆಯಲಾಗಿದೆ	ड्राइव प्लेलिस्ट हटाई गई
+Redirect address copied	redirect ವಿಳಾಸ ನಕಲಿಸಲಾಗಿದೆ	redirect पता कॉपी हो गया
+Copying is blocked here	ಇಲ್ಲಿ ನಕಲಿಸಲು ಆಗುವುದಿಲ್ಲ	यहाँ कॉपी करना बंद है
+That doesn’t look like a Client ID. It is 32 letters and numbers.	ಇದು Client ID ತರಹ ಕಾಣುತ್ತಿಲ್ಲ. ಅದು 32 ಅಕ್ಷರ ಮತ್ತು ಅಂಕೆಗಳು.	यह Client ID जैसा नहीं दिखता। उसमें 32 अक्षर और अंक होते हैं।
+Spotify connected	Spotify ಸಂಪರ್ಕಗೊಂಡಿದೆ	Spotify जुड़ गया
+Spotify wasn’t connected.	Spotify ಸಂಪರ್ಕಗೊಳ್ಳಲಿಲ್ಲ.	Spotify नहीं जुड़ा।
+Spotify didn’t connect. Check the Client ID and the redirect address in your developer app.	Spotify ಸಂಪರ್ಕಗೊಳ್ಳಲಿಲ್ಲ. ನಿಮ್ಮ ಡೆವಲಪರ್ ಆ್ಯಪ್‌ನಲ್ಲಿ Client ID ಮತ್ತು redirect ವಿಳಾಸ ಪರಿಶೀಲಿಸಿ.	Spotify नहीं जुड़ा। अपने डेवलपर ऐप में Client ID और redirect पता जाँचें।
+Spotify disconnected	Spotify ಸಂಪರ್ಕ ತೆಗೆಯಲಾಗಿದೆ	Spotify अलग कर दिया गया
+Spotify is open to start your music. Come back to farstone for the map.	ನಿಮ್ಮ ಸಂಗೀತ ಶುರುಮಾಡಲು Spotify ತೆರೆದಿದೆ. ನಕ್ಷೆಗಾಗಿ farstone‌ಗೆ ಹಿಂತಿರುಗಿ.	आपका संगीत शुरू करने के लिए Spotify खुला है। नक्शे के लिए farstone पर लौटें।
+{0} is open to start your playlist. Come back to farstone for the map.	ನಿಮ್ಮ ಪ್ಲೇಲಿಸ್ಟ್ ಶುರುಮಾಡಲು {0} ತೆರೆದಿದೆ. ನಕ್ಷೆಗಾಗಿ farstone‌ಗೆ ಹಿಂತಿರುಗಿ.	आपकी प्लेलिस्ट शुरू करने के लिए {0} खुला है। नक्शे के लिए farstone पर लौटें।
+Music	ಸಂಗೀತ	संगीत
+Client ID	Client ID	Client ID
